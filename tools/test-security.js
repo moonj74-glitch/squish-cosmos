@@ -36,9 +36,9 @@ const MODK=Object.fromEntries(MODS.map(x=>[x.id,x]));
 const FITK=Object.fromEntries(FITS.map(x=>[x.id,x]));
 const LUMK=Object.fromEntries(LUMS.map(x=>[x.id,x]));
 const SAVE_MAX_CHARS=2000000,SAVE_MAX_PETS=2000;
-` + ['defaultState','LOCS_OK','mergeState','validateSave','decodeSave','encodeSaveFile','loadSaveFile','downloadSaveFile','pinHash','attemptPin','migrate'].map(n=>extract(n)).join('\n') + `
+` + ['defaultState','LOCS_OK','mergeState','validateSave','decodeSave','restoreState','encodeSaveFile','loadSaveFile','downloadSaveFile','pinHash','attemptPin','migrate'].map(n=>extract(n)).join('\n') + `
 const PIN_ATTEMPTS=new Map(); let S=defaultState();
-globalThis.api={defaultState,mergeState,validateSave,decodeSave,encodeSaveFile,loadSaveFile,downloadSaveFile,pinHash,attemptPin,migrate,
+globalThis.api={defaultState,mergeState,validateSave,decodeSave,restoreState,encodeSaveFile,loadSaveFile,downloadSaveFile,pinHash,attemptPin,migrate,
  get S(){return S},set S(v){S=v},ALLC,EGGS,FITS,MODS,LUMS,MUSIC_TRACKS};`;
 const raw = x => Buffer.from(JSON.stringify(x),'utf8').toString('base64');
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -65,6 +65,25 @@ Object.assign(full,{onboarded:true,name:'Zoë 🌙 <Captain>',crew:{dad:'José',
  mods:[a.MODS[0].id,null,null,null,null,null,null,null,null],bossKeep:{'1':true},q:{'q-1':{b:5,r:2,w:1}},xq:{'x-1':{r:1,w:0}},att:['attempt-1'],pendEgg:{egg:Object.keys(a.EGGS)[0],free:true,score:5},rev:1,gen:0,w:'window:1',bk:now,bkNag:now,pin:a.pinHash('1234'),lastDaily:'2026-10-25'});
 full.set.track=Object.keys(a.MUSIC_TRACKS)[0];full.set.lpAuto=false;
 check('Populated progress and Unicode labels round trip exactly',()=>assert.deepEqual(clone(a.decodeSave(a.encodeSaveFile(full))),full));
+for(const pin of ['x','hnot-a-real-pin',a.pinHash('1234'),''])check('Imported lock metadata is never applied: '+pin,()=>{
+ const original={...clone(full),pin},before=JSON.stringify(original),restored=a.restoreState(original);
+ assert.equal(restored.pin,'');assert.equal(JSON.stringify(original),before);assert.deepEqual(clone(restored.pets),original.pets);
+});
+check('Settings and onboarding both use the canonical unlocked restore',()=>{for(const action of ['import','obrestorego']){
+ const start=html.indexOf("case '"+action+"':"),body=html.slice(start,html.indexOf('\n  case ',start+1));assert.match(body,/S=restoreState\(p\)/);
+}});
+// Run the actual renderer with counted graphics calls: a full collection must
+// never expand to one SVG subtree per stored pet. Also verify every pet remains reachable.
+const renderContext=vm.createContext({S:clone(full),ALLC:a.ALLC,RAR:Object.fromEntries(Object.values(a.ALLC).map(c=>[c.rar,{col:'#fff'}])),AGES:['0','1','2','3','4','5'],
+ activePet:()=>null,petSq:()=>{renderContext.petCalls++;return '<svg></svg>';},squish:()=>{renderContext.novaCalls++;return '<svg></svg>';},esc:String,petName:p=>p.id,cName:c=>c.name,petCalls:0,novaCalls:0});
+vm.runInContext('let petPage=0,novaPage=0;const PET_PAGE_SIZE=24,NOVA_PAGE_SIZE=8;\n'+['collectionPage','collectionPager','vPets'].map(n=>extract(n)).join('\n')+'\nglobalThis.render=vPets;globalThis.page=collectionPage;globalThis.setPages=(p,n)=>{petPage=p;novaPage=n;};',renderContext);
+const many=Array.from({length:2000},(_,i)=>({...clone(full.pets[0]),u:i+1}));
+check('Maximum collection is accepted and stays intact',()=>{const s={...clone(full),pets:many,nu:2001,active:1,migrated:true};assert.equal(a.restoreState(s).pets.length,2000);renderContext.S=s;});
+check('Maximum collection renders only 24 pet cards',()=>{renderContext.petCalls=0;const markup=renderContext.render();assert.equal(renderContext.petCalls,24);assert.equal((markup.match(/data-act="petinfo"/g)||[]).length,24);assert.match(markup,/Page 1 of 84/);});
+check('Pagination exposes all 2000 pets exactly once',()=>{const ids=[];for(let p=0;p<84;p++)ids.push(...renderContext.page(many,p,24).items.map(x=>x.u));assert.equal(ids.length,2000);assert.equal(new Set(ids).size,2000);});
+for(const n of [-5,Infinity,NaN,99999])check('Page bounds '+n,()=>{const p=renderContext.page(many,n,24);assert(p.page>=0&&p.page<84);assert(p.items.length<=24);});
+check('Last page retains its final eight pets',()=>{renderContext.setPages(83,0);renderContext.petCalls=0;const markup=renderContext.render();assert.equal(renderContext.petCalls,8);assert.match(markup,/Page 84 of 84/);});
+check('Nova lab renders at most eight groups without removing pets',()=>{const ids=Object.values(a.ALLC).filter(c=>c.egg).map(c=>c.id);renderContext.S.pets=many.map((p,i)=>({...p,id:ids[i%ids.length],nova:0}));renderContext.setPages(0,0);renderContext.novaCalls=0;renderContext.render();assert.equal(renderContext.novaCalls,8);assert.equal(renderContext.S.pets.length,2000);});
 for(const [label,change] of [
  ['pet XP HTML',s=>s.pets[0].xp='<img src=x onerror=alert(1)>'],['pet ID HTML',s=>s.pets[0].id='"><svg onload=alert(1)>'],
  ['volume HTML',s=>s.set.vol='0" oninput="alert(1)'],['sound HTML',s=>s.set.sound='<svg>'],['explorer HTML',s=>s.set.explorer='<svg>'],['sensitivity HTML',s=>s.set.ar.sens='1" oninput="alert(1)'],

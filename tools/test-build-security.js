@@ -53,6 +53,24 @@ for(const version of ['v6.1','v6.2']){
  for(const bad of ['0" oninput="globalThis.injected=1','"><img src=x onerror=1>',{},-1,11])check(()=>{const p=JSON.parse(JSON.stringify(fresh));p.set.vol=bad;assert.equal(ctx.api.decodeSave(raw(p)),null);});
  check(()=>assert.match(html,/\$\{esc\(S\.set\.vol==null\?5:S\.set\.vol\)\}/));
 }
+// Baseline tooling must verify fixed retained bytes without executing HTML,
+// opening a browser/network module, or overwriting any existing output.
+const baselineTool=fs.readFileSync(path.join(__dirname,'extract-baseline.js'),'utf8');
+const retainedSource=path.join(__dirname,'fixtures/v6.2-play-index.html'),retainedData=path.join(__dirname,'fixtures/v6.2-baseline.json');
+const retainedBytes=fs.readFileSync(retainedData),sourceBytes=fs.readFileSync(retainedSource);
+function baselineProbe(source=retainedSource,output=retainedData,poison=''){
+ const writes=[],module={exports:{}};
+ const fake={readFileSync:p=>{const b=String(p)===retainedSource?sourceBytes:retainedBytes;return poison===String(p)?Buffer.concat([b,Buffer.from('tampered')]):b;},writeFileSync:(p,b,options)=>writes.push({p,b,options})};
+ const req=n=>{if(n==='node:fs')return fake;if(['node:path','node:crypto'].includes(n))return require(n);throw Error('Unexpected executable/network dependency: '+n);};
+ const ctx=vm.createContext({__dirname,require:req,module,console});vm.runInContext(baselineTool,ctx);
+ let data,error;try{data=module.exports.materialize(source,output);}catch(e){error=e;}
+ return {data,error,writes};
+}
+check(()=>{const r=baselineProbe();assert.equal(r.error,undefined);assert.equal(r.data.lessons.length,29);assert.equal(r.data.bank.length,244);assert.equal(r.writes.length,0);assert.equal(r.data.extracted,JSON.parse(retainedBytes).extracted);});
+check(()=>{const r=baselineProbe(retainedSource,path.join(__dirname,'reviewed-copy.json'));assert.equal(r.error,undefined);assert.equal(r.writes.length,1);assert.equal(r.writes[0].options.flag,'wx');assert(r.writes[0].b.equals(retainedBytes));});
+for(const src of [path.join(__dirname,'fixtures/evil.html'),path.join(__dirname,'../squish-cosmos-site/play/index.html')])check(()=>{const r=baselineProbe(src);assert(r.error);assert.equal(r.writes.length,0);});
+for(const bad of [retainedSource,retainedData])check(()=>{const r=baselineProbe(retainedSource,path.join(__dirname,'copy.json'),bad);assert(r.error);assert.equal(r.writes.length,0);});
+check(()=>{const r=baselineProbe(retainedSource,path.join(__dirname,'copy.html'));assert(r.error);assert.equal(r.writes.length,0);});
 async function main(){
  for(const u of ['http://public.example/','https://127.0.0.1/','https://[::1]/','https://user:pass@public.example/','https://public.example:8443/','https://localhost/','file:///etc/passwd']){await assert.rejects(approvedTarget(u,async()=>['8.8.8.8']));checks++;}
  for(const ips of [[],['10.0.0.1'],['8.8.8.8','127.0.0.1'],['169.254.169.254'],['::1']]){await assert.rejects(approvedTarget('https://public.example/',async()=>ips));checks++;}
