@@ -3,7 +3,7 @@
 // connection, the server answers with an error, the download breaks off, or nothing complete has
 // arrived after PAGE_WAIT_MS, show the last complete copy instead (and keep downloading the new
 // one in the background, so it is used next time). Engine and icons: saved copy first.
-const CACHE = 'squish-cosmos-v7-security-1';
+const CACHE = 'squish-cosmos-v7-security-2';
 const PAGE_WAIT_MS = 5000;
 const CORE = ['./', './three.min.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
@@ -17,14 +17,18 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
-const isPage = (req, url) => req.mode === 'navigate' || (url.origin === location.origin && /\/play\/(index\.html)?$/.test(url.pathname));
+const ROOT = new URL('./', self.registration.scope);
+const INDEX = new URL('index.html', ROOT);
+const isPage = (req, url) => url.origin === ROOT.origin && (url.pathname === ROOT.pathname || url.pathname === INDEX.pathname);
 
 // Resolves with a complete copy of the page (whole body read), or rejects.
 function fetchWholePage(req) {
   return fetch(req, { cache: 'no-store' }).then(res => {
     if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (!isPage(req, new URL(res.url || req.url)) || !/^text\/html(?:;|$)/i.test(res.headers.get('Content-Type') || '')) throw new Error('Not the game page');
     return res.arrayBuffer().then(body => {
-      const headers = { 'Content-Type': res.headers.get('Content-Type') || 'text/html; charset=utf-8' };
+      const headers = new Headers(res.headers);
+      headers.delete('Content-Length'); headers.delete('Content-Encoding');
       return caches.open(CACHE)
         .then(c => c.put('./', new Response(body.slice(0), { headers })))
         .then(() => new Response(body, { headers }));
@@ -33,7 +37,7 @@ function fetchWholePage(req) {
 }
 
 function pageResponse(req, network) {
-  const saved = () => caches.match('./');
+  const saved = () => caches.open(CACHE).then(c => c.match('./'));
   return new Promise(resolve => {
     let done = false;
     const finish = r => { if (!done && r) { done = true; resolve(r); } };
