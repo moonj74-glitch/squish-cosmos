@@ -3,12 +3,15 @@
 // connection, the server answers with an error, the download breaks off, or nothing complete has
 // arrived after PAGE_WAIT_MS, show the last complete copy instead (and keep downloading the new
 // one in the background, so it is used next time). Engine and icons: saved copy first.
-const CACHE = 'squish-cosmos-v7-security-2';
+const CACHE = 'squish-cosmos-v7-security-3';
 const PAGE_WAIT_MS = 5000;
 const CORE = ['./', './three.min.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  // Validate every complete response before installing any canonical entry.
+  e.waitUntil(Promise.all(CORE.map(key => fetchCore(new URL(key, ROOT).href, key)))
+    .then(async responses => { const c = await caches.open(CACHE); await Promise.all(responses.map((res, i) => c.put(CORE[i], res))); })
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -21,19 +24,32 @@ const ROOT = new URL('./', self.registration.scope);
 const INDEX = new URL('index.html', ROOT);
 const isPage = (req, url) => url.origin === ROOT.origin && (url.pathname === ROOT.pathname || url.pathname === INDEX.pathname);
 
-// Resolves with a complete copy of the page (whole body read), or rejects.
-function fetchWholePage(req) {
-  return fetch(req, { cache: 'no-store' }).then(res => {
+const MIME = {
+  './': /^text\/html(?:;|$)/i,
+  './three.min.js': /^(?:text|application)\/(?:javascript|ecmascript)(?:;|$)/i,
+  './manifest.webmanifest': /^application\/(?:manifest\+json|json)(?:;|$)/i,
+  './icon-180.png': /^image\/png(?:;|$)/i,
+  './icon-192.png': /^image\/png(?:;|$)/i,
+  './icon-512.png': /^image\/png(?:;|$)/i
+};
+// Installation and runtime use the same origin, path, type and whole-body checks.
+function fetchCore(req, key) {
+  const requested = new URL(typeof req === 'string' ? req : req.url);
+  const expected = new URL(key, ROOT);
+  return fetch(req, { cache: 'no-store', redirect: 'error', credentials: 'same-origin' }).then(res => {
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    if (!isPage(req, new URL(res.url || req.url)) || !/^text\/html(?:;|$)/i.test(res.headers.get('Content-Type') || '')) throw new Error('Not the game page');
+    const final = new URL(res.url || requested.href);
+    const validPath = key === './' ? isPage(req, final) : final.pathname === expected.pathname;
+    if (res.redirected || final.origin !== ROOT.origin || !validPath || final.search !== requested.search || !MIME[key].test(res.headers.get('Content-Type') || '')) throw new Error('Unexpected offline asset');
     return res.arrayBuffer().then(body => {
       const headers = new Headers(res.headers);
       headers.delete('Content-Length'); headers.delete('Content-Encoding');
-      return caches.open(CACHE)
-        .then(c => c.put('./', new Response(body.slice(0), { headers })))
-        .then(() => new Response(body, { headers }));
+      return new Response(body, { headers });
     });
   });
+}
+function fetchWholePage(req) {
+  return fetchCore(req, './').then(async res => { const c = await caches.open(CACHE); await c.put('./', res.clone()); return res; });
 }
 
 function pageResponse(req, network) {
@@ -60,9 +76,11 @@ self.addEventListener('fetch', e => {
     e.waitUntil(network.catch(() => {}));   // finish saving a slow download even after showing the saved copy
     return;
   }
-  if (url.origin !== location.origin) return;
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
-    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-    return res;
-  })));
+  if (url.origin !== ROOT.origin || url.search) return;
+  const key = CORE.find(k => k !== './' && new URL(k, ROOT).pathname === url.pathname);
+  if (!key) return; // Unrelated requests do not enter the offline cache.
+  e.respondWith(caches.open(CACHE).then(async c => {
+    const hit = await c.match(key); if (hit) return hit;
+    const res = await fetchCore(req, key); await c.put(key, res.clone()); return res;
+  }));
 });
