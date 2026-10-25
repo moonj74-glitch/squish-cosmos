@@ -1,0 +1,3 @@
+tools/out/*
+!tools/out/.gitkeep
+node_modules/

@@ -1,0 +1,262 @@
+# Squish Cosmos: project guide for Claude Code
+
+Claude Code reads this file automatically. It covers what the game is, where everything lives, how it's built and tested, what's finished, what's waiting, and how Jason likes to work.
+
+## What it is
+
+Squish Cosmos is an Adopt Me–style astrophysics learning game Jason Moon built for his daughter Penny (13). She wants a PhD in astrophysics and loves squishies and ultra-rare rewards. She walks a space world with her pet, rides pets, enters buildings, earns stardust, and hatches new pets by passing an **Egg Exam**. A better score gives better rarity odds. The rarest pet is the **Cuddle Fox**, the prize for beating the orbit 8 boss. The content starts at middle-school level (ages 12+) and climbs to PhD-level ideas across 8 orbits. There's no grade picker.
+
+- **Live site:** https://squishcosmos.netlify.app (promo page). The game is at `/play/`. Do not rename the site. (Atom Underground is a separate game with its own site; nothing in this project belongs to it.)
+- **Devices:** Penny plays on iPhone first, iPad second. Jason uses Windows.
+- **Privacy:** Penny's name must never appear on public promo. The public credit line is "Made by Jason Moon for his favorite future astrophysicist."
+
+## Repo layout
+
+```
+squish-cosmos-site/          <- THE DEPLOY FOLDER (exactly what goes on Netlify)
+  index.html                 promo landing page (button links to play/)
+  play/index.html            the whole game: one self-contained HTML/CSS/JS file (~530 KB)
+  play/three.min.js          three.js r158 UMD build, lazy-loaded only for 3D boss battles
+  play/manifest.webmanifest + icon-180/192/512.png   Home Screen app icon and full-screen launch (v4)
+  play/sw.js                 offline support for the Home Screen app (v5/v6): page network-first, used only once fully downloaded, saved copy after 5 s; engine/icons/fonts cached
+docs/
+  v7-design-packet.md                 the complete-game design packet (55 lessons, Parts 1–13); the spec for v6.2 (Part 5) and v7
+  v6.2-changes.md                     plain-language list of what v6.2 changed (auto-next off, locked saves, probe timing)
+  v6.2-receipt.md                     v6.2 receipt: tests, hashes, exact final Orbit 4 text, limits
+  v6-changes.md                       plain-language list of what v6 changed (Orbit 4 lessons, save/offline evidence)
+  v6-completion-pass-1-receipt.md     v6 receipt: lesson status, exact Orbit 4 text/questions/feedback/sources, coverage map, tests, evidence A–F
+  v5-changes.md                       plain-language list of what v5 changed and why (merge + review fixes)
+  v4-changes.md                       plain-language list of what v4 changed and why
+  v3-implementation-receipt.md        status of every punchlist item (F01–R03), test evidence, Appendix A/B of question repairs
+  v3-repair-punchlist-from-gpt.txt    GPT's "Repair Punchlist and Learning Plan" (the v3 spec, incl. the Section I lesson map)
+  family-boss-models-likeness-review.png   the 4 family 3D boss models for Jason to approve
+  squish-cosmos-facebook.png          2160×2160 Facebook promo graphic
+  bandzoogle-promo-snippet.html       promo block for jasonmoon.org (Bandzoogle → Add feature → HTML code; classes prefixed .sqc-)
+  luminaries-source.json              source data for the scientist cards (already inlined in the game)
+tools/
+  test-regression.js         v2 features: lessons, Learn Zone, test-out, music, PIN, unequip, profiles
+  test-arena-chest-pilot.js  v3 suite: 3D arena, chest, knowledge nodes, pilot lesson, probe sim
+  test-touch-and-cast.js     iPhone 13 emulation with real multi-touch, plus family-cast renders
+  test-v4-saves-voice-quiz.js  v4: welcome-screen restore, backup reminder, iPhone save tip, narration chunks, quiz balance, adaptive 3D
+  test-v4-ghost-tap.js       v4: tapping Open at the chest on iPhone must not also answer a question
+  test-juice.js              v5: streak meter, egg reveal phases, mash guards, sound/haptic hooks (iPhone-size screen)
+  test-v5-saves.js           v5: two tabs can't overwrite each other, Settings restore adds a player, egg refund, reset, blocked-storage warning
+  test-v5-fixes.js           v5: music scheduler, lessons (failing voice, background pause, probe slide), Galaxy layout/joystick, eggs/Hydrogen/Nova/Daily Star
+  test-offline.js            v5/v6: serves the site on localhost; first visit offline, offline reopen, new upload, cut-off/slow/500 downloads
+  test-v6-evidence.js        v6: same-moment saves from two tabs, one active window, reset/delete elsewhere, Egg Exam reload refunds, exact stardust, rapid taps
+  test-v6-lessons.js         v6: Orbit 4 coverage map and question integrity, play-through of all six lessons and labs, auto-next, boss access for pre-v6 saves
+  test-v62-saves.js          v6.2: forced save races (a third tab holds the lock), real v6.1 page next to v6.2, delete/reset/restore, no-lock and storage-failure modes, journal, boss access through the move
+  test-v62-probe.js          v6.2: probe at 30/60/120 fps and uneven frames, background/other-window/stall pauses, lesson + arena launch pad, v6.1 comparison
+  test-v62-devices.js        v6.2: emulated iPhone SE / 13 (portrait, landscape) / iPad mini / desktop, every Orbit 4 slide, lab and quick check; keyboard-only lessons
+  fixtures/v6.1-play-index.html   the unmodified v6.1 game page (SHA-256 a72f3c8a…), served by the v6.2 tests as the "old app"
+  make-facebook-graphic.js   rebuilds docs/squish-cosmos-facebook.png from live game art
+  v4-distractor-rewrite.json the 141 rewritten wrong-answer sets (Q03), keyed by question id
+  science-repairs.py + science-repair-log.json   record of the 54 question repairs (+29 parallel edits)
+  out/                       screenshots from test runs land here (gitignored)
+```
+
+**Edit `squish-cosmos-site/play/index.html` directly.** It's the only source of truth. The earlier separate `mod_*.js` files were inlined into it and aren't kept.
+
+## Deploying
+
+Right now Jason deploys by hand. He opens the Netlify site's **Deploys** page and drags the whole `squish-cosmos-site` folder onto the drop area. Dragging only `index.html` gives a 404 at /play/.
+
+Optional upgrade: link the Netlify site to this GitHub repo (Netlify → Site configuration → Build & deploy → Link repository) with **publish directory `squish-cosmos-site`** and no build command. Every push to `main` then deploys automatically.
+
+When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Nothing else goes in.
+
+## How the game is built
+
+**Core (v1)**
+- **Questions:** `Q` holds 244 questions across orbits 1–8 (37/39/38/26/26/26/26/26). `ORBITS` run from Solar System to PhD level. Spaced repetition uses box levels 0–5 (learned ≥2, mastered ≥3).
+- **Never change question IDs, their array order or keyed answers' identity.** Saves (`S.q`) depend on them.
+- **Eggs:** `EGGS` are solar 100, star 200, light 300, gravity 400, galaxy 500, cosmos 600, formula 700 and phd 800 stardust. `ODDS_BY_SCORE` maps the exam score to rarity odds (common → cosmic).
+- **Creatures:** `CR` has 111 book entries, each with a fact and an `ABOUT` text. Art is drawn by `squish(c,{size})` as SVG. The pet book has a pseudo-3D turntable (`open3D`/`draw3D`).
+- **Bosses:** `BOSSES` per orbit are 1 Smogtron, 2 Grayout, 3 both, 4 junk, 5 fog, 6 static, 7 eraser and 8 Gloom Mega-Mech. Boss HP = 7 + orbit. Villains stay kid-friendly.
+- **Family:** `humanSVG(spec)` draws `HUMANS {dad, mom, bro}` and `pennySpec()`, cartoon humans based on family photos. Crew recruitment is Dad after orbit 1, Mom after 2, Bro after 3. Penny is the Captain.
+- **World:** the canvas module `G` (galaxy 2400×1700, house 1400×1000) handles steering, jumping, rides, critters, comets and crew chat. Also: station modules `MODS`, 11 galaxy `LOCS`, `NEEDS`, constellations, fusion `RECIPES`, pet ages, and the **Nova Lab** (combine 4 of the same creature into a neon/super version).
+
+**v2 additions**
+- **Learn Zone:** 55 animated, narrated lessons since v7 (orbits 1–8; see **v7.0** below). Scenes are SVG/SMIL (`SCN`, `renderScene`). Narration uses the free device voice via the Web Speech API (`speak`). You can test out of a lesson, or watch it.
+- **Other v2 features:**
+  - **Luminary cards:** real scientists, deliberately diverse (BIPOC, women, LGBTQ), with encouraging quotes.
+  - **Pets:** unequip a pet. Outfits cover 80s, retro and other styles.
+  - **Chat:** teen-slang creature chat.
+  - **Music:** free public-domain classical made with a WebAudio synth (`MUSIC_TRACKS`: Bach Prelude in C, Pachelbel Canon, Ode to Joy, Mozart's Twinkle variations).
+  - **PIN:** a simple per-player PIN. Lose it and you restart; that's intentional.
+
+**v3 additions** (inserted just before `/* ================= BOOT ================= */`)
+- **First-person 3D boss arena:**
+  - Entry and exit: `arenaStart(o)` / `arenaTeardown()`.
+  - Engine: `arenaBuild`, `arStep`, `arRender`, `arFire` (aim comes from `p.yaw`/`p.pitch`, not the camera matrix).
+  - Camera and controls: eye height 1.6 m, YXZ rotation, circle/AABB collision. Pointer Lock with a drag-look fallback. On touch, a left-45% joystick and right-side look using dual Pointer Events.
+  - Cleanup: AbortController teardown. If there's no WebGL, the player falls back to the **Classic quiz battle** (`bossclassic` → `showQ`).
+  - Layout: obstacles in `AR_OBS`. Difficulty `AR_DIFF` = chill/normal/challenge.
+  - The fight: 3 phases (single shots → triple shots → shockwaves).
+  - Pause and settings: pause menu, settings `set.ar={sens,inv,calm}`.
+- **Treasure chest:** answer 3 questions correctly to refill shields (`arInteract`, `arOpenPanel('chest'|'node')`, `arPanelAnswer`, `arPanelClose` → `arResume`). Knowledge nodes use the same panel.
+- **Family bosses:** `bossModel(T,kind)` and `familyModel(T,who)`. `BOSS_CAST = {}` maps orbit → 'dad'|'mom'|'bro'|'penny'. It's **empty** until Jason picks. `AR.name`/`AR.cast` make the boss text cast-aware.
+- **Pilot lesson O4-L3 "Falling Around a World"** (`PILOT`, id `o4-falling`): a probe simulator using Velocity Verlet with analytic crash/orbit/escape classification (`probeMount`, `probeClassify`, `PROBE={GM:1,R:1,r0:1.6}`). Checkpoint answers go in `S.xq` (ids `x-o4l3-a/b/c`), **not** `S.q`. Orbit 4 also has a launch pad (`arOpenGate`/`arGateLaunch`).
+- **Science repairs:** 54 question repairs and clarifications plus 29 matching edits elsewhere. Term 6-7 is now "CMB temperature".
+
+**v4 additions**
+- **Q03 balance:** wrong answers were rewritten on 141 questions so answer length gives no clue. The right answer is now the longest choice in 16% of questions, down from 62%. Keep it that way when adding questions: write distractors of similar length, built from real misconceptions.
+- **Save protection:**
+  - Home Screen manifest and icons, plus `navigator.storage.persist()` at boot.
+  - `S.bk` stores the last backup time and appears in Settings ("Last backup"); `bkMark()` updates it.
+  - `bkNudge()` reminds a player with progress if there's no backup in 14 days, at most every 5 days (`S.bkNag`).
+  - iPhone/iPad Safari users get an Add to Home Screen tip (`isIOS()`, `isStandalone()`).
+  - The welcome screen has a Restore button (`obrestore` / `obrestorego`, using `decodeSave()`).
+  - **Home Screen apps on iOS have separate storage from Safari.** Moving over requires a Save Code.
+- **Audio:** `audioUnlock()` runs on every tap and key press, resumes an iOS "interrupted" AudioContext and restarts music if it should be on.
+- **Narration:** `speakChunks()` queues sentence pieces of at most about 160 characters, because Chrome's voices stop long utterances at about 15 s.
+- **Arena:**
+  - `arAdapt()` drops the render pixel ratio by 20% steps (floor 0.6) when frames average over about 38 ms.
+  - `a.swallow` ignores the stray click that follows a pointerdown on Fire or Open. That click used to auto-answer chest questions on iPhone.
+
+**v5 engagement ("juice") additions**
+- **Streak meter:** `streakMeter()` replaces the old "Streak N" chip in missions and also shows in classic boss battles. Tiers `STK`: Spark (1), Hot streak (3, +1 H), Blazing (5, +2 H), Supernova (8, +3 H), then +3 H every 4 more (`STK_AGAIN`). Bonus goes into `R.hBonus`. Per-answer flags `R.streakFx/streakMsg/pbMsg/endMsg` are cleared in `showQ()`. Personal-best callout once per round when beating `S.stats.bestStreak` (if it was 3+).
+- **Egg reveal:** `renderHatch()` has three phases. Taps 1–2 glow (tap 2 uses the hidden pet's rarity colour as a tell), then `HX.phase='charge'` (rays and rumble, 0.9 s normal, 1.8 s ultra/legendary/shiny, 2.6 s Cuddle Fox; tap to skip via `eggskip`), then `hatchReveal()` with particle burst, banner slam and a screen flash for big pulls. `HX.shown` stops re-renders (e.g. Equip) replaying the burst.
+- **Sound:** correct-answer chime climbs a major scale with the streak (`sfx('good',n)`). New sounds: `crack`, `charge` (stoppable via `stopCharge()`), `boom`, `tier`, `fizzle`.
+- **Haptics:** `buzz(kind)` uses `navigator.vibrate` (Android). iPhone Safari has no vibrate, so it falls back to toggling a hidden native switch, which gives one light tap on iOS 18+ and only during a tap. Setting `S.set.haptic` (Settings → Vibration), default on.
+
+**v5 review fixes** (from a four-area audit; each has a test)
+- **Saves (v5; the rev/stale-reload part was replaced in v6.2, see below):** Settings → Restore always creates a NEW player (`freeName()` gives unique "Name 2/3"). `S.pendEgg` refunds an Egg Exam that was left part-way (`refundEgg()` in `selectPlayer`); if the score screen was reached it hatches with that score instead. `saveFail()` toasts once when storage throws. Backups count only on Copy, not on Make Save Code.
+- **Quiz/eggs/pets:** answers ignore taps within 400 ms of a question appearing (`R/EX/LQ.shownAt`), so a double-tap can't answer blind. Pet age-up shows a toast instead of a popup when another overlay is open. Nova uses plain pets before shiny/named ones. `bankRound()` pays Hydrogen already earned when leaving a mission/boss quiz (only if something was answered). Daily Star is also checked when the app is resumed.
+- **Egg mashing:** `eggskip` ignored for 500 ms after the 3rd tap; reveal buttons locked 700 ms.
+- **Music/lessons:** `musTick` only catches up when the next note is >1 s late (it used to restart every track each second); `musLoad` sorts events (bass lines were skipped). `VOX.gen` stops stale utterances un-ducking music. `lpPlay` keeps reading time if speech fails early, pauses on background, global `LPTOK`, `LP.autoAt` stops a Next tap skipping a slide. Probe slide no longer shows a stray "Try it" slider.
+- **Galaxy/iPhone:** `fitWorld()` sizes the world to the screen and lifts `#hud`/`#loccard` above the tab bar on short phones. Joystick: one finger owns it, screen-coordinate direction, window-level release. Jump also fires on pointerdown. World loop and starfield rest while a popup or the arena is open; starfield is 1x and keeps its stars when only the height changes. Save Code boxes are 16 px (no iOS zoom). Landscape notch padding.
+- **Offline:** `sw.js` registered on https/localhost only. Bump `CACHE` in sw.js when three.min.js or the icons change.
+
+**v6 additions**
+- **Orbit 4 lessons** (inserted just before the 3D arena block): `o4-gravity`, `o4-orbits`, the pilot `o4-falling`, `o4-tides`, `o4-routes`, `o4-relativity`, in that order (`O4_LESSONS`, then `LESSONS` is reordered).
+  - Each lesson has `objective`, `prereq`, `guided`, `slides`, `check` (ids `x-o4lN-a/b/c`, `fb` for every wrong option), `limits`, `sources` (`{t,u}`) and `checked`.
+  - Slide captions are the exact narration. `sl[1].more` adds an "Optional math" box that isn't read aloud.
+- **Labs:** `LABS` with an engine: `labPanelHTML`, `labAct`, `labInput`.
+  - A lab slide is `['lab',{},caption,{lab:id}]`.
+  - Task kinds:
+    - `predict`: pick a prediction, then `need(st)` must hold before Measure.
+    - `choose`: retry until right; `fb` on each wrong pick.
+    - `build`: set controls, then Test; `check(st)` returns `{ok,msgs}`.
+  - `task.view` overrides the stage. `tag` is 'Guided practice' or 'New situation'.
+  - Finishing a lab sets `S.learn[id].lab=1`. Labs never decide clearing; the quick check does (2 of 3).
+- **Auto-next:** `S.set.lpAuto`. Since v6.2 it is on only when `S.set.lpAuto===true` (a player's explicit choice); missing means off, and the slide shows "Tap Next ▶ when you're ready". When on, a labelled switch and a filling bar show before the lesson moves on. Lab and probe slides never auto-advance.
+- **Boss gate:** v6 made the Orbit 4 gate need all six lessons.
+  - `gateMigrate()` (inside `migrate()` and `loadStored`) runs once on any save without `gate6`. If the old gate was open (≥60% learned and `o4-falling` cleared), it sets `S.bossKeep[4]=1`; `bossOpen` honours `bossKeep`.
+  - New saves start with `gate6:1`, and `mergeState` keeps `gate6` only if the save had it.
+  - When adding lessons to another orbit later, use the same pattern: a new flag, and keep the boss open for saves whose old gate was open.
+- **Saves (v6, replaced in v6.2):** `rev` + `w` checks without a lock. See v6.2 below.
+
+**v6.2 changes** (spec: `docs/v7-design-packet.md` Part 5)
+- **Saves: locked transactions in their own namespace.** One save per player in localStorage under `sqc2.*`:
+  - `sqc2.reg`: `{v:2, players:[{id,name,color,pets,last,lock,rev,gen}], dead:{id:time}, legacy:{at, seen:{id:rev}}}`. `dead` holds tombstones of deleted players. `legacy` records the one-time import.
+  - `sqc2.p.<id>`: the player's state, with `rev` (version), `gen` (reset count) and `w` (the window that wrote it).
+  - `sqc2.rec.<id>`: up to 3 "unsaved copies" kept after a conflict.
+  - `sqc2.j.<window>`: that window's write-ahead journal.
+  - `sqc2.tab.<window>`: a lock held while that window is open.
+  - `sqc2.active`: which window is in use.
+- **Every authoritative write runs inside the one origin-wide Web Lock `sqc2.write`.** That covers `save()`, create, reset, delete, both restores, the legacy import, journal replay and list repair (`repairReg`).
+  - `save(mode)` queues the snapshot (`SQ`), writes the journal at once, then `saveKick()` commits under the lock.
+  - Modes: `normal`, `create` (import), `replace` (welcome restore) and `reset`.
+  - `commit()` re-checks inside the lock: tombstone, then `gen`, then `rev`+`w`.
+  - `atomic(fn)` runs other locked changes (delete, legacy keep).
+  - `flushSaves()` resolves when the queue has been written. Toasts that announce a save come after it.
+- **Recovery semantics.** A window whose copy is out of date never overwrites the stored copy:
+  - If it has unsaved changes (`isDirty` against `CLEAN`), they go to `sqc2.rec.<id>` (`keepCopy`). Saving for that player pauses (`PAUSED[id]`), and `conflictModal` offers "Load the saved progress" or "Save Code of my changes". Settings → Unsaved copies (`recList`) can export a kept copy as a Save Code or add it as a separate player.
+  - If it has no unsaved changes, it just loads the stored copy (`loadStored`).
+  - Deleted → `goneElsewhere`. A tombstone stops both resurrection and orphan repair.
+  - Nothing is ever merged automatically.
+- **Mixed versions.** v5–v6.1 code writes `squishCosmos.*` and does not know the lock.
+  - v6.2 imports those keys once (`importLegacy`, inside the lock, only when `sqc2.reg` is missing) and never writes them.
+  - Progress an older copy saves afterwards is detected (`legacyNewer`: legacy `rev` above `reg.legacy.seen`). It is offered as "Add it as a separate player" or "Ignore" (`legacyCheck`, at start and every 3 s).
+  - **Rollback warning:** going back to v6.1 shows v6.1's own older copy (the old keys). It cannot overwrite v6.2 progress, and progress made in v6.1 during a rollback comes back to v6.2 only as a separate player. Tell Jason to make a Save Code before rolling back.
+- **Journal.** If a window closes before its locked write runs, the next start replays the journal under the lock (`replayJournals`), with the same checks. Journals of windows still open (their `sqc2.tab.*` lock is held) are skipped.
+- **Degraded mode.** With no Web Locks (`!LOCKS`, e.g. iOS before 15.4) or no working storage, nothing is written (`SAFE()` false). `unsafeBar()` explains, and the Save Code still works. There is no unlocked fallback writer.
+- **Browser limits.**
+  - Web Locks need a secure context (https or localhost; Chromium also allows file://) and Safari 15.4+.
+  - Locks only coordinate cooperating v6.2 code; that is why the namespace is separate.
+  - localStorage has no transactions. A crash between the record write and the list write leaves an orphan that `repairReg` re-lists (unless tombstoned).
+- **Probe timing.** `probeMount` runs on elapsed time (`PROBE_RATE`=3.3 model units per real second near launch height), in fixed real-time substeps `PROBE_SUB`=1/240 s.
+  - `probeAdvance` keeps the leftover time (in steps) in `st.rem`, so splitting time differently never adds steps.
+  - Far out, the model clock runs faster by `(r/r0)^1.5` (`probeWarp`). The canvas discloses it as "Far out: clock sped up ×N".
+  - Hidden tab or passive window (`probeHold`) → holds still. A frame gap over `PROBE_GAP`=0.25 s restarts the clock (no catch-up).
+  - The lesson probe and the arena launch pad share it. The Kepler scene is untouched.
+- **Buttons:** every `#overlay .btn` and the auto-next switch are at least 44 px tall.
+
+**v7.0: the complete curriculum** (spec: `docs/v7-design-packet.md`, Part 13 binding; authoring guide: `docs/v7-authoring-guide.md`)
+- **55 lessons:** 23 upgraded Orbit 1–3 lessons (same ids, so cleared states still apply), the six Orbit 4 lessons as built in v6.2, and 26 new Orbit 5–8 lessons. All 244 mission ids keep their order and keyed answers; each belongs to exactly one lesson.
+- **Where the text lives:** `tools/v7-content.json`, the normalized fixture. `tools/packet-to-fixture.js` builds it from the packet, the frozen v6.2 baseline (`tools/fixtures/v6.2-baseline.json`) and `tools/v7-overrides.js` (Part 13.4 corrections and recorded build additions, each with provenance). `tools/build-v7-data.js` writes it into the game as `const V7DATA` between `/* V7DATA:BEGIN */` and `/* V7DATA:END */`. **Never edit lesson text in the game file**; change the packet or the overrides, then rebuild both (`--check` verifies).
+- **Where the pictures and lab logic live:** one region per orbit, `/* V7-O<n>:BEGIN … */ … /* V7-O<n>:END */`, then `v7Build();` (just before the 3D arena block). `V7SLIDES[lessonId]` lists each slide's scene (`null` = generic goal/lab/limits slide); `V7LAB[labId]` holds the model state, controls, views and per-task logic. `v7Build()` merges them into `LESSONS`, `LESSON` and `LABS`. Scene names in the Orbit 6–8 regions are prefixed (`o6…`, `o7…`) where two orbits would otherwise define the same name.
+- **Scene kit `K7`:** tags, arrows, cards, wrapped text, galaxies, `K7.chart` (log axes skip zero/negative values), `K7.pie`, `K7.timeline` (log axis with zero drawn apart), `K7.survey`, `K7.planck`. A chart sets `SCN_ALT`, its text alternative; the player shows it as "Chart data" under the picture, on lesson slides and in labs.
+- **Task kinds:** `predict` (with controls and `need`, or reveal-only; ungraded predictions show a reflection), `choose`, `build`, `sort`, `match`, `order` (with Undo) and `keypad` (steps with `lo`/`hi` tolerance, wrong-pattern hints, optional estimate). "Predict, then build" is `pre:true` plus match items. Every control works by tap and by keyboard; nothing needs dragging. A build task's plan line shows its Control text.
+- **Transfer checks:** 165 definitions (147 new, 18 Orbit 4) in the registry `XQ`; per-player results go to `S.xq` only when answered (never prefilled). Each check has per-option feedback, an explanation and a "Teaches: slide N" link.
+- **Rewards (13.3):** `v7Award` — first normal clear +60, first clear by test-out +40, later normal re-check +10, later test-out 0, fail 0. `S.learn[id].s` never goes back once cleared; `.last` is the latest attempt; `.first` is 'n' or 't'. Each finished attempt has an id kept in `S.att` (last 30), so a double tap, reload or second window can't pay twice.
+- **Retry and test-out:** fewer than 2 of 3 shows each missed question's explanation with a **Review this (slide N)** link, **Watch again** and **Try the checks again** (same questions, re-shuffled). Lesson test-out asks one question from group A and one from group B (`L.testout`); orbit test-out does that for every uncleared lesson of Orbits 1–8.
+- **Finish/results screen:** the result, the limits list, and the sources with links and provenance tags ([P], [S], [K], [G]).
+- **Boss gates (`S.gate7`):** `gateMigrate()` now also runs a one-time v7 step: for Orbits 5–8, a save whose boss isn't beaten and whose `learnedPct(o) ≥ 0.6` gets `S.bossKeep[o]=1` (the old rule, before those orbits had lessons). It returns true when it changed the save, and `loadStored` then saves through the locked path. New saves start with `gate7:1`; `mergeState` keeps it only if the save had it. `bossOpen` is unchanged.
+- **`soon:true` flags in `ORBITS`** (first definition, around line 620) control nothing: `ORBITS.splice(3,5,…)` replaces those entries at load. Left as they were.
+- **Narration:** `speakClean` turns formulas, units, powers of ten, roots, subscripts and Greek letters into spoken words (for example "F equals G times m one times m two, divided by r squared"); `test-v7-content.js` checks 28 forms.
+- **Offline:** `sw.js` cache is `squish-cosmos-v7` (the v6 cache is removed on activation).
+
+**Save Code:** base64 JSON of one player's state. It moves a save between devices or hosts (and between Safari and the iOS Home Screen app, which have separate storage). Any save-format change must stay backward compatible: old Save Codes must import cleanly (`decodeSave`, then `save('create')` as a new player).
+
+**Test hook:** add `#sctest` to the URL to expose `window.__sc`. It has S, Q, ALLQ, ALLC, squish, HUMANS, AR, BOSS_CAST, arenaTeardown, arResume, G, and (v6.2) flushSaves, reg, readRec, recList, PID, PAUSED, SAFE, probeMount, probeAdvance and more. Tests that read storage must `await __sc.flushSaves()` first: saves are asynchronous since v6.2.
+
+## Testing
+
+The tests are Playwright scripts. Run them from `tools/`, for example `node test-regression.js`. Each script tries `require('playwright')` first and then the cloud container's `/opt/npm-tools` copy. For WebGL in headless Chromium, launch with `--use-angle=swiftshader --enable-unsafe-swiftshader`, which the arena tests already do.
+
+- **Speed:** headless software WebGL is slow, so the arena tests use event-based waits and small viewports.
+- **Last results (v6.2, Oct 21 2026; final v6.2 game file, SHA-256 in `docs/v6.2-receipt.md`):** all 14 suites exit 0.
+  - v6.2 saves: 31/31. v6.2 probe: 20/20. v6.2 devices: 32/32.
+  - v6 lessons: 50/50. v6 evidence: 15/15. Offline: 17/17.
+  - Regression: 0 errors. Arena/chest/pilot: 20/20. Touch: 3/3. v4 checks: 9/9. Chest stray-tap: 12/12 clean.
+  - Juice: 19/19. v5 saves: 11/11. v5 fixes: 19/19.
+  - Page errors: 0.
+- **Run them all:** each suite takes 0.5–5 minutes; together about 20 minutes. Run them one at a time (in parallel they slow each other and timing checks can fail).
+- **Saves are asynchronous since v6.2:** read storage only after `await __sc.flushSaves()`. Another tab's write can reach this tab's view of storage a moment later, so cross-tab checks poll briefly.
+- **Frame pump:** `test-v62-probe.js` replaces `requestAnimationFrame` with a manual clock (`__pump(ms)`) to drive the game at exact frame rates. Leave the galaxy screen first; its animation is heavy on the software renderer.
+- **Galaxy orbs:** stardust orbs drift to the player while the world screen shows, so exact-stardust tests must read the balance immediately or switch orbs off (see `test-v6-evidence.js`, B).
+- **Background tabs:** Chromium may delay a hidden tab's timers by up to about 1 s. Tests that check a background tab catching up should poll instead of using a fixed short wait.
+- **Answer timing:** tests must wait ~420 ms before tapping an answer (the double-tap guard ignores faster taps).
+- **Voices:** headless Chromium has no voices, so lesson slides auto-advance fast. Tests that walk through a lesson turn the voice off first.
+- **Devices are emulated only** (Chromium with Playwright iPhone/iPad profiles). No WebKit engine is installed here (only Chromium 141; Playwright 1.56.1), so Safari itself is untested. Not yet tested on a real iPhone, iPad or desktop GPU.
+- **Sources:** the build container's network policy blocks openstax.org, nasa.gov and similar hosts. In v6 the lesson sources were checked from search listings only.
+
+## Status
+
+**Done:**
+- v1: core game.
+- v2: learning features.
+- v3: arena, chest, pilot lesson and science repairs.
+- v4: Q03 answer balance, save protection, chest stray-tap fix, audio, narration and 3D hardening.
+- v5: v4 merged with the engagement work (streak meter, egg reveal drama, sound/haptics), offline Home Screen app, and the fixes from a four-area review (saves, quiz/eggs, Galaxy/touch, lessons/music).
+- v6 (Completion Pass 1): all six Orbit 4 lessons with labs; visible auto-next; boss access kept for older saves; save-collision and offline-update fixes with evidence tests; address back to squishcosmos.netlify.app.
+- v6.1 (final polish): the lab and probe models stay pinned on phones (`.lp-stage.lab/.sim` sticky when the screen is at least 520 px tall), and `labReveal()` scrolls each next step into view; bigger lesson buttons; a passive window pauses its lesson; 20 science-wording fixes; all sources confirmed from search listings.
+- v6.2 (settled repairs, `docs/v7-design-packet.md` Part 5): auto-next off unless chosen; locked save transactions in the `sqc2.*` namespace with recovery copies, tombstones, a journal and a safe no-lock mode; probe on elapsed time; bounded Orbit 4 science corrections; 44 px popup buttons. See `docs/v6.2-changes.md` and `docs/v6.2-receipt.md`.
+
+**Deploy status:** v6.2 was built on Oct 21, 2026 and NOT deployed (the packet forbids deployment in this build). Confirm with Jason which version is live on Netlify.
+
+**Rollback:** `squish-cosmos-v6.1-site.zip` (and the v6.2 site zip once v7 ships) stay usable as rollbacks: drag the older `squish-cosmos-site` folder onto Netlify's Deploys page. **Warning:** v6.1 cannot see v6.2's saves (it reads only the old `squishCosmos.*` keys), so after a rollback a player sees their older progress. Nothing is overwritten: going forward to v6.2 again restores the newer progress, and anything played during the rollback is offered as a separate player. Make a Save Code first.
+
+**Waiting on Jason:**
+1. **Boss cast (B04):** who plays which boss. Fill `BOSS_CAST`. The likeness sheet is in `docs/`.
+2. **Music (M01):** his own music files and which scene each goes in (arena, menus, lessons).
+3. **Playtest:** a short real-phone playtest with Penny (arena controls, frame rate, pilot lesson).
+
+**Next work (in progress):** v7.0, the complete 55-lesson curriculum from `docs/v7-design-packet.md` (Part 12.3 order: engine kit, Orbit 1–3 upgrades, Orbits 5–8, progression, sources, full verification). The normalized content fixture is `tools/v7-content.json`, built by `tools/packet-to-fixture.js` from the packet, the frozen v6.2 baseline (`tools/fixtures/v6.2-baseline.json`) and the Part 13 corrections in `tools/v7-overrides.js`.
+
+**Later (ideas, not started):**
+- An equation-symbols track, where creatures carry symbols that build into equations and college-level problems.
+- Ideas from earlier: seasonal events and more pets. Trading with friends would need a server.
+- Engagement ideas not yet built: progressive hints instead of plain "Not quite", more question formats (drag-to-match, ordering, tap-the-diagram), a Pet-dex silhouette completion grid, a light story arc across the 8 orbits.
+
+## How Jason works (follow these)
+
+- **Pipeline:** Jason's specs often come from ChatGPT, and research from Perplexity. Execute the prompts he sends; don't stop at a plan or an offer to begin.
+- **Small fixes:** when you spot a small fix you can verify, make it and deliver the corrected result. Don't hand him a list to check.
+- **"Why" questions:** if he asks *why* something was done, answer the question. Don't start building.
+- **Credits:** don't spend credits on unrequested extra work or long test re-runs. Ask before a big re-run.
+- **Zips:** a zip contains only what's needed, which is just the deploy folder. He shouldn't have to sort files.
+- **Sharing:** don't publish to Claude artifact links unless he asks. Netlify is the game's home.
+- **Explaining:** keep explanations plain. He isn't a programmer, so give click-by-click steps for anything he has to do himself.

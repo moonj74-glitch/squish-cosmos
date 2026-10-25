@@ -1,0 +1,1752 @@
+{
+ "questions": [
+  {
+   "id": "1-11",
+   "status": "Clarify",
+   "before": {
+    "t": "Moon",
+    "q": "What is a moon?",
+    "a": "A natural object that orbits a planet",
+    "w": [
+     "A small star",
+     "A planet without air",
+     "A piece of the Sun"
+    ],
+    "ex": "A moon is a natural satellite. Earth has one moon, while Saturn has more than 280!"
+   },
+   "after": {
+    "t": "Moon",
+    "q": "What is a moon?",
+    "a": "A natural object orbiting a planet or other world",
+    "w": [
+     "A small star",
+     "A planet without air",
+     "A piece of the Sun"
+    ],
+    "ex": "A moon is a natural satellite. Planets, dwarf planets and even some asteroids have moons. Earth has one; Saturn has more than 280 known moons (count as of 2026, and still growing)."
+   },
+   "changed": [
+    "a",
+    "ex"
+   ]
+  },
+  {
+   "id": "1-12",
+   "status": "Clarify",
+   "before": {
+    "t": "Moon phases",
+    "q": "Why does the Moon seem to change shape during the month?",
+    "a": "We see different amounts of its sunlit side as it orbits Earth",
+    "w": [
+     "Earth's shadow covers part of it",
+     "Clouds on the Moon block it",
+     "The Moon shrinks and grows"
+    ],
+    "ex": "Half of the Moon is always lit by the Sun. As it orbits Earth, we see more or less of that lit half. Earth's shadow only covers the Moon during a lunar eclipse."
+   },
+   "after": {
+    "t": "Moon phases",
+    "q": "Why does the Moon seem to change shape during the month?",
+    "a": "We see different amounts of its sunlit side as it orbits Earth",
+    "w": [
+     "Earth's shadow covers part of it",
+     "Clouds on the Moon block it",
+     "The Moon shrinks and grows"
+    ],
+    "ex": "Normally about half of the Moon is lit by the Sun. As the Moon orbits Earth, we see more or less of that lit half. Earth's shadow only covers the Moon during a lunar eclipse."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "1-13",
+   "status": "Clarify",
+   "before": {
+    "t": "Solar eclipse",
+    "q": "What happens during a solar eclipse?",
+    "a": "The Moon passes between Earth and the Sun",
+    "w": [
+     "Earth passes between the Sun and the Moon",
+     "The Sun goes behind Jupiter",
+     "The Moon hides behind Earth"
+    ],
+    "ex": "In a solar eclipse, the Moon blocks the Sun's light for part of Earth. Never look at the Sun without proper eclipse glasses!"
+   },
+   "after": {
+    "t": "Solar eclipse",
+    "q": "What happens during a solar eclipse?",
+    "a": "The Moon passes between Earth and the Sun",
+    "w": [
+     "Earth passes between the Sun and the Moon",
+     "The Sun goes behind Jupiter",
+     "The Moon hides behind Earth"
+    ],
+    "ex": "In a solar eclipse, the Moon blocks the Sun's light for part of Earth. Only look at the Sun through approved solar viewers. Telescopes, binoculars and cameras need their own solar filters on the front, even if you wear eclipse glasses."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "1-15",
+   "status": "Clarify",
+   "before": {
+    "t": "Astronomical unit (AU)",
+    "q": "What is an astronomical unit (AU)?",
+    "a": "The average distance from Earth to the Sun",
+    "w": [
+     "The width of Earth",
+     "The distance light travels in a year",
+     "The distance to the Moon"
+    ],
+    "ex": "1 AU is about 150 million km. Astronomers use it to measure distances inside the solar system."
+   },
+   "after": {
+    "t": "Astronomical unit (AU)",
+    "q": "What is an astronomical unit (AU)?",
+    "a": "The average distance from Earth to the Sun",
+    "w": [
+     "The width of Earth",
+     "The distance light travels in a year",
+     "The distance to the Moon"
+    ],
+    "ex": "1 AU is about 150 million km (officially, exactly 149,597,870,700 meters). Earth's real distance from the Sun changes a little during the year. Astronomers use AU to measure distances inside the solar system."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "1-18",
+   "status": "Clarify",
+   "before": {
+    "t": "Comet",
+    "q": "What is a comet mostly made of?",
+    "a": "Ice, dust and rock",
+    "w": [
+     "Fire",
+     "Pure metal",
+     "Hot gas, like a star"
+    ],
+    "ex": "Comets are \"dirty snowballs.\" Near the Sun, their ice turns to gas and makes a glowing tail that points away from the Sun."
+   },
+   "after": {
+    "t": "Comet",
+    "q": "What is a comet mostly made of?",
+    "a": "Ice, dust and rock",
+    "w": [
+     "Fire",
+     "Pure metal",
+     "Hot gas, like a star"
+    ],
+    "ex": "Comets are \"dirty snowballs.\" Near the Sun, their ice turns to gas and they grow tails that point away from the Sun: a straight gas tail and often a curved dust tail."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "1-21",
+   "status": "Clarify",
+   "before": {
+    "t": "Uranus",
+    "q": "Which planet spins tipped over on its side?",
+    "a": "Uranus",
+    "w": [
+     "Neptune",
+     "Mars",
+     "Saturn"
+    ],
+    "ex": "Uranus is tilted about 98°, so it rolls around the Sun like a ball. Scientists think a giant collision long ago knocked it over."
+   },
+   "after": {
+    "t": "Uranus",
+    "q": "Which planet spins tipped over on its side?",
+    "a": "Uranus",
+    "w": [
+     "Neptune",
+     "Mars",
+     "Saturn"
+    ],
+    "ex": "Uranus is tilted about 98°, so it spins almost on its side as it orbits the Sun. Scientists think a giant collision long ago knocked it over."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "1-22",
+   "status": "Clarify",
+   "before": {
+    "t": "Neptune",
+    "q": "Which planet is farthest from the Sun?",
+    "a": "Neptune",
+    "w": [
+     "Pluto",
+     "Uranus",
+     "Saturn"
+    ],
+    "ex": "Neptune is the eighth and farthest planet. Pluto is farther, but it's a dwarf planet."
+   },
+   "after": {
+    "t": "Neptune",
+    "q": "Which planet is farthest from the Sun?",
+    "a": "Neptune",
+    "w": [
+     "Pluto",
+     "Uranus",
+     "Saturn"
+    ],
+    "ex": "Neptune is the eighth and farthest planet. Pluto is farther from the Sun on average, but it's a dwarf planet, and its stretched orbit sometimes brings it closer than Neptune."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "2-8",
+   "status": "Clarify",
+   "before": {
+    "t": "Yellow dwarf",
+    "q": "What kind of star is the Sun?",
+    "a": "A yellow dwarf",
+    "w": [
+     "A red giant",
+     "A white dwarf",
+     "A blue supergiant"
+    ],
+    "ex": "The Sun is a medium-sized, middle-aged G-type star. Astronomers call it a yellow dwarf, though its light is really white."
+   },
+   "after": {
+    "t": "Yellow dwarf",
+    "q": "What kind of star is the Sun?",
+    "a": "A yellow dwarf",
+    "w": [
+     "A red giant",
+     "A white dwarf",
+     "A blue supergiant"
+    ],
+    "ex": "The Sun is a G-type main-sequence star, bigger and more massive than most stars in the Milky Way. Astronomers call it a yellow dwarf, though its light is really white."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "2-20",
+   "status": "Repair",
+   "before": {
+    "t": "Constellation",
+    "q": "What is a constellation?",
+    "a": "A pattern of stars as seen from Earth",
+    "w": [
+     "A group of planets orbiting together",
+     "A cluster of galaxies",
+     "A kind of comet"
+    ],
+    "ex": "The stars in a constellation are usually at very different distances. They only look close together from Earth."
+   },
+   "after": {
+    "t": "Constellation",
+    "q": "In modern astronomy, what is an official constellation?",
+    "a": "A defined region of the sky",
+    "w": [
+     "A group of planets orbiting together",
+     "A cluster of galaxies",
+     "A kind of comet"
+    ],
+    "ex": "The IAU divides the entire sky into 88 official regions. Familiar star patterns, like Orion, help us recognize many of them, but those stars are usually at very different distances."
+   },
+   "changed": [
+    "q",
+    "a",
+    "ex"
+   ]
+  },
+  {
+   "id": "2-22",
+   "status": "Clarify",
+   "before": {
+    "t": "Polaris",
+    "q": "Why does Polaris, the North Star, seem to stay still all night?",
+    "a": "It sits almost directly above Earth's North Pole",
+    "w": [
+     "It is the closest star",
+     "It is the brightest star",
+     "It orbits Earth"
+    ],
+    "ex": "As Earth spins, the other stars seem to circle around Polaris. It isn't the brightest star; Sirius is."
+   },
+   "after": {
+    "t": "Polaris",
+    "q": "Why does Polaris, the North Star, seem to stay still all night?",
+    "a": "It sits almost directly above Earth's North Pole",
+    "w": [
+     "It is the closest star",
+     "It is the brightest star",
+     "It orbits Earth"
+    ],
+    "ex": "As Earth spins, the other stars seem to circle around Polaris. It isn't the brightest star in the night sky; Sirius is (and the Sun outshines them all)."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "2-29",
+   "status": "Repair",
+   "before": {
+    "t": "H–R diagram",
+    "q": "What does a Hertzsprung–Russell (H–R) diagram compare?",
+    "a": "Stars' brightness and their temperature",
+    "w": [
+     "Planets' sizes and their moons",
+     "Comets' speeds and their tails",
+     "Galaxies' shapes and their ages"
+    ],
+    "ex": "Plot stars by temperature and luminosity, and patterns appear: the main sequence, giants and white dwarfs."
+   },
+   "after": {
+    "t": "H–R diagram",
+    "q": "What does a Hertzsprung–Russell (H–R) diagram compare?",
+    "a": "Stars' luminosities and surface temperatures",
+    "w": [
+     "Planets' sizes and their moons",
+     "Comets' speeds and their tails",
+     "Galaxies' shapes and their ages"
+    ],
+    "ex": "Luminosity is a star's true power output, not how bright it looks from Earth. Plot stars by surface temperature and luminosity, and patterns appear: the main sequence, giants and white dwarfs."
+   },
+   "changed": [
+    "a",
+    "ex"
+   ]
+  },
+  {
+   "id": "2-32",
+   "status": "Clarify",
+   "before": {
+    "t": "Brown dwarf",
+    "q": "What is a brown dwarf?",
+    "a": "A \"failed star\" too small to fuse ordinary hydrogen",
+    "w": [
+     "A star covered in dust",
+     "A dead white dwarf",
+     "A planet orbiting two suns"
+    ],
+    "ex": "Brown dwarfs have 13 to 80 times Jupiter's mass, yet they're only about as wide as Jupiter. They're too small to shine like a true star."
+   },
+   "after": {
+    "t": "Brown dwarf",
+    "q": "What is a brown dwarf?",
+    "a": "A \"failed star\" too small to fuse ordinary hydrogen",
+    "w": [
+     "A star covered in dust",
+     "A dead white dwarf",
+     "A planet orbiting two suns"
+    ],
+    "ex": "Brown dwarfs have roughly 13 to 80 times Jupiter's mass. The exact limits depend on what they're made of, and astronomers still debate where planets end. They're about as wide as Jupiter and too small to shine like a true star."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "3-0",
+   "status": "Repair",
+   "before": {
+    "t": "Speed of light",
+    "q": "About how fast does light travel?",
+    "a": "About 300,000 km per second",
+    "w": [
+     "About 300 km per hour",
+     "About 1,000 km per second",
+     "Infinitely fast"
+    ],
+    "ex": "Light travels about 300,000 km every second (299,792.458 km/s exactly). It could circle Earth more than 7 times in one second."
+   },
+   "after": {
+    "t": "Speed of light",
+    "q": "About how fast does light travel through empty space (a vacuum)?",
+    "a": "About 300,000 km per second",
+    "w": [
+     "About 300 km per hour",
+     "About 1,000 km per second",
+     "Infinitely fast"
+    ],
+    "ex": "In a vacuum, light travels about 300,000 km every second (299,792.458 km/s exactly). It could circle Earth more than 7 times in one second. Light slows down inside materials like glass and water."
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "3-3",
+   "status": "Repair",
+   "before": {
+    "t": "Gamma rays",
+    "q": "Which type of light carries the most energy?",
+    "a": "Gamma rays",
+    "w": [
+     "Radio waves",
+     "Infrared",
+     "Visible light"
+    ],
+    "ex": "Gamma rays come from the most extreme events in the universe, like exploding stars."
+   },
+   "after": {
+    "t": "Gamma rays",
+    "q": "Which listed type of light has the most energy per photon?",
+    "a": "Gamma rays",
+    "w": [
+     "Radio waves",
+     "Infrared",
+     "Visible light"
+    ],
+    "ex": "Each gamma-ray photon carries more energy than any other kind of light. A whole beam's total energy also depends on how many photons it has. Gamma rays come from extreme events, like exploding stars."
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "3-5",
+   "status": "Repair",
+   "before": {
+    "t": "Infrared",
+    "q": "What kind of light do we feel as heat?",
+    "a": "Infrared",
+    "w": [
+     "Ultraviolet",
+     "X-rays",
+     "Gamma rays"
+    ],
+    "ex": "Warm things, including you, glow in infrared. The James Webb Space Telescope sees mainly infrared."
+   },
+   "after": {
+    "t": "Infrared",
+    "q": "Which invisible light do warm objects, like people, give off strongly? Thermal cameras detect it.",
+    "a": "Infrared",
+    "w": [
+     "Ultraviolet",
+     "X-rays",
+     "Gamma rays"
+    ],
+    "ex": "Warm things, including you, glow in infrared. We often feel infrared as warmth, but it isn't the same thing as heat: other kinds of light can warm things too. The James Webb Space Telescope sees mainly infrared."
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "3-8",
+   "status": "Repair",
+   "before": {
+    "t": "c = λ × f",
+    "q": "In the formula c = λ × f, what does λ (lambda) stand for?",
+    "a": "Wavelength",
+    "w": [
+     "Luminosity",
+     "Lightness",
+     "Latitude"
+    ],
+    "ex": "c is the speed of light, λ is wavelength, and f is frequency. That's your first real astrophysics formula!"
+   },
+   "after": {
+    "t": "c = λ × f",
+    "q": "In the formula c = λ × f for light in a vacuum, what does λ (lambda) stand for?",
+    "a": "Wavelength",
+    "w": [
+     "Luminosity",
+     "Lightness",
+     "Latitude"
+    ],
+    "ex": "c is the speed of light in a vacuum, λ is wavelength, and f is frequency. That's your first real astrophysics formula!"
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "3-9",
+   "status": "Repair",
+   "before": {
+    "t": "Wavelength and frequency",
+    "q": "If a light wave's frequency goes up, its wavelength...",
+    "a": "Gets shorter",
+    "w": [
+     "Gets longer",
+     "Stays the same",
+     "Disappears"
+    ],
+    "ex": "In c = λ × f, the speed of light c never changes. So when f goes up, λ has to go down."
+   },
+   "after": {
+    "t": "Wavelength and frequency",
+    "q": "For light in a vacuum, if the frequency goes up, the wavelength...",
+    "a": "Gets shorter",
+    "w": [
+     "Gets longer",
+     "Stays the same",
+     "Disappears"
+    ],
+    "ex": "In a vacuum, c is constant. Since c = λ × f, higher frequency means shorter wavelength: when f goes up, λ goes down."
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "3-10",
+   "status": "Clarify",
+   "before": {
+    "t": "Prism",
+    "q": "What does a prism do to white light?",
+    "a": "Splits it into a rainbow of colors",
+    "w": [
+     "Turns it black",
+     "Makes it brighter",
+     "Turns it into sound"
+    ],
+    "ex": "Each color bends a different amount in the glass. White light is really every color mixed together."
+   },
+   "after": {
+    "t": "Prism",
+    "q": "What does a prism do to white light?",
+    "a": "Splits it into a rainbow of colors",
+    "w": [
+     "Turns it black",
+     "Makes it brighter",
+     "Turns it into sound"
+    ],
+    "ex": "Each color bends a different amount in the glass. Sunlight contains a broad range of visible wavelengths, which a prism spreads apart."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "3-14",
+   "status": "Repair",
+   "before": {
+    "t": "Doppler effect",
+    "q": "What is the Doppler effect?",
+    "a": "A change in a wave's wavelength because its source is moving",
+    "w": [
+     "Light getting dimmer with distance",
+     "A telescope zooming in",
+     "Stars twinkling"
+    ],
+    "ex": "You hear it when an ambulance siren sounds higher coming toward you and lower going away. Light does the same thing."
+   },
+   "after": {
+    "t": "Doppler effect",
+    "q": "What is the Doppler effect?",
+    "a": "A wavelength shift from motion toward or away from you",
+    "w": [
+     "Light getting dimmer with distance",
+     "A telescope zooming in",
+     "Stars twinkling"
+    ],
+    "ex": "When a wave source and an observer move toward each other, the waves bunch up; moving apart, they stretch out. An ambulance siren sounds higher coming toward you and lower going away. Light does the same thing."
+   },
+   "changed": [
+    "a",
+    "ex"
+   ]
+  },
+  {
+   "id": "3-18",
+   "status": "Clarify",
+   "before": {
+    "t": "Aperture",
+    "q": "Why do astronomers want telescopes with bigger mirrors?",
+    "a": "Bigger mirrors collect more light",
+    "w": [
+     "Bigger mirrors look cooler",
+     "They bring the stars closer",
+     "They block the Sun"
+    ],
+    "ex": "A telescope's main mirror or lens is its aperture. More light means seeing fainter, farther objects."
+   },
+   "after": {
+    "t": "Aperture",
+    "q": "Why do astronomers want telescopes with bigger mirrors?",
+    "a": "Bigger mirrors collect more light",
+    "w": [
+     "Bigger mirrors look cooler",
+     "They bring the stars closer",
+     "They block the Sun"
+    ],
+    "ex": "A telescope's aperture is the width of its main light-collecting mirror or lens. A bigger aperture collects more light, so it sees fainter, farther objects. It can also show finer detail."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "3-19",
+   "status": "Clarify",
+   "before": {
+    "t": "Space telescopes",
+    "q": "Why put telescopes in space?",
+    "a": "To get above Earth's atmosphere, which blurs and blocks light",
+    "w": [
+     "To be closer to the stars",
+     "Because space is warmer",
+     "To avoid birds"
+    ],
+    "ex": "Our air blocks X-rays, most ultraviolet and a lot of infrared light. Space telescopes can catch all of it."
+   },
+   "after": {
+    "t": "Space telescopes",
+    "q": "Why put telescopes in space?",
+    "a": "To get above Earth's atmosphere, which blurs and blocks light",
+    "w": [
+     "To be closer to the stars",
+     "Because space is warmer",
+     "To avoid birds"
+    ],
+    "ex": "Our air blurs starlight and blocks X-rays, most ultraviolet and a lot of infrared. Different space telescopes carry instruments for the different kinds of light the atmosphere blocks."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "3-23",
+   "status": "Repair",
+   "before": {
+    "t": "Radio telescope",
+    "q": "What can radio telescopes do that ordinary telescopes can't?",
+    "a": "Observe through clouds and in the daytime",
+    "w": [
+     "See colors better",
+     "Take selfies",
+     "Make stars louder"
+    ],
+    "ex": "Radio waves pass through clouds and aren't drowned out by daylight. Radio telescopes study cold gas, pulsars and more."
+   },
+   "after": {
+    "t": "Radio telescope",
+    "q": "Why can many radio telescopes observe through clouds and in the daytime?",
+    "a": "Many radio waves pass through clouds and daylight",
+    "w": [
+     "Radio waves bounce off the clouds",
+     "Clouds make radio signals stronger",
+     "They use night-vision cameras"
+    ],
+    "ex": "At many radio wavelengths, signals pass through clouds and aren't drowned out by daylight. Not all radio light behaves the same: the shortest (millimeter) waves are absorbed by water vapor, so those telescopes sit high and dry."
+   },
+   "changed": [
+    "q",
+    "a",
+    "w",
+    "ex"
+   ]
+  },
+  {
+   "id": "3-31",
+   "status": "Clarify",
+   "before": {
+    "t": "Cosmic microwave background",
+    "q": "The faint microwave glow coming from every direction in space is leftover light from...",
+    "a": "The Big Bang",
+    "w": [
+     "The Sun",
+     "Microwave ovens",
+     "Jupiter"
+    ],
+    "ex": "The cosmic microwave background is the oldest light in the universe, from about 380,000 years after the Big Bang."
+   },
+   "after": {
+    "t": "Cosmic microwave background",
+    "q": "The faint microwave glow coming from every direction in space is leftover light from...",
+    "a": "The Big Bang",
+    "w": [
+     "The Sun",
+     "Microwave ovens",
+     "Jupiter"
+    ],
+    "ex": "The cosmic microwave background is the oldest light we can directly observe, released about 380,000 years after the Big Bang. Before that, the universe was too thick with hot plasma for light to travel freely."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "3-34",
+   "status": "Repair",
+   "before": {
+    "t": "Sound in space",
+    "q": "Which of these is NOT a type of light (electromagnetic radiation)?",
+    "a": "Sound waves",
+    "w": [
+     "Radio waves",
+     "X-rays",
+     "Microwaves"
+    ],
+    "ex": "Sound needs air or another material to travel through. Space is almost empty, so sound can't travel there."
+   },
+   "after": {
+    "t": "Sound in space",
+    "q": "Which of these is NOT a type of light (electromagnetic radiation)?",
+    "a": "Sound waves",
+    "w": [
+     "Radio waves",
+     "X-rays",
+     "Microwaves"
+    ],
+    "ex": "Sound needs air or another material to travel, so it can't cross a vacuum. Space is almost empty, but pressure waves can still travel through thin gas and plasma there."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "3-37",
+   "status": "Clarify",
+   "before": {
+    "t": "Exoplanet",
+    "q": "What is an exoplanet?",
+    "a": "A planet that orbits a star other than the Sun",
+    "w": [
+     "A planet that exploded",
+     "A planet outside Saturn's rings",
+     "A planet with no moons"
+    ],
+    "ex": "Astronomers have confirmed more than 6,000 exoplanets so far."
+   },
+   "after": {
+    "t": "Exoplanet",
+    "q": "What is an exoplanet?",
+    "a": "A planet outside our solar system",
+    "w": [
+     "A planet that exploded",
+     "A planet outside Saturn's rings",
+     "A planet with no moons"
+    ],
+    "ex": "Most known exoplanets orbit other stars; a few \"rogue planets\" drift through space with no star at all. Astronomers have confirmed more than 6,000 exoplanets (count as of 2026)."
+   },
+   "changed": [
+    "a",
+    "ex"
+   ]
+  },
+  {
+   "id": "4-5",
+   "status": "Repair",
+   "before": {
+    "t": "Kepler's third law",
+    "q": "Kepler's third law connects a planet's orbital period to its...",
+    "a": "Distance from the Sun",
+    "w": [
+     "Color",
+     "Number of moons",
+     "Temperature"
+    ],
+    "ex": "P² = a³, with P in years and a in AU. Farther planets take much longer: Neptune needs about 165 years."
+   },
+   "after": {
+    "t": "Kepler's third law",
+    "q": "Kepler's third law connects a planet's orbital period to its...",
+    "a": "The size of its orbit",
+    "w": [
+     "Color",
+     "Number of moons",
+     "Temperature"
+    ],
+    "ex": "P² = a³, with P in years and a in AU, for things orbiting the Sun. Here a is the semimajor axis: half the longest width of the oval orbit. Farther planets take much longer: Neptune needs about 165 years."
+   },
+   "changed": [
+    "a",
+    "ex"
+   ]
+  },
+  {
+   "id": "4-7",
+   "status": "Clarify",
+   "before": {
+    "t": "Escape velocity",
+    "q": "What is escape velocity?",
+    "a": "The speed needed to break free of a world's gravity without more pushing",
+    "w": [
+     "The top speed of a rocket",
+     "The speed of light",
+     "How fast a planet spins"
+    ],
+    "ex": "From Earth's surface, escape velocity is about 11.2 km per second."
+   },
+   "after": {
+    "t": "Escape velocity",
+    "q": "What is escape velocity?",
+    "a": "The speed needed to break free of a world's gravity without more pushing",
+    "w": [
+     "The top speed of a rocket",
+     "The speed of light",
+     "How fast a planet spins"
+    ],
+    "ex": "Escape speed is the starting speed needed, from a given place, to coast away forever with no more pushing (ignoring air and other worlds). From Earth's surface it's about 11.2 km per second. Gravity never switches off; it just can't pull you back."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "4-13",
+   "status": "Clarify",
+   "before": {
+    "t": "Gravity assist",
+    "q": "How do spacecraft use a gravity assist, or slingshot?",
+    "a": "They swing past a planet to gain speed and change direction",
+    "w": [
+     "They bounce off a moon",
+     "They ride a comet's tail",
+     "They switch gravity off with magnets"
+    ],
+    "ex": "Voyager 2 used gravity assists from Jupiter, Saturn and Uranus to reach Neptune."
+   },
+   "after": {
+    "t": "Gravity assist",
+    "q": "How do spacecraft use a gravity assist, or slingshot?",
+    "a": "They swing past a planet to gain speed and change direction",
+    "w": [
+     "They bounce off a moon",
+     "They ride a comet's tail",
+     "They switch gravity off with magnets"
+    ],
+    "ex": "A flyby trades energy with the moving planet, so it can speed a spacecraft up or slow it down, depending on the path. Voyager 2 used gravity assists from Jupiter, Saturn and Uranus to reach Neptune."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "4-19",
+   "status": "Clarify",
+   "before": {
+    "t": "General relativity",
+    "q": "Einstein's general relativity describes gravity as...",
+    "a": "Mass curving space and time",
+    "w": [
+     "Invisible strings",
+     "Magnetism",
+     "Air pressure"
+    ],
+    "ex": "Picture a bowling ball on a trampoline. Mass bends spacetime, and other objects follow the curves."
+   },
+   "after": {
+    "t": "General relativity",
+    "q": "Einstein's general relativity describes gravity as...",
+    "a": "Matter and energy curving space and time",
+    "w": [
+     "Invisible strings",
+     "Magnetism",
+     "Air pressure"
+    ],
+    "ex": "Picture a bowling ball on a trampoline, but that's only an analogy. Matter and energy curve spacetime, and other objects follow the curves."
+   },
+   "changed": [
+    "a",
+    "ex"
+   ]
+  },
+  {
+   "id": "4-22",
+   "status": "Clarify",
+   "before": {
+    "t": "Time dilation",
+    "q": "According to Einstein, a clock closer to a massive object ticks...",
+    "a": "Slower",
+    "w": [
+     "Faster",
+     "Exactly the same",
+     "Backward"
+    ],
+    "ex": "GPS satellites have to correct for this, or their positions would drift off by kilometers every day."
+   },
+   "after": {
+    "t": "Time dilation",
+    "q": "According to Einstein, compared with a clock farther away, a clock closer to a massive object ticks...",
+    "a": "Slower",
+    "w": [
+     "Faster",
+     "Exactly the same",
+     "Backward"
+    ],
+    "ex": "GPS satellites must correct for this, and for their speed, or their positions would drift off by kilometers every day."
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "5-12",
+   "status": "Clarify",
+   "before": {
+    "t": "Dark matter",
+    "q": "What is dark matter?",
+    "a": "Invisible matter we detect only through its gravity",
+    "w": [
+     "Dust that blocks light",
+     "Ordinary black holes",
+     "Matter that glows in X-rays"
+    ],
+    "ex": "Galaxies spin so fast that their visible matter can't hold them together. Something unseen adds extra gravity."
+   },
+   "after": {
+    "t": "Dark matter",
+    "q": "What is dark matter?",
+    "a": "Unseen matter detected only through its gravity",
+    "w": [
+     "Dust that blocks light",
+     "Ordinary black holes",
+     "Matter that glows in X-rays"
+    ],
+    "ex": "Dark matter doesn't give off, absorb or reflect light in any way we can detect. Galaxy spins, gravitational lensing and the cosmic background all point to it, but nobody knows yet what it's made of."
+   },
+   "changed": [
+    "a",
+    "ex"
+   ]
+  },
+  {
+   "id": "6-5",
+   "status": "Clarify",
+   "before": {
+    "t": "Hubble tension",
+    "q": "The Hubble constant measures how fast the universe is expanding. What is the 'Hubble tension'?",
+    "a": "Different measuring methods give slightly different answers",
+    "w": [
+     "The Hubble telescope is under stress",
+     "Galaxies are pulling on Hubble",
+     "The universe stopped expanding"
+    ],
+    "ex": "Nobody knows yet why the numbers disagree. It might point to new physics, a puzzle for future astrophysicists!"
+   },
+   "after": {
+    "t": "Hubble tension",
+    "q": "The Hubble constant measures how fast the universe is expanding. What is the 'Hubble tension'?",
+    "a": "Different measuring methods give slightly different answers",
+    "w": [
+     "The Hubble telescope is under stress",
+     "Galaxies are pulling on Hubble",
+     "The universe stopped expanding"
+    ],
+    "ex": "Measurements based on the early universe (using our standard cosmology model) disagree with some measurements of nearby galaxies. The cause could be hidden measurement errors, new physics, or both. Nobody knows yet: a puzzle for future astrophysicists!"
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "6-7",
+   "status": "Repair",
+   "before": {
+    "t": "Temperature of space",
+    "q": "The cosmic microwave background warms deep space to about...",
+    "a": "2.7 degrees above absolute zero",
+    "w": [
+     "Room temperature",
+     "Boiling hot",
+     "Exactly absolute zero"
+    ],
+    "ex": "That's about −270 °C, the afterglow of the Big Bang, cooled as space expanded."
+   },
+   "after": {
+    "t": "CMB temperature",
+    "q": "What is the temperature of the cosmic microwave background today?",
+    "a": "2.7 degrees above absolute zero",
+    "w": [
+     "Room temperature",
+     "Boiling hot",
+     "Exactly absolute zero"
+    ],
+    "ex": "That's about −270 °C (2.7 K): the afterglow of the Big Bang, cooled as space expanded. It's the temperature of that leftover light. Gas, dust and planets in space can be much hotter or colder."
+   },
+   "changed": [
+    "t",
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "6-11",
+   "status": "Repair",
+   "before": {
+    "t": "Cosmic inflation",
+    "q": "What is cosmic inflation?",
+    "a": "A super-fast expansion in the universe's first tiny fraction of a second",
+    "w": [
+     "Rising prices on space stations",
+     "Stars swelling as they age",
+     "Balloons on the ISS"
+    ],
+    "ex": "Inflation helps explain why the universe looks so smooth in every direction."
+   },
+   "after": {
+    "t": "Cosmic inflation",
+    "q": "What does the cosmic inflation hypothesis propose?",
+    "a": "A super-fast expansion in the universe's first tiny fraction of a second",
+    "w": [
+     "Rising prices on space stations",
+     "Stars swelling as they age",
+     "Balloons on the ISS"
+    ],
+    "ex": "Inflation is a leading idea that could explain why the universe looks so smooth in every direction. It makes testable predictions, but it hasn't been confirmed."
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "6-13",
+   "status": "Repair",
+   "before": {
+    "t": "Universe recipe",
+    "q": "What makes up most of the universe's matter and energy?",
+    "a": "Dark energy, then dark matter",
+    "w": [
+     "Ordinary atoms",
+     "Stars",
+     "Planets"
+    ],
+    "ex": "Roughly 68% dark energy, 27% dark matter and only about 5% ordinary matter, everything we can see."
+   },
+   "after": {
+    "t": "Universe recipe",
+    "q": "In today's standard cosmology model, what makes up most of the universe's total matter and energy?",
+    "a": "Dark energy, then dark matter",
+    "w": [
+     "Ordinary atoms",
+     "Stars",
+     "Planets"
+    ],
+    "ex": "Roughly 68% dark energy, 27% dark matter and about 5% ordinary matter (the stuff made of atoms). That 5% is ordinary matter's share of the whole matter-and-energy budget."
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "6-14",
+   "status": "Repair",
+   "before": {
+    "t": "Ordinary matter",
+    "q": "Everything made of atoms, including stars, planets and you, is about what share of the universe?",
+    "a": "About 5%",
+    "w": [
+     "About 95%",
+     "About 50%",
+     "100%"
+    ],
+    "ex": "The rest is dark matter and dark energy, which scientists still don't fully understand."
+   },
+   "after": {
+    "t": "Ordinary matter",
+    "q": "In today's standard cosmology model, everything made of atoms (stars, planets and you) is about what share of the universe's total matter and energy?",
+    "a": "About 5%",
+    "w": [
+     "About 95%",
+     "About 50%",
+     "100%"
+    ],
+    "ex": "The rest is dark matter (about 27%) and dark energy (about 68%), which scientists still don't fully understand."
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "6-16",
+   "status": "Clarify",
+   "before": {
+    "t": "Cosmological redshift",
+    "q": "Light from the most distant galaxies is stretched to longer wavelengths because...",
+    "a": "Space itself expanded while the light traveled",
+    "w": [
+     "The galaxies are cold",
+     "Dust paints it red",
+     "The light gets tired"
+    ],
+    "ex": "The farther the galaxy, the bigger its redshift."
+   },
+   "after": {
+    "t": "Cosmological redshift",
+    "q": "Light from the most distant galaxies is stretched to longer wavelengths because...",
+    "a": "Space itself expanded while the light traveled",
+    "w": [
+     "The galaxies are cold",
+     "Dust paints it red",
+     "The light gets tired"
+    ],
+    "ex": "In general, the farther the galaxy, the bigger its redshift. The exact link between distance and redshift depends on the cosmology model, and nearby galaxies' own motions add a little extra shift."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "6-19",
+   "status": "Repair",
+   "before": {
+    "t": "Standard candles",
+    "q": "Why are Type Ia supernovas so useful to cosmologists?",
+    "a": "Their true brightness is known, so they work as distance markers",
+    "w": [
+     "They are very close",
+     "They never fade",
+     "They are always blue"
+    ],
+    "ex": "If you know how bright something really is, how dim it looks tells you how far away it is."
+   },
+   "after": {
+    "t": "Standard candles",
+    "q": "Why are Type Ia supernovas so useful to cosmologists?",
+    "a": "Their peak brightness can be calibrated to measure distance",
+    "w": [
+     "They are very close",
+     "They never fade",
+     "They are always blue"
+    ],
+    "ex": "Type Ia supernovae aren't all identical, but astronomers correct for how fast each one fades and its color to work out its true peak brightness. Then how dim it looks tells you how far away it is."
+   },
+   "changed": [
+    "a",
+    "ex"
+   ]
+  },
+  {
+   "id": "7-3",
+   "status": "Clarify",
+   "before": {
+    "t": "Inverse square for light",
+    "q": "If you move 3 times farther from a light, it looks...",
+    "a": "9 times dimmer",
+    "w": [
+     "3 times dimmer",
+     "6 times dimmer",
+     "Exactly the same"
+    ],
+    "ex": "Light follows an inverse-square law too: 3² = 9."
+   },
+   "after": {
+    "t": "Inverse square for light",
+    "q": "If you move 3 times farther from the same light, with nothing in the way, it looks...",
+    "a": "One-ninth as bright",
+    "w": [
+     "One-third as bright",
+     "One-sixth as bright",
+     "Exactly as bright"
+    ],
+    "ex": "The light spreads over an area 3² = 9 times bigger, so you receive one-ninth as much."
+   },
+   "changed": [
+    "q",
+    "a",
+    "w",
+    "ex"
+   ]
+  },
+  {
+   "id": "7-5",
+   "status": "Repair",
+   "before": {
+    "t": "Kepler's third law: period",
+    "q": "Using P² = a³ (P in years, a in AU), a planet 4 AU from the Sun takes how long to orbit?",
+    "a": "8 years",
+    "w": [
+     "4 years",
+     "16 years",
+     "64 years"
+    ],
+    "ex": "a³ = 4³ = 64, and P = √64 = 8 years."
+   },
+   "after": {
+    "t": "Kepler's third law: period",
+    "q": "Using P² = a³ (P in years, a in AU), an object whose orbit around the Sun has a semimajor axis of 4 AU takes how long to orbit?",
+    "a": "8 years",
+    "w": [
+     "4 years",
+     "16 years",
+     "64 years"
+    ],
+    "ex": "a³ = 4³ = 64, and P = √64 = 8 years. The semimajor axis is half the longest width of the orbit."
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "7-6",
+   "status": "Repair",
+   "before": {
+    "t": "Kepler's third law: distance",
+    "q": "An asteroid takes 27 years to orbit the Sun. Using P² = a³, how far away is it?",
+    "a": "9 AU",
+    "w": [
+     "3 AU",
+     "27 AU",
+     "729 AU"
+    ],
+    "ex": "P² = 27² = 729, and the cube root of 729 is 9 AU."
+   },
+   "after": {
+    "t": "Kepler's third law: distance",
+    "q": "An asteroid takes 27 years to orbit the Sun. Using P² = a³, what is the semimajor axis of its orbit?",
+    "a": "9 AU",
+    "w": [
+     "3 AU",
+     "27 AU",
+     "729 AU"
+    ],
+    "ex": "P² = 27² = 729, and the cube root of 729 is 9 AU. The semimajor axis is half the longest width of the orbit."
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "7-7",
+   "status": "Repair",
+   "before": {
+    "t": "Stefan–Boltzmann: temperature",
+    "q": "With L ∝ R²T⁴, if a star's temperature doubles and its size stays the same, its luminosity becomes...",
+    "a": "16 times greater",
+    "w": [
+     "2 times greater",
+     "4 times greater",
+     "8 times greater"
+    ],
+    "ex": "Luminosity depends on temperature to the fourth power: 2⁴ = 16."
+   },
+   "after": {
+    "t": "Stefan–Boltzmann: temperature",
+    "q": "With L ∝ R²T⁴, if a star's temperature in kelvins doubles and its size stays the same, its luminosity becomes...",
+    "a": "16 times greater",
+    "w": [
+     "2 times greater",
+     "4 times greater",
+     "8 times greater"
+    ],
+    "ex": "Luminosity depends on temperature to the fourth power: 2⁴ = 16. This only works with kelvins; doubling a Celsius reading doesn't double the real temperature."
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "7-13",
+   "status": "Clarify",
+   "before": {
+    "t": "Schwarzschild radius",
+    "q": "The Schwarzschild radius, r = 2GM/c², tells you...",
+    "a": "How small something must be squeezed to become a black hole",
+    "w": [
+     "The size of a star's orbit",
+     "The speed of a comet",
+     "The width of a galaxy"
+    ],
+    "ex": "For the Sun it's about 3 km. For Earth, about 9 mm, the size of a marble."
+   },
+   "after": {
+    "t": "Schwarzschild radius",
+    "q": "The Schwarzschild radius, r = 2GM/c², tells you...",
+    "a": "How small something must be squeezed to become a black hole",
+    "w": [
+     "The size of a star's orbit",
+     "The speed of a comet",
+     "The width of a galaxy"
+    ],
+    "ex": "For a simple black hole that isn't spinning or charged: the Sun's would have a radius of about 3 km, and Earth's about 9 mm, marble-sized."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "7-14",
+   "status": "Clarify",
+   "before": {
+    "t": "Black hole size",
+    "q": "Because r = 2GM/c², a black hole with 10 times more mass has an event horizon...",
+    "a": "10 times wider",
+    "w": [
+     "100 times wider",
+     "The same size",
+     "10 times smaller"
+    ],
+    "ex": "The radius grows in direct proportion to the mass."
+   },
+   "after": {
+    "t": "Black hole size",
+    "q": "Because r = 2GM/c², a black hole with 10 times more mass has an event horizon...",
+    "a": "10 times wider",
+    "w": [
+     "100 times wider",
+     "The same size",
+     "10 times smaller"
+    ],
+    "ex": "For a simple black hole that isn't spinning or charged, the radius grows in direct proportion to the mass."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "7-15",
+   "status": "Repair",
+   "before": {
+    "t": "Redshift direction",
+    "q": "If a galaxy's light is redshifted, the galaxy is moving...",
+    "a": "Away from us",
+    "w": [
+     "Toward us",
+     "Not at all",
+     "In a circle around Earth"
+    ],
+    "ex": "For speeds much less than light, v ≈ c × (Δλ ÷ λ). Bigger shifts mean faster motion."
+   },
+   "after": {
+    "t": "Redshift direction",
+    "q": "If a galaxy's spectral lines are redshifted because of its motion along our line of sight, it is moving...",
+    "a": "Away from us",
+    "w": [
+     "Toward us",
+     "Not at all",
+     "In a circle around Earth"
+    ],
+    "ex": "For speeds much less than light, v ≈ c × (Δλ ÷ λ). Redshift can also come from gravity or from the expansion of space, so not every redshift means ordinary motion."
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "7-16",
+   "status": "Clarify",
+   "before": {
+    "t": "Redshift math",
+    "q": "Light normally at 500 nm arrives at 510 nm. Using v ≈ c × Δλ/λ, the source moves away at about...",
+    "a": "6,000 km/s",
+    "w": [
+     "600 km/s",
+     "60,000 km/s",
+     "3 km/s"
+    ],
+    "ex": "Δλ/λ = 10 ÷ 500 = 0.02, and 0.02 × 300,000 km/s = 6,000 km/s."
+   },
+   "after": {
+    "t": "Redshift math",
+    "q": "Light emitted at 500 nm arrives at 510 nm. If the shift comes from the source moving away, using v ≈ c × Δλ/λ it moves at about...",
+    "a": "6,000 km/s",
+    "w": [
+     "600 km/s",
+     "60,000 km/s",
+     "3 km/s"
+    ],
+    "ex": "Δλ/λ = 10 ÷ 500 = 0.02 (divide by the emitted wavelength), and 0.02 × 300,000 km/s = 6,000 km/s."
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "8-1",
+   "status": "Clarify",
+   "before": {
+    "t": "Chandrasekhar limit",
+    "q": "The Chandrasekhar limit, about 1.4 times the Sun's mass, is...",
+    "a": "The most mass a white dwarf can have",
+    "w": [
+     "The size of the Sun",
+     "The age of the universe",
+     "The mass of Jupiter"
+    ],
+    "ex": "Subrahmanyan Chandrasekhar worked it out at age 19 on a ship to England. He later won a Nobel Prize."
+   },
+   "after": {
+    "t": "Chandrasekhar limit",
+    "q": "The Chandrasekhar limit, about 1.4 times the Sun's mass, is...",
+    "a": "The most mass a white dwarf can have",
+    "w": [
+     "The size of the Sun",
+     "The age of the universe",
+     "The mass of Jupiter"
+    ],
+    "ex": "That's for a cold, non-spinning white dwarf held up by electron degeneracy pressure. It limits mass, not size. Subrahmanyan Chandrasekhar worked it out at age 19 on a ship to England and later won a Nobel Prize."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "8-4",
+   "status": "Clarify",
+   "before": {
+    "t": "CNO cycle",
+    "q": "In stars heavier than the Sun, carbon, nitrogen and oxygen help fuse hydrogen into helium. This is the...",
+    "a": "CNO cycle",
+    "w": [
+     "Triple-alpha process",
+     "Water cycle",
+     "Krebs cycle"
+    ],
+    "ex": "The Sun mostly uses the proton–proton chain. Hotter cores favor the CNO cycle."
+   },
+   "after": {
+    "t": "CNO cycle",
+    "q": "In hotter main-sequence stars (roughly over 1.3 times the Sun's mass), carbon, nitrogen and oxygen help fuse hydrogen into helium. This is the...",
+    "a": "CNO cycle",
+    "w": [
+     "Triple-alpha process",
+     "Water cycle",
+     "Krebs cycle"
+    ],
+    "ex": "The Sun mostly uses the proton–proton chain. Hotter cores favor the CNO cycle."
+   },
+   "changed": [
+    "q"
+   ]
+  },
+  {
+   "id": "8-5",
+   "status": "Clarify",
+   "before": {
+    "t": "s-process and r-process",
+    "q": "Most elements heavier than iron are made by...",
+    "a": "Atoms capturing neutrons, slowly in giant stars or rapidly in violent explosions",
+    "w": [
+     "Fusion in the Sun's core",
+     "Lightning on Earth",
+     "The Big Bang"
+    ],
+    "ex": "The slow (s) process happens in aging giant stars. The rapid (r) process needs extreme events like neutron star mergers."
+   },
+   "after": {
+    "t": "s-process and r-process",
+    "q": "Most elements heavier than iron are made by...",
+    "a": "Nuclei capturing neutrons, slowly in giant stars or rapidly in violent events",
+    "w": [
+     "Fusion in the Sun's core",
+     "Lightning on Earth",
+     "The Big Bang"
+    ],
+    "ex": "The slow (s) process happens in aging giant stars. The rapid (r) process needs extreme events like neutron star mergers."
+   },
+   "changed": [
+    "a"
+   ]
+  },
+  {
+   "id": "8-7",
+   "status": "Clarify",
+   "before": {
+    "t": "Accretion disk",
+    "q": "Gas swirling into a black hole forms a hot, glowing...",
+    "a": "Accretion disk",
+    "w": [
+     "Planetary ring",
+     "Kuiper Belt",
+     "Comet coma"
+    ],
+    "ex": "Friction heats the gas to millions of degrees, so it shines in X-rays."
+   },
+   "after": {
+    "t": "Accretion disk",
+    "q": "Gas swirling into a black hole forms a hot, glowing...",
+    "a": "Accretion disk",
+    "w": [
+     "Planetary ring",
+     "Kuiper Belt",
+     "Comet coma"
+    ],
+    "ex": "As gas spirals inward, it releases energy and heats up. Near a black hole, the inner disk can reach millions of degrees and glow in X-rays."
+   },
+   "changed": [
+    "ex"
+   ]
+  },
+  {
+   "id": "8-8",
+   "status": "Repair",
+   "before": {
+    "t": "Relativistic jets",
+    "q": "Some black holes blast out narrow beams of particles moving near light speed. These are...",
+    "a": "Relativistic jets",
+    "w": [
+     "Solar flares",
+     "Comet tails",
+     "Auroras"
+    ],
+    "ex": "The jet from the black hole in galaxy M87 stretches about 5,000 light-years."
+   },
+   "after": {
+    "t": "Relativistic jets",
+    "q": "Some black holes swallowing gas launch narrow beams of particles, from just outside the event horizon, at nearly light speed. These are...",
+    "a": "Relativistic jets",
+    "w": [
+     "Solar flares",
+     "Comet tails",
+     "Auroras"
+    ],
+    "ex": "Jets form outside the event horizon, so nothing escapes from inside. The jet from the black hole in galaxy M87 stretches about 5,000 light-years."
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "8-20",
+   "status": "Clarify",
+   "before": {
+    "t": "Baryon acoustic oscillations",
+    "q": "Baryon acoustic oscillations are...",
+    "a": "Sound waves from the early universe frozen into the pattern of galaxies",
+    "w": [
+     "Music from pulsars",
+     "Echoes in a planetarium",
+     "Earthquakes on neutron stars"
+    ],
+    "ex": "They leave a favorite spacing between galaxies that cosmologists use as a cosmic ruler."
+   },
+   "after": {
+    "t": "Baryon acoustic oscillations",
+    "q": "Baryon acoustic oscillations are...",
+    "a": "The imprint of early-universe sound waves in how galaxies are spread out",
+    "w": [
+     "Music from pulsars",
+     "Echoes in a planetarium",
+     "Earthquakes on neutron stars"
+    ],
+    "ex": "Sound waves rippled through the hot plasma of the early universe. They left a favorite spacing between galaxies that cosmologists use as a cosmic ruler."
+   },
+   "changed": [
+    "a",
+    "ex"
+   ]
+  },
+  {
+   "id": "8-21",
+   "status": "Repair",
+   "before": {
+    "t": "Testing the Big Bang",
+    "q": "How do astronomers know the Big Bang made about 25% helium?",
+    "a": "Measurements of the oldest gas and stars match the prediction",
+    "w": [
+     "They counted balloons",
+     "Helium is common on Earth",
+     "The Sun told them"
+    ],
+    "ex": "The theory predicted the hydrogen-to-helium mix, and observations agree. That's strong evidence."
+   },
+   "after": {
+    "t": "Testing the Big Bang",
+    "q": "How do astronomers know the Big Bang made about 25% helium (by mass) in ordinary matter?",
+    "a": "Measurements of the oldest gas and stars match the prediction",
+    "w": [
+     "They counted balloons",
+     "Helium is common on Earth",
+     "The Sun told them"
+    ],
+    "ex": "The theory predicted about 25% helium by mass. Measurements of the most pristine gas, barely changed by stars, agree. That's strong evidence."
+   },
+   "changed": [
+    "q",
+    "ex"
+   ]
+  },
+  {
+   "id": "8-25",
+   "status": "Repair",
+   "before": {
+    "t": "Error bars",
+    "q": "On a graph of measurements, error bars show...",
+    "a": "How uncertain each measurement is",
+    "w": [
+     "Mistakes the scientist made",
+     "The colors of stars",
+     "The speed of light"
+    ],
+    "ex": "No measurement is perfect. Error bars show the range where the true value probably lies."
+   },
+   "after": {
+    "t": "Error bars",
+    "q": "On a graph of measurements, error bars show...",
+    "a": "How uncertain each measurement is",
+    "w": [
+     "Mistakes the scientist made",
+     "The colors of stars",
+     "The speed of light"
+    ],
+    "ex": "No measurement is perfect. Error bars show a stated measure of uncertainty or spread. Read the label: they might show a standard deviation, a standard error or a confidence interval."
+   },
+   "changed": [
+    "ex"
+   ]
+  }
+ ],
+ "parallel": [
+  {
+   "where": "Phases scene caption",
+   "old": "Half the Moon is always lit. We see different amounts of that half.",
+   "new": "About half the Moon is normally sunlit. We see different amounts of that half."
+  },
+  {
+   "where": "Lesson o1-moon narration",
+   "old": "The Moon doesn't make its own light. Half of it is always lit by the Sun.",
+   "new": "The Moon doesn't make its own light. Normally, about half of it is lit by the Sun."
+  },
+  {
+   "where": "Comet scene caption",
+   "old": "The tail always points away from the Sun',{s:11,c:'#ffd76a'}",
+   "new": "Tails point away from the Sun',{s:11,c:'#ffd76a'}"
+  },
+  {
+   "where": "Lesson o1-small narration",
+   "old": "When one gets near the Sun, its ice turns to gas and forms a glowing tail that always points away from the Sun.",
+   "new": "When one gets near the Sun, its ice turns to gas and forms glowing tails that point away from the Sun: a straight gas tail and often a curved dust tail."
+  },
+  {
+   "where": "Comet creature fact",
+   "old": "A comet's tail always points away from the Sun, pushed by sunlight and the solar wind.",
+   "new": "A comet's tails point away from the Sun, pushed by sunlight and the solar wind."
+  },
+  {
+   "where": "Uranus creature fact",
+   "old": "Uranus rolls around the Sun on its side, tilted about 98°.",
+   "new": "Uranus spins almost on its side as it orbits the Sun, tilted about 98°."
+  },
+  {
+   "where": "Creature chat line",
+   "old": "Uranus spins on its side. Rolling through life. A vibe.",
+   "new": "Uranus spins almost on its side. Tilted and thriving. A vibe."
+  },
+  {
+   "where": "Lesson o2-color narration",
+   "old": "Our Sun is a medium-sized, middle-aged star with a surface around 5,500 degrees Celsius.",
+   "new": "Our Sun is a middle-aged G-type star, bigger than most stars in our galaxy, with a surface around 5,500 degrees Celsius."
+  },
+  {
+   "where": "Lesson o2-color narration (H–R)",
+   "old": "plots stars' brightness against their temperature.",
+   "new": "plots stars' luminosity, meaning their true power output, against their surface temperature."
+  },
+  {
+   "where": "H–R scene axis label",
+   "old": ">Brightness →</text>",
+   "new": ">Luminosity →</text>"
+  },
+  {
+   "where": "Lesson o2-small narration",
+   "old": "It's heavier than any planet but too small to shine like a true star.",
+   "new": "It's usually more massive than a planet, but too small to shine like a true star."
+  },
+  {
+   "where": "Lesson o2-sky narration",
+   "old": "\"A constellation is a pattern of stars as seen from Earth, like Orion the hunter. Today astronomers divide the whole sky into 88 official constellations.\"",
+   "new": "\"People have long seen patterns of stars, like Orion the hunter. In modern astronomy, a constellation is an official region of the sky, and the whole sky is divided into 88 of them.\""
+  },
+  {
+   "where": "Lesson o2-sky scene caption",
+   "old": "{text:'Orion the hunter: one of 88 constellations'}",
+   "new": "{text:'Orion: a star pattern inside one of 88 sky regions'}"
+  },
+  {
+   "where": "Lesson o3-waves narration",
+   "old": "\"Light is the fastest thing in the universe: about 300,000 kilometers every second. That's fast enough",
+   "new": "\"In empty space, light travels about 300,000 kilometers every second, faster than anything else. That's fast enough"
+  },
+  {
+   "where": "Lesson o3-waves narration (formula)",
+   "old": "C is the speed of light, the Greek letter lambda",
+   "new": "C is the speed of light in a vacuum, the Greek letter lambda"
+  },
+  {
+   "where": "Lesson o3-waves formula card",
+   "old": "sub:'c = speed of light · λ (lambda) = wavelength'",
+   "new": "sub:'c = speed of light (vacuum) · λ (lambda) = wavelength'"
+  },
+  {
+   "where": "Lesson o3-waves narration (try it)",
+   "old": "Short waves are blue and high energy. Long waves are red and lower energy.",
+   "new": "Shorter waves are bluer, with more energy per photon. Longer waves are redder, with less."
+  },
+  {
+   "where": "Lesson o3-spectrum narration",
+   "old": "Gamma rays have the shortest wavelengths and carry the most energy.\"",
+   "new": "Gamma rays have the shortest wavelengths and the most energy per photon.\""
+  },
+  {
+   "where": "Spectrum scene label",
+   "old": "TX(260,166,'more energy →',{s:10,c:'#cfc3ff'})",
+   "new": "TX(254,166,'more energy per photon →',{s:10,c:'#cfc3ff'})"
+  },
+  {
+   "where": "Lesson o3-spectrum slide",
+   "old": "['title',{big:'Space is silent',sub:'Sound needs air or another material to travel.',sub2:'Sound is NOT light.'},\"Sound is not a kind of light. Sound is a vibration that needs air or another material to travel through. Space is nearly empty, so there's nothing to carry sound. Space is silent.\"]",
+   "new": "['title',{big:'No sound in a vacuum',sub:'Sound needs air or another material to travel.',sub2:'Sound is NOT light.'},\"Sound is not a kind of light. Sound is a vibration that needs air or another material to travel through, so it can't cross a vacuum. In the nearly empty space between planets, you'd hear nothing, though pressure waves can still ripple through clouds of gas.\"]"
+  },
+  {
+   "where": "Lesson o3-invisible slide",
+   "old": "{hi:'ir',text:'Infrared: we feel it as heat'},\"Infrared light has wavelengths just longer than red. We can't see it, but we feel it as heat. Warm things, including you, glow in infrared.\"",
+   "new": "{hi:'ir',text:'Infrared: warm things glow in it'},\"Infrared light has wavelengths just longer than red. We can't see it, but we often feel it as warmth. Warm things, including you, glow in infrared, and thermal cameras see that glow.\""
+  },
+  {
+   "where": "Spectrum info text",
+   "old": "Infrared light lies just past red. We feel it as heat, and Webb uses it to see through dust.",
+   "new": "Infrared light lies just past red. Warm things glow in it, and Webb uses it to see through dust."
+  },
+  {
+   "where": "CMB creature fact",
+   "old": "The cosmic microwave background is the oldest light in the universe.\"",
+   "new": "The cosmic microwave background is the oldest light we can directly observe.\""
+  },
+  {
+   "where": "Orbit 6 boss win line",
+   "old": "win:\"The oldest light in the universe comes through loud and clear!\"",
+   "new": "win:\"The oldest light we can see comes through loud and clear!\""
+  },
+  {
+   "where": "Lesson o3-scopes narration",
+   "old": "Radio waves pass right through clouds, so these telescopes can work on cloudy days and even in the daytime.",
+   "new": "Many radio waves pass right through clouds, so these telescopes can often work on cloudy days and even in the daytime."
+  },
+  {
+   "where": "Radio scene caption",
+   "old": "'Works on cloudy days and in daytime'",
+   "new": "'Often works on cloudy days and in daytime'"
+  },
+  {
+   "where": "Lesson o3-sky narration",
+   "old": "\"An exoplanet is a planet that orbits a star other than the Sun. Astronomers have found thousands of them, many with the transit method.\"",
+   "new": "\"An exoplanet is a planet outside our solar system. Most orbit other stars. Astronomers have found thousands of them, many with the transit method.\""
+  },
+  {
+   "where": "Exoplanet creature about",
+   "old": "Exoplanets orbit other stars. Some are",
+   "new": "Most exoplanets orbit other stars. Some are"
+  },
+  {
+   "where": "Q04 PhD Track subtitle",
+   "old": "blurb:'Research-level ideas for future Dr. Captains'",
+   "new": "blurb:'A first look at research ideas, for future Dr. Captains'"
+  }
+ ]
+}
