@@ -32,7 +32,8 @@ body{background:var(--space);color:var(--ink);font-family:var(--f-body);font-siz
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(60% 40% at 85% 10%,rgba(255,143,200,.16),transparent 70%),radial-gradient(50% 40% at 0% 70%,rgba(120,240,198,.10),transparent 70%),radial-gradient(70% 50% at 50% 110%,rgba(130,201,255,.12),transparent 70%)}
 #stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-button{font:inherit;color:inherit}
+button{font:inherit;color:inherit;min-width:44px;min-height:44px}
+input[type=range]{min-height:44px}
 :focus-visible{outline:3px solid var(--butter);outline-offset:2px}
 .app{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:rgba(19,12,48,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:2px solid var(--line)}
@@ -47,6 +48,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-c
 nav.tabs button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:6px 2px;border-radius:14px;color:var(--faint);font:700 .78rem/1.1 var(--f-display);cursor:pointer;position:relative}
 nav.tabs button svg{width:26px;height:26px}
 nav.tabs button.on{color:var(--ink);background:var(--panel-hi)}
+@media (max-width:359px){nav.tabs{justify-content:flex-start;overflow-x:auto}nav.tabs button{flex:0 0 44px}}
 nav.tabs .dot{position:absolute;top:4px;right:calc(50% - 20px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--pink);color:#2b0a2a;font:800 .72rem/18px var(--f-display)}
 h1,h2,h3{font-family:var(--f-display);line-height:1.1;margin:0;text-wrap:balance}
 h1{font-size:2rem;font-weight:800} h2{font-size:1.45rem;font-weight:800} h3{font-size:1.15rem;font-weight:700}
