@@ -10,8 +10,8 @@ const check = (name, ok, extra) => { console.log((ok ? 'PASS ' : 'FAIL ') + name
 // NET=false drops every connection at once (a real outage). Playwright's setOffline() alone is not enough:
 // in Chromium it does not apply to the service worker's own requests, so it cannot prove offline behaviour.
 let MODE = 'ok', VERSION = 1, NET = true, OLDAPP = false;
-// OLDAPP=true serves the unmodified v6.1 game page instead (tools/fixtures), for the update/rollback checks in 9.
-// OLDAPP='62' serves the unmodified v6.2 page; SWCACHE serves sw.js with another cache name (an older or a newer upload), for 10.
+// OLDAPP=true serves the v6.1 compatibility game page (save validation hardened) instead (tools/fixtures), for the update/rollback checks in 9.
+// OLDAPP='62' serves the v6.2 compatibility page (save validation hardened); SWCACHE serves sw.js with another cache name (an older or a newer upload), for 10.
 const OLDPAGE = path.resolve(__dirname, 'fixtures/v6.1-play-index.html'), OLD62 = path.resolve(__dirname, 'fixtures/v6.2-play-index.html');
 let SWCACHE = null;
 const page = () => fs.readFileSync(OLDAPP === '62' ? OLD62 : OLDAPP ? OLDPAGE : path.join(ROOT, 'play', 'index.html'), 'utf8').replace('</body>', `<i id="ver" data-v="${VERSION}"></i></body>`);

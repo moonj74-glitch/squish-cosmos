@@ -1,6 +1,7 @@
+// Historical gameplay fixture; portable-save validation is security-hardened. Original archives remain unchanged.
 // v6.2 probe timing: the launch probe (lesson "Falling Around a World" and the Orbit 4 arena launch pad) runs on elapsed time.
 // A fake animation-frame clock drives the real page code at 30, 60 and 120 frames per second, and with uneven frames.
-// Also runs the unmodified v6.1 page (tools/fixtures/v6.1-play-index.html) to show the old frame-rate dependence.
+// Also runs the v6.1 compatibility page (tools/fixtures/v6.1-play-index.html) to show the old frame-rate dependence.
 const { chromium } = (()=>{try{return require('playwright')}catch(e){return require('/opt/npm-tools/node_modules/playwright')}})();
 const http = require('http'), fs = require('fs'), path = require('path');
 const SITE = process.env.SITE ? path.resolve(process.env.SITE) : path.resolve(__dirname, '../squish-cosmos-site');
@@ -146,7 +147,7 @@ const frames = (fps, secs) => Array(Math.round(fps * secs)).fill(1000 / fps);
     const hasPred = await A.$('[data-arl=gpred][data-p=orbit]'); const g120 = hasPred ? await padRun(120) : null;
     check('P10 arena launch pad: 1.0 s at 30 fps and at 120 fps reach the same state', !!g120 && maxDiff(ST(g30), ST(g120)) < 1e-9, { t30: g30 && g30.t, t120: g120 && g120.t });
   }
-  // P11. The same lesson slide on the unmodified v6.1 page and on v6.2: time from Launch to the "crash" result at 60 and 120 fps.
+  // P11. The same lesson slide on the v6.1 compatibility page and on v6.2: time from Launch to the "crash" result at 60 and 120 fps.
   {
     const crashMs = async (url, fps) => {
       const c = await b.newContext({ viewport: { width: 560, height: 700 }, serviceWorkers: 'block' }); const P = await c.newPage(); P.on('pageerror', e => errs.push('P11 ' + e.message));

@@ -1,5 +1,6 @@
+// Historical gameplay fixture; portable-save validation is security-hardened. Original archives remain unchanged.
 // v7 progression and rewards on the real persistence path (localhost, Web Locks, localStorage). Part 11.2 / criteria 9-11, 13.
-//  G. gate7 migration matrix: saves written by the unmodified v6.2 page (tools/fixtures/v6.2-play-index.html) with Orbit 5-8
+//  G. gate7 migration matrix: saves written by the v6.2 compatibility page (tools/fixtures/v6.2-play-index.html) with Orbit 5-8
 //     boss gates open, closed, beaten, mixed; a new v7 save; Explorer mode; Orbit 1-3 lesson states and gates unchanged.
 //  T. Orbit test-out for Orbits 5-8 through the Learn Zone (2 questions per uncleared lesson, one from group A and one from group B).
 //  R. Reward conservation: +60 first clear, +10 re-check, +40 first test-out, 0 for a fail or a test-out of a cleared lesson;

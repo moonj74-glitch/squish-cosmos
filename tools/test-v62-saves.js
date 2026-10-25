@@ -1,6 +1,7 @@
+// Historical gameplay fixture; portable-save validation is security-hardened. Original archives remain unchanged.
 // v6.2 save safety on the real persistence path (localhost, Web Locks, localStorage), with deterministic
 // barriers: a third tab holds the save lock while the others queue writes, so races are forced, not hoped for.
-// Also runs the unmodified v6.1 game page (tools/fixtures/v6.1-play-index.html, SHA-256 a72f3c8a...) next to v6.2.
+// Also runs the v6.1 compatibility game page (tools/fixtures/v6.1-play-index.html, original archive SHA-256 a72f3c8a..., before save-boundary hardening) next to v6.2.
 const { chromium } = (()=>{try{return require('playwright')}catch(e){return require('/opt/npm-tools/node_modules/playwright')}})();
 const http = require('http'), fs = require('fs'), path = require('path');
 const SITE = process.env.SITE ? path.resolve(process.env.SITE) : path.resolve(__dirname, '../squish-cosmos-site');

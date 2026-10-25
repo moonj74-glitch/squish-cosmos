@@ -1,6 +1,7 @@
+// Historical gameplay fixture; portable-save validation is security-hardened. Original archives remain unchanged.
 // Extracts the retained baseline content from a frozen game page into JSON, for tools/packet-to-fixture.js.
 // Usage: node extract-baseline.js <game page> <out.json>
-// Default: the frozen v6.2 page (tools/fixtures/v6.2-play-index.html) -> tools/fixtures/v6.2-baseline.json.
+// Default: the v6.2 compatibility page (tools/fixtures/v6.2-play-index.html) -> tools/fixtures/v6.2-baseline.json.
 // It records the page's SHA-256, every lesson's slides (scene, parameters, caption) and terms, the Orbit 4 lesson
 // standard fields (objective, refresher, labs, checks, limits, sources), and the whole mission bank.
 const { chromium } = (()=>{try{return require('playwright')}catch(e){return require('/opt/npm-tools/node_modules/playwright')}})();

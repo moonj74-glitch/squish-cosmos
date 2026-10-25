@@ -1613,7 +1613,7 @@ function vSettings(){
  <section class="panel"><h3>Music &amp; narrator</h3>
   <button class="switch ${S.set.music?'on':''}" data-act="toggle" data-k="music" aria-pressed="${!!S.set.music}"><span><b>Background music</b><br><span class="small muted">Classical pieces in the public domain, played live by the game</span></span><span class="k"></span></button>
   <div class="row">${[['mix','Mix'],...Object.entries(MUSIC_TRACKS).map(([k,t])=>[k,t.name])].map(([k,l])=>`<button class="btn sm ${(S.set.track||'mix')===k?'mint':'ghost'}" data-act="track" data-t="${k}">${esc(l)}</button>`).join('')}</div>
-  <label class="f">Music volume<input type="range" id="mvol" min="0" max="10" step="1" value="${S.set.vol==null?5:S.set.vol}" style="accent-color:var(--mint)"></label>
+  <label class="f">Music volume<input type="range" id="mvol" min="0" max="10" step="1" value="${esc(S.set.vol==null?5:S.set.vol)}" style="accent-color:var(--mint)"></label>
   <p class="small muted">${Object.values(MUSIC_TRACKS).map(t=>`${esc(t.name)} by ${esc(t.by)}`).join(' · ')}</p>
   <button class="switch ${S.set.voice?'on':''}" data-act="toggle" data-k="voice" aria-pressed="${!!S.set.voice}"><span><b>Lesson narrator voice</b><br><span class="small muted">${VOX.ok?"Reads lessons aloud with your device's free built-in voice":"This browser has no built-in voice, so lessons show captions"}</span></span><span class="k"></span></button>
   <p class="small muted">No sound on iPhone? Check that the ring/silent switch isn't set to silent.</p></section>
@@ -2209,7 +2209,56 @@ function bkMark(){S.bk=Date.now();save();const bl=$('#bkLine');if(bl)bl.innerHTM
 function bkAgo(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?'today':d===1?'yesterday':d+' days ago';}
 function bkNudge(){const worth=S.pets.length>=3||S.beaten.length>0;if(!worth)return;const day=864e5,now=Date.now();if(S.bk&&now-S.bk<14*day)return;if(S.bkNag&&now-S.bkNag<5*day)return;S.bkNag=now;save();
  setTimeout(()=>toast(S.bk?'It\'s been a while! Make a fresh Save Code in Settings to keep your pets safe.':'Keep your pets safe: make a Save Code backup in Settings.'),4300);}
-function decodeSave(raw){try{const p=JSON.parse(decodeURIComponent(escape(atob((raw||'').replace(/\s+/g,'')))));return p&&p.v===1?p:null;}catch(e){return null;}}
+/* Security: validate portable saves before they can be persisted or rendered. */
+const SAVE_MAX_CHARS=2000000, SAVE_MAX_PETS=2000;
+function validateSave(p){
+ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ const fail=()=>{throw new Error('Invalid Save Code');};
+ const num=(max=1e12,min=0)=>v=>{if(!Number.isSafeInteger(v)||v<min||v>max)fail();return v;};
+ const bool=v=>{if(typeof v!=='boolean')fail();return v;};
+ const flag=v=>{if(v!==true&&v!==false&&v!==0&&v!==1)fail();return v;};
+ const text=(max=200)=>v=>{if(typeof v!=='string'||v.length>max)fail();return v;};
+ const ident=v=>{if(typeof v!=='string'||!/^[A-Za-z0-9_.:-]{0,100}$/.test(v))fail();return v;};
+ const choice=a=>v=>{if(!a.includes(v))fail();return v;};
+ const keyOf=o=>v=>{if(typeof v!=='string'||!own(o,v))fail();return v;};
+ const obj=(v,spec)=>{if(!v||typeof v!=='object'||Array.isArray(v))fail();const out={};for(const k of Object.keys(v)){if(!own(spec,k)||['__proto__','prototype','constructor'].includes(k))fail();out[k]=spec[k](v[k]);}return out;};
+ const dict=(checkKey,checkVal,max=1000)=>v=>{if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).length>max)fail();const out={};for(const k of Object.keys(v)){if(['__proto__','prototype','constructor'].includes(k))fail();checkKey(k);out[k]=checkVal(v[k]);}return out;};
+ const arr=(check,max=2000)=>v=>{if(!Array.isArray(v)||v.length>max)fail();return v.map(check);};
+ const nullable=check=>v=>v===null?null:check(v);
+ const numbers=keys=>Object.fromEntries(keys.map(k=>[k,num()]));
+ const rec=spec=>v=>obj(v,spec);
+ const settings={diff:choice(['chill','normal','challenge']),sound:bool,haptic:bool,explorer:bool,music:bool,vol:num(10),voice:bool,lpAuto:bool,track:v=>v==='mix'?v:keyOf(MUSIC_TRACKS)(v),ar:rec({sens:num(10,1),inv:bool,calm:bool})};
+ const fit=dict(choice([...new Set(FITS.map(f=>f.slot))]),keyOf(FITK),20);
+ const pet=rec({u:num(1e12,1),id:keyOf(ALLC),sh:bool,age:num(5),xp:num(),nova:num(2),nm:text(),needs:arr(keyOf(NEEDS),20),fit});
+ const learning=rec({s:choice(['new','needs','tested','learned']),at:num(1e14),w:num(),lab:flag,last:choice(['pass','fail']),first:choice(['t','n'])});
+ const spec={
+ v:choice([1]),onboarded:bool,name:text(),color:ident,crew:rec({dad:text(),mom:text(),bro:text()}),dust:num(),
+ el:rec(numbers(Object.keys(defaultState().el))),elSeen:dict(keyOf(ELK),flag,20),
+ cr:dict(keyOf(ALLC),rec({n:num(),s:num(),showShiny:bool}),1000),
+ q:dict(ident,rec({b:num(5),r:num(),w:num()}),2000),
+ beaten:arr(num(8,1),8),mods:v=>{const a=arr(nullable(keyOf(MODK)),9)(v);if(a.length!==9)fail();return a;},
+ set:rec(settings),stats:rec(numbers(['rounds','correct','answered','hatched','shinies','bestStreak','fusions','tasks','novas'])),free:dict(keyOf(EGGS),num(),20),
+ lastDaily:v=>{text(20)(v);if(v&&!/^\d{4}-\d{1,2}-\d{1,2}$/.test(v))fail();return v;},
+ squad:arr(keyOf(ALLC),200),tip:num(),pets:arr(pet,SAVE_MAX_PETS),active:nullable(num(1e12,1)),nu:num(1e12,1),
+ loc:v=>{if(typeof v!=='string'||!LOCS_OK(v))fail();return v;},migrated:flag,gear:rec({board:bool,saddle:bool}),
+ style:choice(['squish','rockstar']),styleSet:bool,colorSet:bool,pin:ident,petHome:bool,
+ learn:dict(ident,learning,1000),lum:dict(keyOf(LUMK),num(1e14),1000),fits:dict(keyOf(FITK),flag,1000),
+ gate6:flag,gate7:flag,bossKeep:dict(choice(['1','2','3','4','5','6','7','8']),flag,8),
+ rev:num(),gen:num(),w:ident,bk:num(1e14),bkNag:num(1e14),
+ xq:dict(ident,rec({r:num(),w:num()}),2000),att:arr(ident,30),
+ pendEgg:rec({egg:keyOf(EGGS),free:bool,score:num(5)})
+ };
+ const out=obj(p,spec);if(out.v!==1)fail();
+ const ids=new Set();for(const x of out.pets||[]){if(!['u','id','age','xp','nova','sh','nm','needs'].every(k=>own(x,k))||ids.has(x.u))fail();ids.add(x.u);}
+ if(out.active!=null&&!ids.has(out.active))fail();
+ if(ids.size&&(!out.nu||out.nu<=Math.max(...ids)))fail();
+ if(!out.migrated){let total=(out.pets||[]).length;for(const [id,r] of Object.entries(out.cr||{})){if(ALLC[id].egg){total+=r.n||0;if(total>SAVE_MAX_PETS)fail();}}}
+ return out;
+}
+function decodeSave(raw){try{
+ if(typeof raw!=='string'||raw.length>SAVE_MAX_CHARS)return null;
+ return validateSave(JSON.parse(decodeURIComponent(escape(atob(raw.replace(/\s+/g,''))))));
+}catch(e){return null;}}
 function nameTaken(n){n=(n||'').trim().toLowerCase();return !!n&&n!=='captain'&&plist().some(x=>x.id!==PID&&(x.name||'').trim().toLowerCase()===n);}
 function newPlayer(){save();PID=null;S=defaultState();resetRuntime();closeOv();render();onboard();}
 let delArm=false;
