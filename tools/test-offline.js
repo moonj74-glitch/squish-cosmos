@@ -130,11 +130,11 @@ const srv = http.createServer((req, res) => {
     await P.fill('#ob-name', 'Ten'); await P.click('[data-act=onboardgo]'); await P.waitForTimeout(300);
     await P.evaluate(() => { const qs = __sc.ALLQ[5]; qs.slice(0, Math.ceil(qs.length * 0.6)).forEach(q => __sc.S.q[q.id] = { b: 2 }); __sc.S.dust = 640; __sc.save(); return __sc.flushSaves(); });
     const k0 = await cacheKeys();
-    OLDAPP = false; VERSION = 70; SWCACHE = null;                                          // v7 is uploaded (cache squish-cosmos-v7)
+    OLDAPP = false; VERSION = 70; SWCACHE = null;                                          // v7 is uploaded (cache squish-cosmos-v7-security-1)
     await P.reload(); await P.waitForTimeout(1200); await update(); await P.reload(); await P.waitForTimeout(1500);
     const a = await st(), k1 = await cacheKeys();
     check('10. v7 uploaded: the device that had v6.2 opens v7 with the same player and stardust; the Orbit 5 boss it had open stays open', a.v === 70 && a.name === 'Ten' && a.dust === 640 && a.lessons === 55 && a.keep === 1, a);
-    check('   the offline helper moves to the v7 cache and removes the v6 one', k0.includes('squish-cosmos-v6') && k1.includes('squish-cosmos-v7') && !k1.includes('squish-cosmos-v6'), { before: k0, after: k1 });
+    check('   the offline helper moves to the v7 cache and removes the v6 one', k0.includes('squish-cosmos-v6') && k1.includes('squish-cosmos-v7-security-1') && !k1.includes('squish-cosmos-v6'), { before: k0, after: k1 });
     NET = false; await c10.setOffline(true); await P.reload(); await P.waitForTimeout(1200);
     const o = await st();
     check('   offline reopen: v7 opens from the saved copy, complete, with the player', o.v === 70 && o.name === 'Ten' && o.dust === 640 && await complete(P), o);
