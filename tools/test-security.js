@@ -92,6 +92,7 @@ async function main(){
   assert.equal((await a.attemptPin('playerA','1234')).ok,true);assert.equal(store.has('sqc2.pinThrottle.playerA'),false);checks++;
   await a.attemptPin('playerA','0000');vm.runInContext('PIN_ATTEMPTS.clear()',context);assert.equal((await a.attemptPin('playerA','1234')).ok,false);assert.equal((await a.attemptPin('playerB','1234')).ok,true);now+=1000;assert.equal((await a.attemptPin('playerA','1234')).ok,true);checks++;
   await serviceWorkerTests();
+  await recoveryTests();
   console.log(JSON.stringify({status:'PASS',checks,scope:'Actual save/PIN/migration/service-worker functions in Node VM; no browser or device testing'}));
 }
 async function serviceWorkerTests(){
@@ -105,8 +106,66 @@ async function serviceWorkerTests(){
  ctx.req=req;const good=await vm.runInContext('fetchWholePage(req)',ctx);assert.equal(await good.text(),'complete HTML');assert.equal(puts[0][0],'./');assert.equal(good.headers.get('Content-Security-Policy'),"default-src 'self'");assert.equal(good.headers.has('Content-Encoding'),false);assert.equal(good.headers.has('Content-Length'),false);checks++;
  for(const mime of ['application/javascript','image/png','text/plain']){puts.length=0;response=new Response('wrong',{headers:{'Content-Type':mime}});await assert.rejects(vm.runInContext('fetchWholePage(req)',ctx));assert.equal(puts.length,0);checks++;}
  puts.length=0;response=new Response('redirected',{headers:{'Content-Type':'text/html'}});Object.defineProperty(response,'url',{value:'https://other.example/page'});await assert.rejects(vm.runInContext('fetchWholePage(req)',ctx));assert.equal(puts.length,0);checks++;
- response=new Error('offline');let result;handlers.fetch({request:req,respondWith:p=>result=p,waitUntil:()=>{}});assert.equal(await (await result).text(),'saved HTML');assert(opened.every(x=>x==='squish-cosmos-v7-security-2'));checks++;
+ response=new Error('offline');let result;handlers.fetch({request:req,respondWith:p=>result=p,waitUntil:()=>{}});assert.equal(await (await result).text(),'saved HTML');assert(opened.every(x=>x==='squish-cosmos-v7-security-3'));checks++;
  puts.length=0;response=new Response('javascript',{headers:{'Content-Type':'application/javascript'}});handlers.fetch({request:{...req,url:'https://game.example/play/three.min.js'},respondWith:p=>result=p,waitUntil:()=>{}});await result;await new Promise(r=>setImmediate(r));assert(puts.every(x=>x[0]!=='./'));checks++;
  result=null;handlers.fetch({request:{...req,url:'https://external.example/'},respondWith:p=>result=p,waitUntil:()=>{}});assert.equal(result,null);checks++;
+ await installTests();
+}
+async function installTests(){
+ const root='https://game.example/play/',handlers={},saved=new Map(),calls=[];let bad='',fault='',skips=0;
+ const types={'./':'text/html','./three.min.js':'application/javascript','./manifest.webmanifest':'application/manifest+json','./icon-180.png':'image/png','./icon-192.png':'image/png','./icon-512.png':'image/png'};
+ const cache={put:async(k,v)=>saved.set(k,v),match:async k=>saved.get(k)?.clone()};
+ const ctx=vm.createContext({URL,Response,Headers,setTimeout,clearTimeout,self:{registration:{scope:root},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:()=>{skips++;}},
+ caches:{open:async n=>{assert.equal(n,'squish-cosmos-v7-security-3');return cache;},match:()=>{throw Error('Global cache access');}},
+ fetch:async(req,options)=>{const url=typeof req==='string'?req:req.url,key='./'+url.slice(root.length);calls.push([url,options]);assert.equal(options.redirect,'error');
+  const res=new Response('complete '+key,{headers:{'Content-Type':key===bad&&fault==='mime'?'text/plain':types[key]}});
+  Object.defineProperty(res,'url',{value:key===bad&&fault==='origin'?'https://attacker.example/asset':key===bad&&fault==='path'?root+'unrelated.html':url});
+  if(key===bad&&fault==='redirect')Object.defineProperty(res,'redirected',{value:true});
+  if(key===bad&&fault==='body')res.arrayBuffer=async()=>{throw Error('Truncated body');};
+  return res;
+ }});vm.runInContext(sw,ctx);
+ const install=()=>{let p;handlers.install({waitUntil:v=>p=v});return p;};
+ await install();assert.equal(saved.size,6);assert.equal(skips,1);assert.equal(calls.length,6);checks++;
+ for(const key of ['./','./three.min.js'])for(const issue of ['origin','path','redirect','mime','body']){
+  saved.clear();bad=key;fault=issue;await assert.rejects(install());assert.equal(saved.size,0);assert.equal(skips,1);checks++;
+ }
+ bad='';fault='';saved.clear();let result;
+ const req={method:'GET',url:root+'three.min.js'};handlers.fetch({request:req,respondWith:p=>result=p});assert.equal(await(await result).text(),'complete ./three.min.js');assert.equal(saved.size,1);checks++;
+ const before=calls.length;handlers.fetch({request:req,respondWith:p=>result=p});await result;assert.equal(calls.length,before);checks++;
+ for(const url of [root+'unrelated.js',root+'three.min.js?new=1','https://external.example/three.min.js']){result=null;handlers.fetch({request:{method:'GET',url},respondWith:p=>result=p});assert.equal(result,null);checks++;}
+ saved.clear();bad='./three.min.js';fault='origin';handlers.fetch({request:req,respondWith:p=>result=p});await assert.rejects(result);assert.equal(saved.size,0);checks++;
+}
+async function recoveryTests(){
+ const disk=new Map(),messages=[];let overlay='',serial=0,delay=null;
+ const ctx=vm.createContext({btoa,atob,escape,unescape,Date,navigator:{},
+  localStorage:{getItem:k=>disk.get(k)||null,setItem:(k,v)=>disk.set(k,String(v)),removeItem:k=>disk.delete(k)},
+  readRec:id=>JSON.parse(disk.get('sqc2.p.'+id)||'null'),newPid:()=> 'clone'+(++serial),pinPrompt:id=>{overlay='PIN required: '+id;},
+  atomic:async fn=>{if(delay)await delay;return fn();},render:()=>{},toast:m=>messages.push(m),closeOv:()=>{overlay='';},openOv:s=>{overlay=s;},esc:s=>String(s).replaceAll('<','&lt;')});
+ vm.runInContext(declarations+`\nlet PID=null,RECMEM=null,REC_DELETE=null;const RKEY='sqc2.reg',TAB='test',LEGACY_PKEY='squishCosmos.players';const reck=id=>'sqc2.rec.'+id,pk2=id=>'sqc2.p.'+id,legacyKey=id=>'squishCosmos.player.'+id;\n`+
+  ['reg','recoveryOwner','recList','findRecovery','recCode','showRecCode','cloneRecovery','requestRecoveryDelete','confirmRecoveryDelete','legacyNewer','legacyResolve','selectPlayer','loadStored'].map(n=>extract(n)).join('\n')+
+  `\nObject.assign(api,{reg,recoveryOwner,recList,findRecovery,showRecCode,cloneRecovery,requestRecoveryDelete,confirmRecoveryDelete,legacyNewer,legacyResolve,selectPlayer,loadStored,setPID:id=>PID=id,setMem:c=>RECMEM=c,getMem:()=>RECMEM});`,ctx);
+ const x=ctx.api,A={...clone(full),name:'A',pin:a.pinHash('1234')},B={...clone(full),name:'B',pin:a.pinHash('5678')};
+ const ca={id:'A',name:'A',t:1,json:JSON.stringify(A)},cb={id:'B',name:'B',t:2,json:JSON.stringify(B)};
+ const reset=()=>{disk.clear();disk.set('sqc2.reg',JSON.stringify({v:2,players:[{id:'A',name:'A',lock:true},{id:'B',name:'B',lock:true}],dead:{},legacy:{seen:{A:0,B:0}}}));disk.set('sqc2.p.A',JSON.stringify(A));disk.set('sqc2.p.B',JSON.stringify(B));disk.set('sqc2.rec.A',JSON.stringify([ca]));disk.set('sqc2.rec.B',JSON.stringify([cb]));disk.set('squishCosmos.player.A',JSON.stringify(A));disk.set('squishCosmos.player.B',JSON.stringify(B));x.setPID('A');x.S=clone(A);x.setMem(cb);overlay='';};reset();
+ assert.deepEqual(clone(x.recList()).map(c=>c.id),['A']);checks++;
+ for(const [key,n] of [['sqc2.rec.B',0],['sqc2.reg',0],['',0],['sqc2.rec.A',-1],['sqc2.rec.A',0.5]]){assert.equal(x.findRecovery(key,n),null);const before=JSON.stringify([...disk]);await x.cloneRecovery(key,n);x.requestRecoveryDelete(key,n);await x.confirmRecoveryDelete();assert.equal(JSON.stringify([...disk]),before);checks++;}
+ x.showRecCode({...cb,key:'sqc2.rec.B',n:0},false);assert.equal(overlay,'');checks++;
+ x.showRecCode(x.recList()[0],false);assert.match(overlay,/Save Code of A/);checks++;
+ x.setPID('B');x.S=clone(B);assert.equal(x.recList().length,2);assert(x.recList().every(c=>c.id==='B'));checks++;
+ x.setPID(null);assert.equal(x.recList().length,0);assert.equal(x.legacyNewer().length,0);checks++;
+ reset();x.S.pin='different';assert.equal(x.recList().length,0);assert.equal(x.legacyNewer().length,0);checks++;
+ reset();await x.cloneRecovery('sqc2.rec.A',0);assert.equal(x.reg().players.length,3);assert.equal(JSON.parse(disk.get('sqc2.p.clone1')).pin,A.pin);assert.equal(disk.get('sqc2.rec.B'),JSON.stringify([cb]));checks++;
+ reset();x.requestRecoveryDelete('sqc2.rec.A',0);assert(disk.has('sqc2.rec.A'));assert.match(overlay,/Delete this unsaved copy/);await x.confirmRecoveryDelete();assert(!disk.has('sqc2.rec.A'));assert(disk.has('sqc2.rec.B'));checks++;
+ reset();x.requestRecoveryDelete('sqc2.rec.A',0);disk.set('sqc2.rec.A',JSON.stringify([{...ca,t:99}]));await x.confirmRecoveryDelete();assert(disk.has('sqc2.rec.A'));checks++;
+ reset();x.requestRecoveryDelete('sqc2.rec.A',0);x.setPID('B');x.S=clone(B);await x.confirmRecoveryDelete();assert(disk.has('sqc2.rec.A'));checks++;
+ reset();x.setMem(ca);x.requestRecoveryDelete('',0);await x.confirmRecoveryDelete();assert.equal(x.getMem(),null);assert(disk.has('sqc2.rec.A'));checks++;
+ reset();assert.deepEqual(clone(x.legacyNewer()).map(c=>c.id),['A']);await x.legacyResolve(false);assert.equal(x.reg().legacy.seen.A,A.rev);assert.equal(x.reg().legacy.seen.B,0);checks++;
+ reset();await x.legacyResolve(true);assert.equal(x.reg().players.length,3);assert.equal(x.reg().legacy.seen.B,0);checks++;
+ reset();disk.set('squishCosmos.player.A',JSON.stringify({...A,pin:B.pin}));assert.equal(x.legacyNewer().length,0);checks++;
+ reset();let release;delay=new Promise(r=>release=r);const before=JSON.stringify([...disk]);const cloning=x.cloneRecovery('sqc2.rec.A',0),legacy=x.legacyResolve(false);x.setPID('B');x.S=clone(B);release();await Promise.all([cloning,legacy]);delay=null;assert.equal(JSON.stringify([...disk]),before);checks++;
+ reset();disk.set('sqc2.rec.A',JSON.stringify([{...ca,key:'sqc2.rec.B',n:99},cb]));assert.equal(x.recList().length,1);assert.equal(x.recList()[0].key,'sqc2.rec.A');assert.equal(x.recList()[0].n,0);checks++;
+ reset();x.setPID('B');x.S=clone(B);x.selectPlayer('A');assert.equal(overlay,'PIN required: A');assert.equal(x.S.name,'B');checks++;
+ overlay='';x.selectPlayer('A',B.pin);assert.equal(overlay,'PIN required: A');assert.equal(x.S.name,'B');checks++;
+ reset();disk.set('sqc2.p.A',JSON.stringify({...A,pin:B.pin}));x.loadStored(true);assert.equal(overlay,'PIN required: A');assert.equal(x.S.pin,A.pin);checks++;
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

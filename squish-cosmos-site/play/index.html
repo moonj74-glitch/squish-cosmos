@@ -1112,7 +1112,7 @@ function conflictModal(kind,kept){openOv(`<div class="eyebrow">Saving paused</di
  <p>${esc(S.name||'This player')} was ${kind==='reset'?'reset':'played'} in another window, so the changes you just made here were <b>not</b> saved. Nothing was overwritten.</p>
  <p class="small muted">${kept==='mem'?'A copy of your unsaved changes is ready as a Save Code below.':'A copy of your unsaved changes is kept on this device: Settings → Unsaved copies.'}</p>
  <div class="row" style="justify-content:center"><button class="btn mint" data-act="cfload">Load the saved progress</button><button class="btn ghost" data-act="cfcode">Save Code of my changes</button></div>`);}
-function loadStored(quiet){const st=readRec(PID);if(!st)return;S=mergeState(st);markClean(PID,S);const mig=gateMigrate();resetRuntime();closeOv();render();if(mig)save();if(!S.onboarded){onboard();return;}musicKick();
+function loadStored(quiet){const st=readRec(PID);if(!st)return;if(st.pin&&st.pin!==S.pin){pinPrompt(PID,st.name);return;}S=mergeState(st);markClean(PID,S);const mig=gateMigrate();resetRuntime();closeOv();render();if(mig)save();if(!S.onboarded){onboard();return;}musicKick();
  if(!quiet&&!document.hidden&&Date.now()-staleToast>15000){staleToast=Date.now();toast('This game was played in another window, so your newest progress was loaded.');}}
 function staleCheck(){if(!PID||!SAFE()||PAUSED[PID])return;const r=reg(),rec=readRec(PID);if(rec)LISTED.add(PID);
  const gone=!!r.dead[PID]||(!rec&&LISTED.has(PID)),newer=!!rec&&((rec.gen||0)!==(S.gen||0)||(rec.rev||0)!==(S.rev||0)||(rec.w||'')!==(S.w||''));
@@ -1145,21 +1145,37 @@ function repairReg(){const r=reg();let add=false;for(let i=0;i<localStorage.leng
 function bootSaves(){if(!SAFE())return Promise.resolve();return (navigator.locks.query?navigator.locks.query():Promise.resolve({held:[]})).catch(()=>({held:[]})).then(q=>{const held=new Set((q.held||[]).map(x=>x.name));
  return navigator.locks.request('sqc2.write',()=>{if(!localStorage.getItem(RKEY))importLegacy();replayJournals(held);repairReg();});}).catch(()=>saveFail());}
 // Progress saved by an older version after this device moved to v6.2 is not lost silently: the player can keep it as a separate player.
-function legacyNewer(){const r=reg();if(!r.legacy)return [];let la=[];try{la=JSON.parse(localStorage.getItem(LEGACY_PKEY)||'[]');}catch(e){}const out=[];
- (Array.isArray(la)?la:[]).forEach(m=>{let st=null;try{st=JSON.parse(localStorage.getItem(legacyKey(m.id))||'null');}catch(e){}const seen=r.legacy.seen[m.id];if(st&&st.onboarded&&(seen===undefined||(st.rev||0)>seen))out.push({id:m.id,rev:st.rev||0,name:st.name||'Captain'});});return out;}
+function recoveryOwner(){if(!PID)return null;const r=reg(),st=readRec(PID);return st&&!r.dead[PID]&&(st.pin||'')===(S.pin||'')?PID:null;}
+function legacyNewer(){const owner=recoveryOwner(),r=reg();if(!owner||!r.legacy)return [];const out=[];let st=null;
+ try{st=JSON.parse(localStorage.getItem(legacyKey(owner))||'null');}catch(e){}const seen=r.legacy.seen[owner];
+ if(st&&st.onboarded&&(st.pin||'')===(S.pin||'')&&(seen===undefined||(st.rev||0)>seen))out.push({id:owner,rev:st.rev||0,name:st.name||'Captain'});return out;}
 let legacyAsked='';
 function legacyCheck(){if(!SAFE()||!$('#overlay').hidden)return;const n=legacyNewer(),sig=n.map(x=>x.id+':'+x.rev).join(',');if(!n.length||sig===legacyAsked)return;legacyAsked=sig;
  openOv(`<div class="eyebrow">Older version</div><h2>Progress from an older copy</h2><p>An older version of Squish Cosmos (for example an old tab, or an old Home Screen copy) saved progress for <b>${n.map(x=>esc(x.name)).join(', ')}</b> after this device was updated. That progress is not part of your players here.</p>
  <div class="row" style="justify-content:center"><button class="btn mint" data-act="legacykeep">Add it as a separate player</button><button class="btn ghost" data-act="legacyignore">Ignore it</button><button class="btn ghost" data-act="close">Not now</button></div>`);}
-function legacyResolve(keepIt){const n=legacyNewer();atomic(()=>{const r=reg();n.forEach(x=>{let st=null;try{st=JSON.parse(localStorage.getItem(legacyKey(x.id))||'null');}catch(e){}
+function legacyResolve(keepIt){const owner=recoveryOwner();if(!owner)return;return atomic(()=>{if(recoveryOwner()!==owner)throw new Error('Player changed');const n=legacyNewer(),r=reg();if(!n.length)throw new Error('No owned legacy copy');n.forEach(x=>{let st=null;try{st=validateSave(JSON.parse(localStorage.getItem(legacyKey(x.id))||'null'));}catch(e){}if(!st)throw new Error('Invalid older copy');
   if(keepIt&&st){const id=newPid(),taken=new Set(r.players.map(p=>(p.name||'').toLowerCase()));let nm=String(st.name||'Captain').slice(0,18),k=2;while(taken.has(nm.toLowerCase()))nm=String(st.name||'Captain').slice(0,15)+' '+(k++);
    const o=Object.assign({},st,{name:nm,rev:1,gen:0,w:TAB});localStorage.setItem(pk2(id),JSON.stringify(o));r.players.push({id,name:nm,color:o.color,pets:(o.pets||[]).length,last:Date.now(),lock:!!o.pin,rev:1,gen:0});}
   r.legacy.seen[x.id]=x.rev;});localStorage.setItem(RKEY,JSON.stringify(r));}).then(()=>{closeOv();render();toast(keepIt?'Added as a separate player. Switch to it in Settings → Players.':'Ignored. It will not be asked again.');},()=>toast("Saving is off, so this couldn't be done."));}
-// Settings → Unsaved copies: everything this device kept after a save conflict.
-function recList(){const out=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith(NS+'rec.'))continue;try{JSON.parse(localStorage.getItem(k)||'[]').forEach((c,n)=>out.push(Object.assign({key:k,n},c)));}catch(e){}}if(RECMEM)out.push(Object.assign({key:'',n:0},RECMEM));return out.sort((a,b)=>b.t-a.t);}
+// Recovery belongs to the currently selected, unlocked player. Derive storage keys internally.
+function recList(){const owner=recoveryOwner();if(!owner)return [];const out=[],key=reck(owner);
+ const add=(c,n,k)=>{if(c&&c.id===owner&&typeof c.json==='string'&&c.json.length<=SAVE_MAX_CHARS&&Number.isFinite(c.t))out.push(Object.assign({},c,{key:k,n}));};
+ try{const a=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(a))a.forEach((c,n)=>add(c,n,key));}catch(e){}
+ if(RECMEM)add(RECMEM,0,'');return out.sort((a,b)=>b.t-a.t);}
+function findRecovery(key,n,owner=PID){if(!owner||recoveryOwner()!==owner||!Number.isSafeInteger(n)||n<0||(key!==reck(owner)&&key!==''))return null;return recList().find(c=>c.key===key&&c.n===n)||null;}
+function cloneRecovery(key,n){const owner=recoveryOwner();if(!owner)return;return atomic(()=>{const c=findRecovery(key,n,owner);if(!c)throw new Error('No owned recovery copy');const st=validateSave(JSON.parse(c.json));if(!st)throw new Error('Invalid recovery copy');
+ const r=reg(),id=newPid(),taken=new Set(r.players.map(x=>(x.name||'').toLowerCase()));let nm=String(st.name||'Captain').slice(0,18),k=2;while(taken.has(nm.toLowerCase()))nm=String(st.name||'Captain').slice(0,15)+' '+(k++);
+ const o=Object.assign({},st,{name:nm,rev:1,gen:0,w:TAB});localStorage.setItem(pk2(id),JSON.stringify(o));r.players.push({id,name:nm,color:o.color,pets:(o.pets||[]).length,last:Date.now(),lock:!!o.pin,rev:1,gen:0});localStorage.setItem(RKEY,JSON.stringify(r));return nm;
+ }).then(nm=>{render();toast(`${nm} was added as a separate player. Switch to it in Settings → Players.`);},()=>toast('This copy could not be restored. Select its player and try again.'));}
+let REC_DELETE=null;
+function requestRecoveryDelete(key,n){const c=findRecovery(key,n);REC_DELETE=null;if(!c)return;REC_DELETE={owner:PID,key:c.key,n:c.n,json:c.json,t:c.t};
+ openOv(`<h2>Delete this unsaved copy?</h2><p>The recovery copy for ${esc(c.name)} will be removed. Your saved player will stay.</p><div class="row"><button class="btn ghost" data-act="recdeletecancel">Keep it</button><button class="btn" data-act="recdeleteconfirm">Delete this copy</button></div>`);}
+function confirmRecoveryDelete(){const pending=REC_DELETE;REC_DELETE=null;if(!pending)return;return atomic(()=>{const c=findRecovery(pending.key,pending.n,pending.owner);if(!c||c.json!==pending.json||c.t!==pending.t)throw new Error('Recovery copy changed');
+ if(c.key===''){RECMEM=null;return;}const key=reck(pending.owner),a=JSON.parse(localStorage.getItem(key)||'[]');a.splice(c.n,1);if(a.length)localStorage.setItem(key,JSON.stringify(a));else localStorage.removeItem(key);
+ }).then(()=>{closeOv();render();},()=>toast('This copy changed or another player is selected. Nothing was deleted.'));}
 function freeName(n){n=String(n||'Captain').slice(0,18);if(!nameTaken(n))return n;let k=2;while(nameTaken(n+' '+k))k++;return n+' '+k;}
 function recCode(c){try{return btoa(unescape(encodeURIComponent(c.json)));}catch(e){return '';}}
-function showRecCode(c,fromConflict){if(!c){toast('No unsaved copy was found.');return;}openOv(`<div class="eyebrow">Unsaved changes</div><h2>Save Code of ${esc(c.name)}</h2><p class="small muted">Copy this code somewhere safe. Restoring it in Settings adds it as a separate player.</p>
+function showRecCode(c,fromConflict){const current=c&&findRecovery(c.key,c.n);if(!current||current.json!==c.json||current.t!==c.t){toast('No unsaved copy was found for this player.');return;}openOv(`<div class="eyebrow">Unsaved changes</div><h2>Save Code of ${esc(c.name)}</h2><p class="small muted">Copy this code somewhere safe. Restoring it in Settings adds it as a separate player.</p>
  <textarea class="t" id="reccodeta" readonly style="width:100%;min-height:110px">${esc(recCode(c))}</textarea><div class="row" style="justify-content:center"><button class="btn sky" data-act="copyta">Copy</button>${fromConflict?'<button class="btn ghost" data-act="cfback">Back</button>':'<button class="btn ghost" data-act="close">Close</button>'}</div>`);}
 let S=defaultState();
 try{localStorage.setItem('squishCosmos.t','1');localStorage.removeItem('squishCosmos.t');}catch(e){storageOK=false;}
@@ -2288,10 +2304,10 @@ function showPicker(){const a=plist().sort((x,y)=>y.last-x.last),prev=S.color;
 function resetRuntime(){if(typeof AR!=='undefined'&&AR)arenaTeardown();stopSpeech();if(LP)clearTimeout(LP.timer);LP=null;LQ=null;musicStop();clearTimeout(timer);clearInterval(taskTick);TASK=null;CG=null;PQ=null;EX=null;HX=null;R=null;resetArm=false;delArm=false;if(beatTimer){clearInterval(beatTimer);beatTimer=null;}G.img={};if(G.deco)resetWorld();lastNeedAt=0;view='world';tab='world';}
 function refundEgg(resume){const pe=S.pendEgg;if(!pe)return;if(resume&&pe.score!=null&&EGGS[pe.egg]){EX={egg:pe.egg,correct:pe.score,qs:[],i:0,res:[]};finishExam();return;}delete S.pendEgg;if(EGGS[pe.egg]){if(pe.free)S.free[pe.egg]=(S.free[pe.egg]||0)+1;else S.dust+=EGGS[pe.egg].cost;}save();setTimeout(()=>toast('Your unfinished Egg Exam was refunded. Try it again at the Star Nursery!'),4400);}
 function dailyCheck(){if(PASSIVE===PID)return;if(S.lastDaily!==today()){const e=bestEgg();S.free[e]=(S.free[e]||0)+1;S.lastDaily=today();save();toast(`Daily Star! A free ${EGGS[e].name} is waiting at the Star Nursery.`);}}
-function selectPlayer(id){PID=id;PAUSED[id]=false;const st=readRec(id);if(st)LISTED.add(id);S=mergeState(st);markClean(id,S);resetRuntime();migrate();lumSync();closeOv();
+function selectPlayer(id,verifiedPin=''){const st=readRec(id);if(!st)return;if(st.pin&&st.pin!==verifiedPin){pinPrompt(id,st.name);return;}PID=id;PAUSED[id]=false;LISTED.add(id);S=mergeState(st);markClean(id,S);resetRuntime();migrate();lumSync();closeOv();
  if(!S.onboarded){render();onboard();return;}refundEgg(true);if(/^penny$/i.test(S.name||'')&&!S.styleSet){S.style='rockstar';S.color='pink';S.styleSet=true;save();}S.tip=(S.tip||0)+1;dailyCheck();go('world');toast(`Welcome back, ${S.name||'Captain'}!`);musicKick();bkNudge();}
 function pinHash(v){let h=5381;const t='sqc:'+v;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return 'h'+(h>>>0).toString(36);}
-function pickPlayer(id){const m=plist().find(x=>x.id===id);if(m&&m.lock){pinPrompt(id,m.name);return;}selectPlayer(id);}
+function pickPlayer(id){const m=plist().find(x=>x.id===id),st=readRec(id);if(!m||!st)return;if(st.pin){pinPrompt(id,m.name);return;}selectPlayer(id);}
 /* Shared-device convenience lock: progressive temporary delays, not encryption. */
 const PIN_ATTEMPTS=new Map();
 async function attemptPin(id,value){
@@ -2452,21 +2468,20 @@ case 'lretry':{const a=LQAGAIN&&LQAGAIN.every(x=>x.cid===d.c)?LQAGAIN:null;start
   case 'fitbuy':case 'fitwear':case 'fitoff':fitAct(a,+d.u,d.f);break;
   case 'music':S.set.music=!S.set.music;save();musicKick();chipMusic();toast(S.set.music?'Music on ♪':'Music off');if(view==='settings')render();break;
   case 'track':S.set.track=d.t;save();if(S.set.music)musicRestart();render();toast(d.t==='mix'?'Music: mix of all pieces':`Music: ${MUSIC_TRACKS[d.t].name}`);break;
-  case 'pinok':{const id=d.id,v=($('#pin-in').value||'').trim();attemptPin(id,v).then(result=>{const button=$('#pin-go');if(!button||button.dataset.id!==id)return;if(result.ok){selectPlayer(id);return;}sfx('bad');const err=$('#pin-err');if(err)err.textContent='PIN not accepted. Try again in '+result.wait+' seconds.';const input=$('#pin-in');if(input)input.value='';});break;}
+  case 'pinok':{const id=d.id,v=($('#pin-in').value||'').trim();attemptPin(id,v).then(result=>{const button=$('#pin-go');if(!button||button.dataset.id!==id)return;if(result.ok){selectPlayer(id,pinHash(v));return;}sfx('bad');const err=$('#pin-err');if(err)err.textContent='PIN not accepted. Try again in '+result.wait+' seconds.';const input=$('#pin-in');if(input)input.value='';});break;}
   case 'setpin':{const v=($('#set-pin').value||'').trim();if(!/^\d{4}$/.test(v)){toast('A PIN is exactly 4 numbers.');break;}S.pin=pinHash(v);save();toast('PIN saved. This discourages casual access; it does not encrypt saved data.');render();break;}
   case 'rmpin':S.pin='';save();toast('PIN removed.');render();break;
   case 'unequip':unequip();if(!$('#overlay').hidden&&d.u)petModal(+d.u);render();break;
   case 'newp':newPlayer();break;
   case 'switchp':save();showPicker();break;
   case 'cfload':PAUSED[PID]=false;loadStored(true);toast('The saved progress is loaded. Your unsaved changes are kept in Settings → Unsaved copies.');break;
-  case 'cfcode':{const c=recList().find(x=>x.id===PID)||RECMEM;showRecCode(c,true);break;}
+  case 'cfcode':{const c=recList()[0];showRecCode(c,true);break;}
   case 'cfback':conflictModal('newer',true);break;
-  case 'reccode':{const c=recList().find(x=>x.key===d.k&&x.n===+d.n)||(d.k===''?RECMEM:null);showRecCode(c,false);break;}
-  case 'recplayer':{const c=recList().find(x=>x.key===d.k&&x.n===+d.n)||(d.k===''?RECMEM:null);if(!c)break;let st=null;try{st=JSON.parse(c.json);}catch(e){}if(!st)break;
-    atomic(()=>{const r=reg(),id=newPid(),taken=new Set(r.players.map(x=>(x.name||'').toLowerCase()));let nm=String(st.name||'Captain').slice(0,18),k=2;while(taken.has(nm.toLowerCase()))nm=String(st.name||'Captain').slice(0,15)+' '+(k++);
-     const o=Object.assign({},st,{name:nm,rev:1,gen:0,w:TAB});localStorage.setItem(pk2(id),JSON.stringify(o));r.players.push({id,name:nm,color:o.color,pets:(o.pets||[]).length,last:Date.now(),lock:!!o.pin,rev:1,gen:0});localStorage.setItem(RKEY,JSON.stringify(r));return nm;})
-     .then(nm=>{render();toast(`${nm} was added as a separate player. Switch to it in Settings → Players.`);},()=>toast("Saving is off, so this couldn't be done."));break;}
-  case 'recdel':{if(d.k===''){RECMEM=null;render();break;}atomic(()=>{const a=JSON.parse(localStorage.getItem(d.k)||'[]');a.splice(+d.n,1);if(a.length)localStorage.setItem(d.k,JSON.stringify(a));else localStorage.removeItem(d.k);}).then(()=>render(),()=>toast("Saving is off, so this couldn't be done."));break;}
+  case 'reccode':showRecCode(findRecovery(d.k,+d.n),false);break;
+  case 'recplayer':cloneRecovery(d.k,+d.n);break;
+  case 'recdel':requestRecoveryDelete(d.k,+d.n);break;
+  case 'recdeletecancel':REC_DELETE=null;closeOv();break;
+  case 'recdeleteconfirm':confirmRecoveryDelete();break;
   case 'copyta':{const ta=$('#reccodeta');if(!ta)break;const pr=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(ta.value):Promise.reject();pr.then(()=>toast('Save Code copied. Paste it into your Notes app.')).catch(()=>{ta.focus();ta.select();toast('Code selected. Tap Copy in the menu to copy it.');});break;}
   case 'legacykeep':legacyResolve(true);break;
   case 'legacyignore':legacyResolve(false);break;
