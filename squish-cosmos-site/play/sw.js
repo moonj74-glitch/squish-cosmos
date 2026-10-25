@@ -2,8 +2,8 @@
 // The game page: try the network first and use it only once it has fully arrived; if there is no
 // connection, the server answers with an error, the download breaks off, or nothing complete has
 // arrived after PAGE_WAIT_MS, show the last complete copy instead (and keep downloading the new
-// one in the background, so it is used next time). Engine, icons and fonts: saved copy first.
-const CACHE = 'squish-cosmos-v7';
+// one in the background, so it is used next time). Engine and icons: saved copy first.
+const CACHE = 'squish-cosmos-v7-security-1';
 const PAGE_WAIT_MS = 5000;
 const CORE = ['./', './three.min.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
@@ -18,7 +18,6 @@ self.addEventListener('activate', e => {
 });
 
 const isPage = (req, url) => req.mode === 'navigate' || (url.origin === location.origin && /\/play\/(index\.html)?$/.test(url.pathname));
-const isFont = url => url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
 
 // Resolves with a complete copy of the page (whole body read), or rejects.
 function fetchWholePage(req) {
@@ -57,7 +56,7 @@ self.addEventListener('fetch', e => {
     e.waitUntil(network.catch(() => {}));   // finish saving a slow download even after showing the saved copy
     return;
   }
-  if (url.origin !== location.origin && !isFont(url)) return;
+  if (url.origin !== location.origin) return;
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return res;
