@@ -7,7 +7,7 @@ const payload='</ScRiPt><script>globalThis.injected=1</script>&>\u2028\u2029';
 check(()=>{const s=safeJSON({a:payload,b:[payload]});assert(!/[<>&\u2028\u2029]/.test(s));assert.deepEqual(JSON.parse(s),{a:payload,b:[payload]});});
 const game=fs.readFileSync(path.join(__dirname,'../squish-cosmos-site/play/index.html'),'utf8');
 const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'v7-content.json'),'utf8'));
-function poisoned(v,key){if(typeof v==='string')return key==='id'?v:v+payload;if(Array.isArray(v))return v.map(x=>poisoned(x));if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,poisoned(x,k)]));return v;}
+function poisoned(v,key){if(typeof v==='string')return key==='id'||key==='u'?v:v+payload;if(Array.isArray(v))return v.map(x=>poisoned(x));if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,poisoned(x,k)]));return v;}
 let built='';
 const fakeFs={readFileSync(p){return String(p).endsWith('v7-content.json')?JSON.stringify(poisoned(fixture)):game;},writeFileSync(_p,s){built=s;}};
 const buildContext=vm.createContext({__dirname,require:n=>n==='fs'?fakeFs:n==='./safe-inline-json'?safeJSON:require(n),process:{argv:[]},console:{log(){},error(){}}});

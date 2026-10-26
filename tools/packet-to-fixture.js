@@ -9,6 +9,7 @@
 // Usage: node packet-to-fixture.js [--check]   (--check: build in memory and compare with the committed fixture)
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const {safeCurriculumId,validateCurriculumIds} = require('./curriculum-ids');
+const {validateSourceURLs} = require('./source-url');
 const ROOT = path.resolve(__dirname, '..');
 const PKT = path.join(ROOT, 'docs/v7-design-packet.md');
 const BASE = path.join(__dirname, 'fixtures/v6.2-baseline.json');
@@ -334,6 +335,7 @@ const fixture = {
   lessons, bank, bankEdits, provenance,
 };
 validateCurriculumIds(fixture.lessons);
+validateSourceURLs(fixture.lessons);
 if (problems.length) { console.error(`packet-to-fixture: ${problems.length} problem(s)\n - ` + problems.join('\n - ')); process.exit(1); }
 if (process.env.FIXTURE_DUMP) fs.writeFileSync(process.env.FIXTURE_DUMP, JSON.stringify(fixture, null, 1));
 const json = JSON.stringify(fixture, null, 1) + '\n';
