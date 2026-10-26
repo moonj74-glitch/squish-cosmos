@@ -4,6 +4,7 @@
 // Also runs the v6.1 compatibility game page (tools/fixtures/v6.1-play-index.html, original archive SHA-256 a72f3c8a..., before save-boundary hardening) next to v6.2.
 const { chromium } = (()=>{try{return require('playwright')}catch(e){return require('/opt/npm-tools/node_modules/playwright')}})();
 const http = require('http'), fs = require('fs'), path = require('path');
+const { requestPath, staticFile } = require('./safe-test-path');
 const SITE = process.env.SITE ? path.resolve(process.env.SITE) : path.resolve(__dirname, '../squish-cosmos-site');
 const OLD = path.resolve(__dirname, 'fixtures/v6.1-play-index.html');
 let fails = 0;
@@ -11,10 +12,9 @@ const check = (name, ok, extra) => { console.log((ok ? 'PASS ' : 'FAIL ') + name
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const srv = http.createServer((req, res) => {
-  let p = decodeURIComponent(req.url.split('?')[0]);
-  if (p.startsWith('/old/play/')) { res.writeHead(200, { 'Content-Type': TYPES['.html'] }); return res.end(fs.readFileSync(OLD)); }
-  if (p.endsWith('/')) p += 'index.html';
-  const f = path.join(SITE, p); if (!f.startsWith(SITE) || !fs.existsSync(f)) { res.writeHead(404); return res.end('nope'); }
+  const p = requestPath(req.url);
+  if (p === '/old/play/' || p === '/old/play/index.html') { res.writeHead(200, { 'Content-Type': TYPES['.html'] }); return res.end(fs.readFileSync(OLD)); }
+  const f = staticFile(SITE, p); if (!f) { res.writeHead(404); return res.end('nope'); }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
 });
 let BASE;

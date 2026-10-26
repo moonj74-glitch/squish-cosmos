@@ -2,6 +2,7 @@
 // The service worker only runs on https or localhost, so this serves the deploy folder on localhost.
 const { chromium } = (()=>{try{return require('playwright')}catch(e){return require('/opt/npm-tools/node_modules/playwright')}})();
 const http = require('http'), fs = require('fs'), path = require('path');
+const { requestPath, staticFile } = require('./safe-test-path');
 const ROOT = process.env.SITE ? path.resolve(process.env.SITE) : path.resolve(__dirname, '../squish-cosmos-site');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 let fails = 0;
@@ -17,9 +18,8 @@ let SWCACHE = null;
 const page = () => fs.readFileSync(OLDAPP === '62' ? OLD62 : OLDAPP ? OLDPAGE : path.join(ROOT, 'play', 'index.html'), 'utf8').replace('</body>', `<i id="ver" data-v="${VERSION}"></i></body>`);
 const srv = http.createServer((req, res) => {
   if (!NET) return req.socket.destroy();
-  let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
-  const f = path.join(ROOT, p);
-  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); return res.end('nope'); }
+  const p = requestPath(req.url), f = staticFile(ROOT, p);
+  if (!f) { res.writeHead(404); return res.end('nope'); }
   const headers = { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' };
   if (SWCACHE && f.endsWith(path.join('play', 'sw.js'))) { res.writeHead(200, headers); return res.end(fs.readFileSync(f, 'utf8').replace(/const CACHE = '[^']*';/, `const CACHE = '${SWCACHE}';`)); }
   if (!f.endsWith(path.join('play', 'index.html'))) { res.writeHead(200, headers); return fs.createReadStream(f).pipe(res); }
