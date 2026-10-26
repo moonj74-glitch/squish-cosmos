@@ -6,9 +6,11 @@
 const fs = require('fs'), path = require('path');
 const safeInlineJSON = require('./safe-inline-json');
 const {validateCurriculumIds} = require('./curriculum-ids');
+const {validateSourceURLs} = require('./source-url');
 const FIX = path.join(__dirname, 'v7-content.json'), GAME = path.resolve(__dirname, '../squish-cosmos-site/play/index.html');
 const F = JSON.parse(fs.readFileSync(FIX, 'utf8'));
 validateCurriculumIds(F.lessons);
+validateSourceURLs(F.lessons);
 const task = t => {
   const o = { tag: t.tag, kind: t.kind, p: t.prompt };
   if (t.steps) o.steps = t.steps;
