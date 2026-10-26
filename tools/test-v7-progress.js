@@ -8,6 +8,7 @@
 //  M. Mixed versions: a v6.2 tab next to a v7 tab on the same player; no acknowledged progress is lost, no reward is paid twice.
 const { chromium } = (()=>{try{return require('playwright')}catch(e){return require('/opt/npm-tools/node_modules/playwright')}})();
 const http = require('http'), fs = require('fs'), path = require('path');
+const { requestPath, staticFile } = require('./safe-test-path');
 const SITE = process.env.SITE ? path.resolve(process.env.SITE) : path.resolve(__dirname, '../squish-cosmos-site');
 const OLD = { '/old/play/': path.resolve(__dirname, 'fixtures/v6.2-play-index.html'), '/old61/play/': path.resolve(__dirname, 'fixtures/v6.1-play-index.html') };
 let fails = 0;
@@ -15,10 +16,9 @@ const check = (name, ok, extra) => { console.log((ok ? 'PASS ' : 'FAIL ') + name
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const srv = http.createServer((req, res) => {
-  let p = decodeURIComponent(req.url.split('?')[0]);
+  const p = requestPath(req.url);
   for (const k of Object.keys(OLD)) if (p === k || p === k + 'index.html') { res.writeHead(200, { 'Content-Type': TYPES['.html'] }); return res.end(fs.readFileSync(OLD[k])); }
-  if (p.endsWith('/')) p += 'index.html';
-  const f = path.join(SITE, p); if (!f.startsWith(SITE) || !fs.existsSync(f)) { res.writeHead(404); return res.end('nope'); }
+  const f = staticFile(SITE, p); if (!f) { res.writeHead(404); return res.end('nope'); }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
 });
 let BASE;

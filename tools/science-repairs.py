@@ -3,11 +3,16 @@ F=sys.argv[1]
 h=open(F,encoding='utf-8').read()
 Q=json.load(open(sys.argv[2]))
 
-def js(s): return json.dumps(s,ensure_ascii=False)
+def js(s):
+    # JSON quoting alone does not protect an HTML script raw-text context.
+    return re.sub(r'[<>&\u2028\u2029]', lambda m: '\\u%04x' % ord(m[0]), json.dumps(s,ensure_ascii=False))
 def row_span(t,q):
-    key='['+js(t)+','+js(q)+','
-    i=h.find(key); assert i>=0,('row not found',t)
-    assert h.find(key,i+1)<0,('dup row',t)
+    # Accept historical literal JSON or already-safe JSON as lookup anchors only.
+    keys={'['+encode(t)+','+encode(q)+',' for encode in (js, lambda v: json.dumps(v,ensure_ascii=False))}
+    hits={m.start() for key in keys for m in re.finditer(re.escape(key),h)}
+    assert hits,('row not found',t)
+    assert len(hits)==1,('dup row',t)
+    i=next(iter(hits))
     depth=0;j=i;ins=False;esc=False
     while True:
         c=h[j]
