@@ -1,0 +1,4 @@
+# Applies to the game entry point and every static file in this deploy folder.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
