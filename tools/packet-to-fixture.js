@@ -8,6 +8,7 @@
 // script exits 1 (Part 13.3: "a parser unable to represent a section must fail visibly").
 // Usage: node packet-to-fixture.js [--check]   (--check: build in memory and compare with the committed fixture)
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const {safeCurriculumId,validateCurriculumIds} = require('./curriculum-ids');
 const ROOT = path.resolve(__dirname, '..');
 const PKT = path.join(ROOT, 'docs/v7-design-packet.md');
 const BASE = path.join(__dirname, 'fixtures/v6.2-baseline.json');
@@ -70,7 +71,7 @@ function task(nd, where) {
   let m = nd.text.match(/^\*\*\[([^\]]+)\]\*\*\s*(.*)$/) || nd.text.match(/^\[([^\]]+)\]\s*(.*)$/);
   if (!m) { fail(where, `task header not understood: "${nd.text.slice(0, 80)}"`); return null; }
   const tags = m[1].split(',').map(s => s.trim());
-  const T = { tag: /^New/.test(tags[0]) ? 'New situation' : 'Guided practice', kindRaw: tags.slice(1).join(', '), kind: tags[1].split(' ')[0], steps: null, prompt: m[2], scene: null, choices: [], items: [], fields: {} };
+  const T = { tag: /^New/.test(tags[0]) ? 'New situation' : 'Guided practice', kindRaw: tags.slice(1).join(', '), kind: tags[1].split(' ')[0], steps: null, prompt: m[2], scene: null, choices: [], items: [], fields: Object.create(null) };
   if (/2 steps/.test(m[1])) T.steps = 2;
   const sm = T.prompt.match(/^\(scene `([^`]+)`\)\s*(.*)$/); if (sm) { T.scene = sm[1]; T.prompt = sm[2]; }
   nd.kids.forEach(k => {
@@ -87,7 +88,7 @@ function task(nd, where) {
 // ---------- Parts 7-9: new lessons ----------
 function newLesson(sec, where) {
   const nodes = tree(sec, where);
-  const X = { slides: [], lab: null, checks: [], limits: [], testout: null, sources: [], fields: {} };
+  const X = { slides: [], lab: null, checks: [], limits: [], testout: null, sources: [], fields: Object.create(null) };
   let block = 'head';
   nodes.forEach(nd => {
     if (nd.para) {
@@ -99,12 +100,12 @@ function newLesson(sec, where) {
       let m = t.match(/^\*\*Test-out groups:?\*\*:?\s*(.*)$/);
       if (m) { const g = m[1].match(/A \{([^}]*)\},\s*B \{([^}]*)\}/); if (!g) fail(where, 'test-out groups not understood'); else X.testout = { A: ids(g[1]), B: ids(g[2]) }; block = 'none'; return; }
       m = t.match(/^\*\*(.+?)\*\* \(`([^`]+)`\)$/);
-      if (m) { X.lab = { title: m[1], id: m[2], tasks: [], end: null }; block = 'lab'; return; }
+      if (m) { X.lab = { title: m[1], id: safeCurriculumId(m[2],'lab'), tasks: [], end: null }; block = 'lab'; return; }
       fail(where, `paragraph not understood: "${t.slice(0, 80)}"`); return;
     }
     if (block === 'head') {
       const f = field(nd.text); if (!f) return fail(where, `header line not understood: "${nd.text.slice(0, 60)}"`);
-      if (f.label === 'Teaches') { X.teaches = {}; nd.kids.forEach(k => { const m = k.text.match(/^([\d\-, ]+):\s*slides?\s+(.*)$/); if (!m) return fail(where, `teaches line: ${k.text}`); ids(m[1]).forEach(id => X.teaches[id] = { slides: slidesOf(m[2]), text: m[2] }); }); }
+      if (f.label === 'Teaches') { X.teaches = Object.create(null); nd.kids.forEach(k => { const m = k.text.match(/^([\d\-, ]+):\s*slides?\s+(.*)$/); if (!m) return fail(where, `teaches line: ${k.text}`); ids(m[1]).forEach(id => X.teaches[id] = { slides: slidesOf(m[2]), text: m[2] }); }); }
       else { if (nd.kids.length) fail(where, `unexpected sub-items under ${f.label}`); X.fields[f.label] = f.text; }
       return;
     }
@@ -129,7 +130,7 @@ function newLesson(sec, where) {
     if (block === 'checks') {
       const m = nd.text.match(/^`(x-o\dl\d-[abc])`\s+(.*?)\s*\(Teaches: (slides? [^)]*)\)$/);
       if (!m) return fail(where, `check line: "${nd.text.slice(0, 70)}"`);
-      const C = { id: m[1], q: m[2], teaches: slidesOf(m[3]), teachesText: m[3], a: null, w: [], fb: {}, ex: null };
+      const C = { id: m[1], q: m[2], teaches: slidesOf(m[3]), teachesText: m[3], a: null, w: [], fb: Object.create(null), ex: null };
       nd.kids.forEach(k => { const c = choice(k.text); if (c) { if (c.ok) { C.a = c.t; if (c.fb) C.afb = c.fb; } else { C.w.push(c.t); C.fb[c.t] = c.fb; } return; } const f = field(k.text); if (f && f.label === 'Explanation') { C.ex = f.text; return; } fail(where, `check ${C.id} line: "${k.text.slice(0, 60)}"`); });
       X.checks.push(C); return;
     }
@@ -143,12 +144,12 @@ function newLesson(sec, where) {
 // ---------- Part 4: upgrades for Orbits 1-3 ----------
 function upLesson(sec, where) {
   const nodes = tree(sec, where);
-  const X = { fields: {}, corrections: [], lab: null, checks: [], sources: [] };
+  const X = { fields: Object.create(null), corrections: [], lab: null, checks: [], sources: [] };
   nodes.forEach(nd => {
     const f = field(nd.text); if (!f) return fail(where, `line not understood: "${nd.text.slice(0, 60)}"`);
     switch (f.label) {
       case 'Objective': case 'Quick refresher': case 'Limits slide': X.fields[f.label] = f.text; break;
-      case 'Teaches': X.teaches = {}; nd.kids.forEach(k => { const m = k.text.match(/^([\d\-, ]+):\s*slides?\s+(.*)$/); if (!m) return fail(where, `teaches: ${k.text}`); ids(m[1]).forEach(id => X.teaches[id] = { slides: slidesOf(m[2]), text: m[2] }); }); break;
+      case 'Teaches': X.teaches = Object.create(null); nd.kids.forEach(k => { const m = k.text.match(/^([\d\-, ]+):\s*slides?\s+(.*)$/); if (!m) return fail(where, `teaches: ${k.text}`); ids(m[1]).forEach(id => X.teaches[id] = { slides: slidesOf(m[2]), text: m[2] }); }); break;
       case 'Correction': case 'Corrections': {
         if (/^none\.?$/.test(f.text)) break;
         const t = f.text; let m;
@@ -165,7 +166,7 @@ function upLesson(sec, where) {
         nd.kids.forEach(k => {
           const m = k.text.match(/^`(x-o\dl\d-[abc])`\s+(.*?)\s*\(Teaches: (slides? [^)]*)\)$/);
           if (!m) return fail(where, `check line: "${k.text.slice(0, 70)}"`);
-          const C = { id: m[1], q: m[2], teaches: slidesOf(m[3]), teachesText: m[3], a: null, w: [], fb: {}, ex: null };
+          const C = { id: m[1], q: m[2], teaches: slidesOf(m[3]), teachesText: m[3], a: null, w: [], fb: Object.create(null), ex: null };
           k.kids.forEach(z => { const c = choice(z.text); if (c) { if (c.ok) { C.a = c.t; if (c.fb) C.afb = c.fb; } else { C.w.push(c.t); C.fb[c.t] = c.fb; } return; } const ff = field(z.text); if (ff && ff.label === 'Explanation') { C.ex = ff.text; return; } fail(where, `check ${C.id}: "${z.text.slice(0, 60)}"`); });
           X.checks.push(C);
         }); break;
@@ -178,7 +179,7 @@ function upLesson(sec, where) {
 
 // ---------- Part 6: GPT's verbatim O5 L1-L2 (different shape; kept verbatim, gaps filled in v7-overrides.js) ----------
 function gptLesson(sec, where) {
-  const X = { gpt: true, captions: [], checks: [], fields: {}, paras: [] };
+  const X = { gpt: true, captions: [], checks: [], fields: Object.create(null), paras: [] };
   let mode = null, cur = null;
   sec.forEach(({ s }) => {
     const t = s.trim(); if (!t) return;
@@ -190,7 +191,7 @@ function gptLesson(sec, where) {
     if (/^Prediction tasks:/.test(t)) { mode = 'pred'; X.fields.predictionTasks = []; return; }
     if (mode === 'pred' && (m = t.match(/^-\s+(.*)$/))) { X.fields.predictionTasks.push(m[1]); return; }
     if (/^\*\*Transfer checks/.test(t)) { mode = 'checks'; return; }
-    if (mode === 'checks' && (m = t.match(/^`(x-o5l[12]-[abc])`:\s+[“"](.*)[”"]$/))) { cur = { id: m[1], q: m[2], a: null, afb: null, w: [], fb: {} }; X.checks.push(cur); return; }
+    if (mode === 'checks' && (m = t.match(/^`(x-o5l[12]-[abc])`:\s+[“"](.*)[”"]$/))) { cur = { id: m[1], q: m[2], a: null, afb: null, w: [], fb: Object.create(null) }; X.checks.push(cur); return; }
     if (mode === 'checks' && (m = t.match(/^-\s+\*\*Correct:\*\*\s+(.*?)\s+Feedback:\s+[“"](.*)[”"]$/))) { cur.a = m[1].replace(/\.$/, ''); cur.afb = m[2]; return; }
     if (mode === 'checks' && (m = t.match(/^-\s+(.*?)\s+Feedback:\s+[“"](.*)[”"]$/))) { const w = m[1].replace(/\.$/, ''); cur.w.push(w); cur.fb[w] = m[2]; return; }
     if (/^Optional enrichment/.test(t)) { X.fields.optional = t; return; }
@@ -200,7 +201,7 @@ function gptLesson(sec, where) {
 }
 
 // ---------- walk the lesson sections ----------
-const parsed = {};
+const parsed = Object.create(null);
 {
   const ends = i => { for (let j = i + 1; j < L.length; j++) if (/^(### |## |---$)/.test(L[j])) return j; return L.length; };
   for (let i = 0; i < L.length; i++) {
@@ -332,8 +333,9 @@ const fixture = {
   counts: { lessons: lessons.length, missions: allQs.length, transfer: xids.length, newTransfer: xids.filter(id => !/^x-o4/.test(id)).length },
   lessons, bank, bankEdits, provenance,
 };
-if (process.env.FIXTURE_DUMP) fs.writeFileSync(process.env.FIXTURE_DUMP, JSON.stringify(fixture, null, 1));   // debugging aid: dump even when invalid
+validateCurriculumIds(fixture.lessons);
 if (problems.length) { console.error(`packet-to-fixture: ${problems.length} problem(s)\n - ` + problems.join('\n - ')); process.exit(1); }
+if (process.env.FIXTURE_DUMP) fs.writeFileSync(process.env.FIXTURE_DUMP, JSON.stringify(fixture, null, 1));
 const json = JSON.stringify(fixture, null, 1) + '\n';
 if (process.argv.includes('--check')) {
   const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';

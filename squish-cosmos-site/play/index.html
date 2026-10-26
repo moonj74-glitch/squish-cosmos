@@ -2991,7 +2991,7 @@ const LESSONS=[
  ['transit',{},"An exoplanet is a planet outside our solar system. Most orbit other stars. Astronomers have found thousands of them, many with the transit method."],
  ['transit',{},"When a planet passes in front of its star, the star dims slightly. A dip that repeats every orbit reveals the planet, and how much the star dims tells us how big the planet is."]]}
 ];
-const LESSON={};LESSONS.forEach(L=>LESSON[L.id]=L);
+const LESSON=Object.create(null);LESSONS.forEach(L=>LESSON[L.id]=L);
 const Q2C={};
 function initLessons(){const QB={};Object.values(ALLQ).flat().forEach(q=>QB[q.id]=q);LESSONS.forEach(L=>{L.qs=L.qids?L.qids.map(id=>QB[id]):ALLQ[L.o].filter(q=>L.terms.includes(q.t));if(L.qids){L.qs.forEach(q=>Q2C[q.id]=L.id);return;}L.qs.forEach(q=>Q2C[q.id]=L.id);if(L.qs.length!==L.terms.length)console.warn('Lesson term mismatch',L.id,L.terms.filter(t=>!L.qs.some(q=>q.t===t)));});}
 
@@ -3290,10 +3290,10 @@ Object.assign(SCN,{
    - kind 'build': set the controls and press Test; check(st) says whether the plan works and why not.
    A task may bring its own stage view (task.view). tag says whether it is guided practice or a new situation.
    Lab practice never decides whether a lesson is cleared; the quick check does. */
-const LABS={};
+const LABS=Object.create(null);
 const LAB_RULE='The lab is practice. Clearing the lesson is decided by the quick check at the end: get 2 of 3 right.';
-function labOf(){const sl=LP&&LP.L.slides[LP.i];return sl&&sl[3]&&sl[3].lab?LABS[sl[3].lab]:null;}
-function labState(){const lab=labOf();if(!lab)return null;LP.labs=LP.labs||{};return LP.labs[lab.id]||(LP.labs[lab.id]={st:Object.assign({},lab.start),t:0,pick:null,measured:false,tested:false,tries:0,done:[]});}
+function labOf(){const sl=LP&&LP.L.slides[LP.i],id=sl&&sl[3]&&sl[3].lab;return id&&Object.hasOwn(LABS,id)?LABS[id]:null;}
+function labState(){const lab=labOf();if(!lab)return null;LP.labs=LP.labs||Object.create(null);return Object.hasOwn(LP.labs,lab.id)&&LP.labs[lab.id]|| (LP.labs[lab.id]={st:Object.assign({},lab.start),t:0,pick:null,measured:false,tested:false,tries:0,done:[]});}
 function labTask(){const lab=labOf(),ls=labState();return lab&&ls.t<lab.tasks.length?lab.tasks[ls.t]:null;}
 function labViewHTML(){const lab=labOf(),ls=labState();if(!lab)return '';const t=labTask();SCN_ALT=null;return ((t&&t.view)||lab.view)(ls.st,ls,t);}
 // a chart's text alternative under the picture (lesson slides and lab views); an open box stays open when the lab redraws
@@ -4051,9 +4051,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeEleme
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='k7in'&&LP){const ls=labState();if(ls&&ls.k)ls.k.val=e.target.value;}});
 
 /* ---------- lesson assembly: build the 55 lessons from V7DATA + the scene and lab logic below ---------- */
-const XQ={};          // transfer-check definitions by id (165); per-player progress stays in S.xq
-const V7LAB={};       // lab logic by lab id: {start, controls, view, tasks:[{need,result,check,view,reset,keypad,estimate,order,orderFb,fbmap,bins,pre,...}]}
-const V7SLIDES={};    // slide art by lesson id: [ [scene, params] for slide 1, slide 2, ... ] (null = generic goal/lab/limits slide)
+const XQ=Object.create(null);          // transfer-check definitions by id (165); per-player progress stays in S.xq
+const V7LAB=Object.create(null);       // lab logic by lab id: {start, controls, view, tasks:[{need,result,check,view,reset,keypad,estimate,order,orderFb,fbmap,bins,pre,...}]}
+const V7SLIDES=Object.create(null);    // slide art by lesson id: [ [scene, params] for slide 1, slide 2, ... ] (null = generic goal/lab/limits slide)
 function v7Lab(d,lg){lg=lg||{};
  const tasks=d.tasks.map((t,i)=>{const g=(lg.tasks&&lg.tasks[i])||{},f=t.f||{};
   const o={tag:t.tag,kind:t.kind,prompt:t.p,choices:(t.ch||[]).map(c=>({t:c.t,ok:!!c.ok,fb:c.fb||'',rf:c.rf||''})),items:t.it||[],f,ungraded:!!t.ungraded,steps:t.steps||null,
@@ -4071,12 +4071,33 @@ function v7Lesson(d,old){
   if(/^Assumptions and limits:/.test(s.c))return ['limits',{},s.c];
   return ['title',{big:'✦',sub:''},s.c];});
  return slides;}
+function safeCurriculumId(id, kind) {
+  const pattern = kind === 'lesson' ? /^o[1-8]-[a-z][a-z0-9-]*$/ : /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+  if (typeof id !== 'string' || id.length > 80 || !pattern.test(id) || ['__proto__','prototype','constructor'].includes(id))
+    throw new Error('Invalid ' + kind + ' identifier');
+  return id;
+}
+function validateCurriculumIds(lessons) {
+  if (!Array.isArray(lessons)) throw new Error('Expected curriculum lessons');
+  const seen = {lesson:new Set(),lab:new Set(),check:new Set()};
+  const add = (id,kind) => {safeCurriculumId(id,kind);if(seen[kind].has(id))throw new Error('Duplicate '+kind+' identifier');seen[kind].add(id);};
+  for (const lesson of lessons) {
+    if (!lesson || typeof lesson !== 'object') throw new Error('Invalid lesson');
+    add(lesson.id,'lesson');
+    for (const [key,kind] of [['labs','lab'],['checks','check'],['ck','check']]) {
+      if (lesson[key] == null) continue;
+      if (!Array.isArray(lesson[key])) throw new Error('Invalid '+key+' list');
+      for (const item of lesson[key]) {if(!item || typeof item!=='object')throw new Error('Invalid '+kind);add(item.id,kind);}
+    }
+  }
+}
 function v7Build(){
- const QB={};Object.values(ALLQ).flat().forEach(q=>QB[q.id]=q);
+ validateCurriculumIds(V7DATA.lessons);
+ const QB=Object.create(null);Object.values(ALLQ).flat().forEach(q=>QB[q.id]=q);
  // the smallest mission-bank clarifications (13.3), answer identity kept
  (V7DATA.bank||[]).forEach(e=>{const q=QB[e.id];if(q&&typeof q[e.f]==='string'&&q[e.f].includes(e.from))q[e.f]=q[e.f].replace(e.from,e.to);});
  const order=[];
- V7DATA.lessons.forEach(d=>{let L=LESSON[d.id];
+ V7DATA.lessons.forEach(d=>{let L=Object.hasOwn(LESSON,d.id)?LESSON[d.id]:null;
   if(d.o===4){L.testout=d.to;(L.check||[]).forEach(c=>{const k=d.ck.find(x=>x.id===c.id);if(k)c.tc=k.tc;XQ[c.id]=c;});order.push(L);return;}
   const old=L&&L.slides;if(!L){L={id:d.id,o:d.o};LESSON[d.id]=L;}
   L.title=d.title;L.objective=d.obj;L.prereq={title:'Quick refresher',text:d.ref};L.qids=d.qs;L.testout=d.to;
