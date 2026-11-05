@@ -5,6 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
+// the cache name the deployed offline helper uses (read from sw.js, so a version bump needs no test edit)
+const SW_CACHE = /const CACHE = '([^']+)'/.exec(fs.readFileSync(path.join(__dirname,'../squish-cosmos-site/play/sw.js'),'utf8'))[1];
 const html = fs.readFileSync(path.join(__dirname, '../squish-cosmos-site/play/index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, '../squish-cosmos-site/play/sw.js'), 'utf8');
 let checks = 0;
@@ -125,7 +127,7 @@ async function serviceWorkerTests(){
  ctx.req=req;const good=await vm.runInContext('fetchWholePage(req)',ctx);assert.equal(await good.text(),'complete HTML');assert.equal(puts[0][0],'./');assert.equal(good.headers.get('Content-Security-Policy'),"default-src 'self'");assert.equal(good.headers.has('Content-Encoding'),false);assert.equal(good.headers.has('Content-Length'),false);checks++;
  for(const mime of ['application/javascript','image/png','text/plain']){puts.length=0;response=new Response('wrong',{headers:{'Content-Type':mime}});await assert.rejects(vm.runInContext('fetchWholePage(req)',ctx));assert.equal(puts.length,0);checks++;}
  puts.length=0;response=new Response('redirected',{headers:{'Content-Type':'text/html'}});Object.defineProperty(response,'url',{value:'https://other.example/page'});await assert.rejects(vm.runInContext('fetchWholePage(req)',ctx));assert.equal(puts.length,0);checks++;
- response=new Error('offline');let result;handlers.fetch({request:req,respondWith:p=>result=p,waitUntil:()=>{}});assert.equal(await (await result).text(),'saved HTML');assert(opened.every(x=>x==='squish-cosmos-v7-security-4'));checks++;
+ response=new Error('offline');let result;handlers.fetch({request:req,respondWith:p=>result=p,waitUntil:()=>{}});assert.equal(await (await result).text(),'saved HTML');assert(opened.every(x=>x===SW_CACHE));checks++;
  puts.length=0;response=new Response('javascript',{headers:{'Content-Type':'application/javascript'}});handlers.fetch({request:{...req,url:'https://game.example/play/three.min.js'},respondWith:p=>result=p,waitUntil:()=>{}});await result;await new Promise(r=>setImmediate(r));assert(puts.every(x=>x[0]!=='./'));checks++;
  result=null;handlers.fetch({request:{...req,url:'https://external.example/'},respondWith:p=>result=p,waitUntil:()=>{}});assert.equal(result,null);checks++;
  await installTests();
@@ -135,7 +137,7 @@ async function installTests(){
  const types={'./':'text/html','./three.min.js':'application/javascript','./manifest.webmanifest':'application/manifest+json','./icon-180.png':'image/png','./icon-192.png':'image/png','./icon-512.png':'image/png'};
  const cache={put:async(k,v)=>saved.set(k,v),match:async k=>saved.get(k)?.clone()};
  const ctx=vm.createContext({URL,Response,Headers,setTimeout,clearTimeout,self:{registration:{scope:root},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:()=>{skips++;}},
- caches:{open:async n=>{assert.equal(n,'squish-cosmos-v7-security-4');return cache;},match:()=>{throw Error('Global cache access');}},
+ caches:{open:async n=>{assert.equal(n,SW_CACHE);return cache;},match:()=>{throw Error('Global cache access');}},
  fetch:async(req,options)=>{const url=typeof req==='string'?req:req.url,key='./'+url.slice(root.length);calls.push([url,options]);assert.equal(options.redirect,'error');
   const res=new Response('complete '+key,{headers:{'Content-Type':key===bad&&fault==='mime'?'text/plain':types[key]}});
   Object.defineProperty(res,'url',{value:key===bad&&fault==='origin'?'https://attacker.example/asset':key===bad&&fault==='path'?root+'unrelated.html':url});

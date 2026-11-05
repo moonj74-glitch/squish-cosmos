@@ -1,4 +1,5 @@
 // Home Screen app offline and update behaviour, against a local server that can misbehave on purpose.
+const SWNAME = /const CACHE = '([^']+)'/.exec(require('fs').readFileSync(require('path').resolve(__dirname, '../squish-cosmos-site/play/sw.js'), 'utf8'))[1];   // the cache name the uploaded sw.js uses
 // The service worker only runs on https or localhost, so this serves the deploy folder on localhost.
 const { chromium } = (()=>{try{return require('playwright')}catch(e){return require('/opt/npm-tools/node_modules/playwright')}})();
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -130,11 +131,11 @@ const srv = http.createServer((req, res) => {
     await P.fill('#ob-name', 'Ten'); await P.click('[data-act=onboardgo]'); await P.waitForTimeout(300);
     await P.evaluate(() => { const qs = __sc.ALLQ[5]; qs.slice(0, Math.ceil(qs.length * 0.6)).forEach(q => __sc.S.q[q.id] = { b: 2 }); __sc.S.dust = 640; __sc.save(); return __sc.flushSaves(); });
     const k0 = await cacheKeys();
-    OLDAPP = false; VERSION = 70; SWCACHE = null;                                          // v7 is uploaded (cache squish-cosmos-v7-security-3)
+    OLDAPP = false; VERSION = 70; SWCACHE = null;                                          // v7 is uploaded (its cache name comes from sw.js)
     await P.reload(); await P.waitForTimeout(1200); await update(); await P.reload(); await P.waitForTimeout(1500);
     const a = await st(), k1 = await cacheKeys();
     check('10. v7 uploaded: the device that had v6.2 opens v7 with the same player and stardust; the Orbit 5 boss it had open stays open', a.v === 70 && a.name === 'Ten' && a.dust === 640 && a.lessons === 55 && a.keep === 1, a);
-    check('   the offline helper moves to the v7 cache and removes the v6 one', k0.includes('squish-cosmos-v6') && k1.includes('squish-cosmos-v7-security-3') && !k1.includes('squish-cosmos-v6'), { before: k0, after: k1 });
+    check('   the offline helper moves to the v7 cache and removes the v6 one', k0.includes('squish-cosmos-v6') && k1.includes(SWNAME) && !k1.includes('squish-cosmos-v6'), { before: k0, after: k1 });
     NET = false; await c10.setOffline(true); await P.reload(); await P.waitForTimeout(1200);
     const o = await st();
     check('   offline reopen: v7 opens from the saved copy, complete, with the player', o.v === 70 && o.name === 'Ten' && o.dust === 640 && await complete(P), o);

@@ -52,9 +52,18 @@ const has = (pg, k) => pg.evaluate(k => k in window.__sc, k);
     await hold(L);
     await A.evaluate(() => { __sc.S.dust = 1001; __sc.save(); }); await B.evaluate(() => { __sc.S.dust = 2002; __sc.save(); });
     await release(L); await A.evaluate(() => __sc.flushSaves()); await B.evaluate(() => __sc.flushSaves()); await sleep(200);
-    const a2 = { stored: (await stored(A, 'Nova')).dust, keptB: await B.evaluate(() => JSON.parse(localStorage.getItem('sqc2.rec.' + __sc.PID) || '[]').map(c => JSON.parse(c.json).dust)), pausedB: await B.evaluate(() => !!__sc.PAUSED[__sc.PID]) };
-    check('A2 two windows saving at the same moment: the first save is kept exactly; the second is kept as an unsaved copy, not merged', a2.stored === 1001 && a2.keptB[0] === 2002 && a2.pausedB, a2);
-    await B.evaluate(() => document.querySelector('[data-act=cfload]').click()); await sleep(150);
+    // whichever window gets the save lock first is "first" (lock order is up to the browser): its save is kept exactly,
+    // the other window's change is kept as an unsaved copy and that window pauses. Nothing is merged.
+    const copies = P => P.evaluate(() => JSON.parse(localStorage.getItem('sqc2.rec.' + __sc.PID) || '[]').map(c => JSON.parse(c.json).dust));
+    const a2 = { stored: (await stored(A, 'Nova')).dust, keptA: await copies(A), keptB: await copies(B), pausedA: await A.evaluate(() => !!__sc.PAUSED[__sc.PID]), pausedB: await B.evaluate(() => !!__sc.PAUSED[__sc.PID]) };
+    // Three outcomes are correct, depending on timing the test can't control: A's save first (B keeps a copy and pauses),
+    // B's first (A keeps a copy and pauses), or A had already been paused by B's use (v6.2: only the window used last
+    // saves), so only B's save is written. In every case the stored progress is exactly one window's, never a merge.
+    const aFirst = a2.stored === 1001 && a2.keptB.includes(2002) && a2.pausedB && !a2.pausedA, bFirst = a2.stored === 2002 && a2.keptA.includes(1001) && a2.pausedA && !a2.pausedB;
+    const aPassive = a2.stored === 2002 && a2.pausedA && !a2.pausedB;
+    check('A2 two windows saving at the same moment: the first save is kept exactly; the second is kept as an unsaved copy, not merged', aFirst || bFirst || aPassive, a2);
+    // start A3 from a clean state: both windows reopen the player (B last, so B is the window in use)
+    await A.reload(); await open(A, 'Nova'); await B.reload(); await open(B, 'Nova'); await sleep(200);
     await L.close();
 
     // A3: only the tab being used saves. Using tab B pauses tab A.

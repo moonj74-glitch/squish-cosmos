@@ -198,6 +198,17 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
 - **Narration:** `speakClean` turns formulas, units, powers of ten, roots, subscripts and Greek letters into spoken words (for example "F equals G times m one times m two, divided by r squared"); `test-v7-content.js` checks 28 forms.
 - **Offline:** `sw.js` cache is `squish-cosmos-v7` (the v6 cache is removed on activation).
 
+**v7.1 polish (after v7.0, at Jason's request: "improve graphics, features, look and feel")**
+- **Graduation finale:** `gradDone()` (all eight bosses beaten), `S.grad` (date of the first win that completed them, set in `finishBoss`), `gradOpen()` (diploma overlay with the player's name, journey stats and what is left to collect, confetti), `gradPanel()` (Book → Stats: "Road to graduation" pips, or the diploma button). Saves that finished before v7.1 earn it from `S.beaten`.
+- **Mission patches:** `ORB_PATCH` colours and `orbIcon(o)` per orbit. The `goal` scene (slide 1 of every lesson, Orbit 4 included) is a patch with the lesson title and goal; `orbBadge(o)` puts the same patch on the Missions and Learn Zone cards (dimmed while locked). The `limits` scene is a "model vs real sky" picture.
+- **Layout fixes:** the no-pet card wraps its button under the text on phones (`.petnote`); the arena objective sits under the shields on phones; pet growth counts are clamped at zero (`tasksLeft`).
+- **Lesson graphics polish:** a second pass over every lesson picture and lab view, per orbit region (see `git log`).
+
+**GitHub reconciliation (Nov 5, 2026)**
+- GitHub `main` began as an import of the v7.0 game (`03b5c64`, same game file as local `84f3694`) for a private security review, then merged PRs #1–#15: local fonts, portable-save validation and downloadable backups, bounded migration and PIN retries, curriculum-identifier and build-delimiter validation, mobile touch controls (#7), narrow-screen lesson progress (#9), Nova Lab eligibility (#11), framing protection (#12), the promo entry page (#13), maintenance and player-session hardening (#14, #15). Its cache name is `squish-cosmos-v7-security-N`.
+- v7.1 (graduation, mission patches, lesson-art polish, widget layout, layout fixes) was built locally on top of v7.0 and is applied on top of GitHub `main` in branch `claude/v7.1-on-main` (three conflicts, each resolved by keeping both sides).
+- The GitHub repository deliberately leaves out `docs/` (the design packet, receipts, family likeness images, promo material) and `claude/`; keep it that way. Those files are in the delivered repo ZIPs.
+
 **Save Code:** base64 JSON of one player's state. It moves a save between devices or hosts (and between Safari and the iOS Home Screen app, which have separate storage). Any save-format change must stay backward compatible: old Save Codes must import cleanly (`decodeSave`, then `save('create')` as a new player).
 
 **Test hook:** add `#sctest` to the URL to expose `window.__sc`. It has S, Q, ALLQ, ALLC, squish, HUMANS, AR, BOSS_CAST, arenaTeardown, arResume, G, and (v6.2) flushSaves, reg, readRec, recList, PID, PAUSED, SAFE, probeMount, probeAdvance and more. Tests that read storage must `await __sc.flushSaves()` first: saves are asynchronous since v6.2.
@@ -207,11 +218,9 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
 The tests are Playwright scripts. Run them from `tools/`, for example `node test-regression.js`. Each script tries `require('playwright')` first and then the cloud container's `/opt/npm-tools` copy. For WebGL in headless Chromium, launch with `--use-angle=swiftshader --enable-unsafe-swiftshader`, which the arena tests already do.
 
 - **Speed:** headless software WebGL is slow, so the arena tests use event-based waits and small viewports.
-- **Last results (v6.2, Oct 21 2026; final v6.2 game file, SHA-256 in `docs/v6.2-receipt.md`):** all 14 suites exit 0.
-  - v6.2 saves: 31/31. v6.2 probe: 20/20. v6.2 devices: 32/32.
-  - v6 lessons: 50/50. v6 evidence: 15/15. Offline: 17/17.
-  - Regression: 0 errors. Arena/chest/pilot: 20/20. Touch: 3/3. v4 checks: 9/9. Chest stray-tap: 12/12 clean.
-  - Juice: 19/19. v5 saves: 11/11. v5 fixes: 19/19.
+- **Last results (v7.1, Nov 1 2026; game file SHA-256 `f1ee8575fc4e657f0ca4e1f3b68e21628c8f01674b5b2ac70f23ff827057b8e6`):** all 20 suites exit 0, run with `tools/run-all.sh` (the file was unchanged during the run).
+  - v7 content 13/13 · engine 38/38 · numerics 70/70 · progress 47/47 · lessons (all 55, ALL=1) 917/917 · devices (6 emulated screens × 55 lessons, keyboard-only) 45/45.
+  - v6.2 saves 31/31 · probe 20/20 · devices 32/32 · v6 lessons 50/50 · v6 evidence 15/15 (3 reruns) · v4 quiz 9/9 · regression 0 errors · arena 20/20 · v5 fixes 19/19 · v5 saves 11/11 · touch 3/3 · ghost-tap clean · juice 19/19 · offline 22/22.
   - Page errors: 0.
 - **Run them all:** each suite takes 0.5–5 minutes; together about 20 minutes. Run them one at a time (in parallel they slow each other and timing checks can fail).
 - **Saves are asynchronous since v6.2:** read storage only after `await __sc.flushSaves()`. Another tab's write can reach this tab's view of storage a moment later, so cross-tab checks poll briefly.
@@ -235,16 +244,18 @@ The tests are Playwright scripts. Run them from `tools/`, for example `node test
 - v6.1 (final polish): the lab and probe models stay pinned on phones (`.lp-stage.lab/.sim` sticky when the screen is at least 520 px tall), and `labReveal()` scrolls each next step into view; bigger lesson buttons; a passive window pauses its lesson; 20 science-wording fixes; all sources confirmed from search listings.
 - v6.2 (settled repairs, `docs/v7-design-packet.md` Part 5): auto-next off unless chosen; locked save transactions in the `sqc2.*` namespace with recovery copies, tombstones, a journal and a safe no-lock mode; probe on elapsed time; bounded Orbit 4 science corrections; 44 px popup buttons. See `docs/v6.2-changes.md` and `docs/v6.2-receipt.md`.
 
-**Deploy status:** v6.2 was built on Oct 21, 2026 and NOT deployed (the packet forbids deployment in this build). Confirm with Jason which version is live on Netlify.
+- v7.0 (complete curriculum, `docs/v7-design-packet.md` with Part 13 binding): all 55 lessons (Orbit 1–3 upgrades, Orbit 4 as built, 26 new Orbit 5–8 lessons), scene kit, sort/order/match/keypad labs, formula narration, the 13.3 reward contract, retry and test-out, `S.gate7` boss-access migration, v7 offline cache. See `docs/v7-corrections.md` and the v7.1 notes above.
 
-**Rollback:** `squish-cosmos-v6.1-site.zip` (and the v6.2 site zip once v7 ships) stay usable as rollbacks: drag the older `squish-cosmos-site` folder onto Netlify's Deploys page. **Warning:** v6.1 cannot see v6.2's saves (it reads only the old `squishCosmos.*` keys), so after a rollback a player sees their older progress. Nothing is overwritten: going forward to v6.2 again restores the newer progress, and anything played during the rollback is offered as a separate player. Make a Save Code first.
+**Deploy status:** v7.0 was built on Oct 21, 2026 and NOT deployed (the packet forbids deployment in this build). Confirm with Jason which version is live on Netlify.
+
+**Rollback:** `squish-cosmos-v6.2-site.zip` is the first rollback for v7 (same save format; v7-only fields are kept and come back on rolling forward). `squish-cosmos-v6.1-site.zip` stay usable as rollbacks: drag the older `squish-cosmos-site` folder onto Netlify's Deploys page. **Warning:** v6.1 cannot see v6.2's saves (it reads only the old `squishCosmos.*` keys), so after a rollback a player sees their older progress. Nothing is overwritten: going forward to v6.2 again restores the newer progress, and anything played during the rollback is offered as a separate player. Make a Save Code first.
 
 **Waiting on Jason:**
 1. **Boss cast (B04):** who plays which boss. Fill `BOSS_CAST`. The likeness sheet is in `docs/`.
 2. **Music (M01):** his own music files and which scene each goes in (arena, menus, lessons).
 3. **Playtest:** a short real-phone playtest with Penny (arena controls, frame rate, pilot lesson).
 
-**Next work (in progress):** v7.0, the complete 55-lesson curriculum from `docs/v7-design-packet.md` (Part 12.3 order: engine kit, Orbit 1–3 upgrades, Orbits 5–8, progression, sources, full verification). The normalized content fixture is `tools/v7-content.json`, built by `tools/packet-to-fixture.js` from the packet, the frozen v6.2 baseline (`tools/fixtures/v6.2-baseline.json`) and the Part 13 corrections in `tools/v7-overrides.js`.
+**Next work:** Jason's real-iPhone playtest of v7.1, then GPT's review of the handoff. If the environment's network is opened to the source sites, run `node tools/check-sources.js`. Handoff for the next session: `claude/squish-cosmos-handoff.md`.
 
 **Later (ideas, not started):**
 - An equation-symbols track, where creatures carry symbols that build into equations and college-level problems.

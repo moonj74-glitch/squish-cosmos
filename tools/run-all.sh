@@ -8,7 +8,7 @@ echo "game  $(sha256sum ../squish-cosmos-site/play/index.html | cut -c1-64)"
 echo "sw    $(sha256sum ../squish-cosmos-site/play/sw.js | cut -c1-64)"
 echo "land  $(sha256sum ../squish-cosmos-site/index.html | cut -c1-64)"
 node build-v7-data.js --check || exit 1
-node packet-to-fixture.js --check || exit 1
+if [ -f ../docs/v7-design-packet.md ]; then node packet-to-fixture.js --check || exit 1; else echo "fixture: docs/v7-design-packet.md is not in this checkout (GitHub keeps docs/ out), so tools/v7-content.json is used as committed"; fi
 for t in test-v7-content test-v7-engine test-v7-numerics test-v7-progress test-v7-lessons test-v7-devices \
          test-v62-saves test-v62-probe test-v62-devices test-v6-lessons test-v6-evidence test-v4-saves-voice-quiz test-regression \
          test-arena-chest-pilot test-v5-fixes test-v5-saves test-touch-and-cast test-v4-ghost-tap test-juice test-offline; do

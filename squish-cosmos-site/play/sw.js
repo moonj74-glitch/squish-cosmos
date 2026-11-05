@@ -3,7 +3,7 @@
 // connection, the server answers with an error, the download breaks off, or nothing complete has
 // arrived after PAGE_WAIT_MS, show the last complete copy instead (and keep downloading the new
 // one in the background, so it is used next time). Engine and icons: saved copy first.
-const CACHE = 'squish-cosmos-v7-security-4';
+const CACHE = 'squish-cosmos-v7-security-5';
 const PAGE_WAIT_MS = 5000;
 const CORE = ['./', './three.min.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 

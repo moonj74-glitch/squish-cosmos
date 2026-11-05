@@ -13,7 +13,7 @@ const OUT = require('path').join(__dirname,'out')+'/';
   await pg.fill('#ob-name', 'Tester'); await pg.fill('#ob-pin', '1234');
   await pg.click('[data-act=onboardgo]'); await pg.waitForTimeout(400);
   // lessons sanity
-  const ls = await pg.evaluate(() => __sc.LESSONS.map(L => [L.id, L.terms.length, L.qs.length, L.slides.length]));
+  const ls = await pg.evaluate(() => __sc.LESSONS.map(L => [L.id, (L.qids || L.terms).length, L.qs.length, L.slides.length]));   // v7 lessons list their questions as qids
   const bad = ls.filter(x => x[1] !== x[2]); console.log('lessons', ls.length, 'slides', ls.reduce((a, x) => a + x[3], 0), 'term mismatches', JSON.stringify(bad));
   const cover = await pg.evaluate(() => { const out = {}; [1, 2, 3].forEach(o => { const ids = new Set(__sc.LESSONS.filter(L => L.o === o).flatMap(L => L.qs.map(q => q.id))); out[o] = [ids.size, __sc.ALLQ[o].length]; }); return out; });
   console.log('coverage', JSON.stringify(cover));
@@ -29,10 +29,11 @@ const OUT = require('path').join(__dirname,'out')+'/';
   await pg.click('#tabs [data-tab=learn]'); await pg.waitForTimeout(300);
   await pg.screenshot({ path: OUT + 'learn.png', fullPage: false });
   await pg.click('[data-act=lesson][data-c="o1-gravity"]'); await pg.waitForTimeout(300);
-  for (let i = 0; i < 2; i++) { await pg.click('[data-act=lpnext]'); await pg.waitForTimeout(200); }
+  // v7 lessons have more slides: move on until the "Try it" slider shows, then on to the finish screen
+  for (let i = 0; i < 12 && !(await pg.$('#lpRange')); i++) { await pg.click('[data-act=lpnext]'); await pg.waitForTimeout(200); }
   await pg.$eval('#lpRange', el => { el.value = 90; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await pg.waitForTimeout(300); await pg.screenshot({ path: OUT + 'lesson_try.png' });
-  for (let i = 0; i < 3; i++) { await pg.click('[data-act=lpnext]'); await pg.waitForTimeout(200); }
+  for (let i = 0; i < 16 && !(await pg.$('[data-act=lcheck]')); i++) { await pg.click('[data-act=lpnext]'); await pg.waitForTimeout(200); }
   await pg.screenshot({ path: OUT + 'lesson_end.png' });
   await pg.click('[data-act=lcheck]');
   for (let k = 0; k < 3; k++) { await pg.waitForTimeout(150); const ok = await pg.evaluate(() => { const L = __sc.LQ; const q = L.qs[L.i].q; return L.opts.indexOf(q.a); }); await pg.waitForTimeout(420); await pg.click(`[data-act=lqans][data-i="${ok}"]`); await pg.click('[data-act=lqnext]'); }

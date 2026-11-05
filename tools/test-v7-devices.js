@@ -62,6 +62,8 @@ async function playLab(pg, io, onTask) {
   const log = [];
   for (let guard = 0; guard < 14; guard++) {
     const p = await plan(pg); if (!p) break;
+    // the lab scrolls smoothly to the new task: wait until the scrolling has stopped before checking what is on screen
+    await pg.waitForFunction(() => { const o = document.getElementById('overlay'), v = o.scrollTop; return new Promise(r => setTimeout(() => r(o.scrollTop === v), 120)); }, null, { timeout: 2000 }).catch(() => {});
     const firstInView = await pg.evaluate(() => { const e = document.querySelector('#lpLab [data-act=labpick], #lpLab input[type=range], #lpLab [data-act=labset], #lpLab [data-act=k7item], #lpLab [data-act=k7pick], #lpLab #k7in, #lpLab [data-act=k7est], #lpLab [data-act=k7pre]'); if (!e) return true; const r = e.getBoundingClientRect(); return r.top >= -1 && r.bottom <= innerHeight + 1; });
     const miss = [];
     const act = async (sel, key) => { if (!(await io.act(sel, key))) miss.push(sel); };
