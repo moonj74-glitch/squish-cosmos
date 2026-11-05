@@ -140,10 +140,14 @@ const noOrbs = ctx => ctx.addInitScript(() => addEventListener('DOMContentLoaded
     await hold(L);
     await A.evaluate(() => { __sc.S.dust = 111; __sc.save(); document.querySelector('[data-tab=settings]').click(); });
     await sleep(100); await A.evaluate(() => document.querySelector('[data-act=newp]').click()); await sleep(150);
+    // Since GitHub #15, New player first writes the queued save (switchPlayer → flushSaves), so the welcome screen
+    // waits for the save lock. Check that, then release the lock and create the second player.
+    const early = !!(await A.$('#ob-name'));
+    await release(L); await A.waitForSelector('#ob-name', { timeout: 5000 });
     await A.fill('#ob-name', 'Second'); await A.evaluate(() => document.querySelector('[data-act=onboardgo]').click()); await sleep(100);
-    await release(L); await flush(A); await sleep(150);
+    await flush(A); await sleep(150);
     const r1 = await A.evaluate(id => JSON.parse(localStorage.getItem('sqc2.p.' + id)), p1), r2 = await rec(A, 'Second');
-    check('S5 a write queued before switching players lands on the old player only', r1.dust === 111 && r1.name === 'First' && r2.dust === 150 && r2.name === 'Second', { first: r1.dust, second: r2.dust });
+    check('S5 a write queued before switching players lands on the old player only', !early && r1.dust === 111 && r1.name === 'First' && r2.dust === 150 && r2.name === 'Second', { switchWaitedForSave: !early, first: r1.dust, second: r2.dust });
     await ctx.close();
   }
 

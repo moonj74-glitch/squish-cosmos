@@ -2868,7 +2868,7 @@ const SCN={
   return SVGW(s+TX(60,96,'white light',{s:11})+TX(160,190,'Each color bends a different amount → a spectrum',{s:11,c:'#ffd76a'}));},
  lines(p){const id=nid(),X=nm=>20+(nm-400)/300*280,H=[410,434,486,656],He=[447,471,492,501,588,668],Na=[589];let s=`<defs><linearGradient id="${id}">${rainbowStops()}</linearGradient></defs>`+curBG();
   const strip=(y,abs,set,label)=>{let r=abs?`<rect x="20" y="${y}" width="280" height="30" fill="url(#${id})"/>`:`<rect x="20" y="${y}" width="280" height="30" fill="#05030f" stroke="#3a3070"/>`;set.forEach(nm=>r+=`<rect x="${X(nm)-1.5}" y="${y}" width="3" height="30" fill="${abs?'#05030f':nmRGB(nm)}"/>`);return r+TX(20,y-6,label,{s:11,a:'start'});};
-  if(p.mode==='abs')s+=strip(46,true,H,'Starlight after passing through cool hydrogen gas')+strip(116,false,H,'Hydrogen glowing in a lab')+TX(160,186,'Same lines, same element: the dark gaps are hydrogen\'s fingerprint',{s:10,c:'#ffd76a'});
+  if(p.mode==='abs')s+=strip(46,true,H,'Starlight after passing through cool hydrogen gas')+strip(116,false,H,'Hydrogen glowing in a lab')+TX(160,181,'Same lines, same element:',{s:10,c:'#ffd76a'})+TX(160,194,'the dark gaps are hydrogen\'s fingerprint',{s:10,c:'#ffd76a'});
   else s+=strip(40,false,H,'Hydrogen')+strip(98,false,He,'Helium')+strip(156,false,Na,'Sodium (streetlight orange)');
   return SVGW(s);},
  doppler(p){let s=curBG();const sound=p.mode==='sound';for(let i=0;i<6;i++){const cx=100+i*16,r=(6-i)*20;s+=`<circle cx="${cx}" cy="100" r="${r}" fill="none" stroke="${sound?'#cfc3ff':'#fff'}" stroke-opacity=".5"/>`;}
@@ -4083,11 +4083,12 @@ SCN.goal=p=>{const o=p.o||0,[c1,c2]=ORB_PATCH[o]||['#ffd76a','#fff1c2'],cx=78,cy
  s+=`<g transform="translate(${cx} ${cy-2})">${o?orbIcon(o):sunG(0,0,14)}</g>`;
  if(o){s+=`<defs><path id="pt${o}" d="M${cx-40},${cy} A40,40 0 0 1 ${cx+40},${cy}"/></defs><text font-family="'Baloo 2',system-ui,sans-serif" font-size="9.5" font-weight="800" fill="${c2}" letter-spacing="1.5"><textPath href="#pt${o}" startOffset="50%" text-anchor="middle">ORBIT ${o}</textPath></text>`+TX(cx,cy+39,p.n?'LESSON '+p.n:'',{s:8.5,c:c2,w:800});}
  // right: label, title, goal
- const tl=K7.wrap(p.title||'',22).slice(0,2),gl=K7.wrap(t,30);let y=34;
- s+=TX(152,y,"TODAY'S GOAL",{s:10,c:'#ffd76a',w:800,a:'start'});y+=20;
- tl.forEach(l=>{s+=TX(152,y,l,{s:14,c:'#ffffff',w:800,a:'start'});y+=16;});y+=4;
- const room=Math.max(2,Math.floor((186-y)/13)),show=gl.slice(0,room);if(gl.length>room)show[room-1]=show[room-1].replace(/[,.;:]?\s*\S*$/,'')+' …';
- show.forEach(l=>{s+=TX(152,y,l,{s:10.5,c:'#e6ddff',a:'start'});y+=13;});
+ const tl=K7.wrap(p.title||'',22).slice(0,2),gl=K7.wrap(t,29);let y=34;
+ s+=TX(150,y,"TODAY'S GOAL",{s:10,c:'#ffd76a',w:800,a:'start'});y+=20;
+ // sizes leave room for wider device fonts (no web fonts since GitHub #1): long title lines a little smaller
+ const ts=Math.max(0,...tl.map(l=>l.length))>19?12.5:14;tl.forEach(l=>{s+=TX(150,y,l,{s:ts,c:'#ffffff',w:800,a:'start'});y+=16;});y+=4;
+ const room=Math.max(2,Math.floor((194-y)/12.5)),show=gl.slice(0,room);if(gl.length>room)show[room-1]=show[room-1].replace(/[,.;:]?\s*\S*$/,'')+' …';
+ show.forEach(l=>{s+=TX(150,y,l,{s:10,c:'#e6ddff',a:'start'});y+=12.5;});
  return SVGW(s);};
 // Last teaching slide of every v7 lesson: what a model keeps and what it leaves out.
 SCN.limits=p=>{let s=curBG()+TX(160,26,'Assumptions and limits',{s:16,w:800,c:'#ffd76a'});
@@ -5305,7 +5306,7 @@ SCN.lines=p=>{const id=nid(),X=nm=>20+(nm-400)/300*280,H=[410,434,486,656],He=[4
  const axis=y=>[400,500,600,700].map(nm=>K7.line(X(nm),y,X(nm),y+3,'#a99bdc')+TX(X(nm),y+12,nm+' nm',{s:8,c:'#a99bdc'})).join('');
  if(p.mode==='abs'){s+=PB.T(20,40,'Starlight after passing through cool hydrogen gas',{s:10.5,a:'start'})+ab(46,30,H)+PB.T(20,110,'Hydrogen glowing in a lab',{s:10.5,a:'start'})+em(116,30,H);
   H.forEach(nm=>s+=K7.line(X(nm).toFixed(1),78,X(nm).toFixed(1),114,'#fff',{w:1,dash:'2 3',op:.55}));s+=axis(148);
-  s+=PB.T(160,186,'Same lines, same element: the dark gaps are hydrogen\'s fingerprint',{s:10,c:'#ffd76a'});}
+  s+=PB.T(160,181,'Same lines, same element:',{s:10,c:'#ffd76a'})+PB.T(160,194,'the dark gaps are hydrogen\'s fingerprint',{s:10,c:'#ffd76a'});}
  else{[['Hydrogen',H,'H'],['Helium',He,'He'],['Sodium (streetlight orange)',Na,'Na']].forEach(([l,set,sym],k)=>{const y=36+k*50;
    s+=PB.T(48,y-6,l,{s:10.5,a:'start'})+K7.circ(30,y-10,9,'#2a1f5e',{st:'#ffd76a',sw:1.2})+TX(30,y-6.5,sym,{s:sym.length>1?8:9.5,c:'#ffd76a'})+em(y,24,set);});s+=axis(162);
   s+=PB.T(160,190,'each element: its own pattern of bright lines',{s:9.5,c:'#cfc3ff'});}
@@ -5883,7 +5884,7 @@ SCN.galyear=p=>{const cx=150,cy=100,r=84,T=.58,rs=r*.62;let s=curBG()+o5gx(cx,cy
  // the Sun's orbit (dashed) and one quarter of a trip, drawn as a flowing arrow
  s+=`<ellipse cx="${cx}" cy="${cy}" rx="${o5f(rs)}" ry="${o5f(rs*T)}" fill="none" stroke="#ffd76a" stroke-width="1" stroke-dasharray="2 4" opacity=".45"/>`;
  s+=`<path d="M${o5f(sx)},${sy} A${o5f(rs)},${o5f(rs*T)} 0 0,0 ${cx},${o5f(cy-rs*T)}" fill="none" stroke="#ffd76a" stroke-width="2" stroke-dasharray="4 3"><animate attributeName="stroke-dashoffset" values="14;0" dur="1.2s" repeatCount="indefinite"/></path>`+K7.arrow(cx+8,o5f(cy-rs*T),cx,o5f(cy-rs*T),'#ffd76a');
- s+=sunG(sx,sy,5)+K7.line(sx,sy,262,44,'#ffd76a',{w:1})+o5T(262,30,'Sun, about 27,000',{s:9.5,c:'#ffd76a'})+o5T(262,41,'light-years from the center',{s:9.5,c:'#ffd76a'});
+ s+=sunG(sx,sy,5)+K7.line(sx,sy,262,52,'#ffd76a',{w:1})+o5T(262,26,'Sun, about 27,000',{s:9.5,c:'#ffd76a'})+o5T(262,37,'light-years from',{s:9.5,c:'#ffd76a'})+o5T(262,48,'the center',{s:9.5,c:'#ffd76a'});
  s+=o5T(150,190,'one trip around ≈ 230 million years: one galactic year',{s:10,c:'#cfc3ff'});
  return SVGW(s+K7.tag('illustration, not to scale'));};
 V7SLIDES['o5-starmaking']=[null,['ism',{}],['ism',{core:true}],['clusters',{}],['clusters',{glob:true}],['arms',{}],['arms',{blue:true}],['galyear',{}],null,null];
@@ -7244,7 +7245,7 @@ SCN.o7bb=p=>{let s=O78.bg();const T=+(p.T||5800),R=+(p.R||1),mode=p.mode||'',bod
  const curves=[];if(!body&&(T!==5800||R!==1))curves.push({T:5800,R:1,c:'#a99bdc',dash:'4 3',w:1.6});curves.push({T,R});
  const g=o7bbChart(curves,body?{lmin:1,lmax:100,ticks:[1,2,5,10,20,50,100]}:{vis:mode==='vis'});s+=g.svg;
  const pk=pkT(T);
- if(mode==='peak'){s+=o7peak(g,T,'peak ≈ 0.5 µm')+o7read([['Wien\'s law','λpeak ≈ 2,900 ÷ T'],['the Sun','5,800 K'],['peak','2,900 ÷ 5,800','#ffd76a'],['','≈ 0.5 µm','#ffd76a'],['that is','visible light','#78f0c6']]);}
+ if(mode==='peak'){s+=o7peak(g,T,'peak ≈ 0.5 µm')+o7read([['Wien\'s law','λpeak ≈'],['','2,900 ÷ T'],['the Sun','5,800 K'],['peak','2,900 ÷ 5,800','#ffd76a'],['','≈ 0.5 µm','#ffd76a'],['that is','visible light','#78f0c6']]);}
  else if(body){const p9=(2900/T).toFixed(1);s+=o7peak(g,T,'peak ≈ '+p9+' µm')+o7read([['you','about 310 K'],['peak','2,900 ÷ 310','#ffd76a'],['','≈ '+p9+' µm','#ffd76a'],['that is','infrared','#ff8f7a']]);
   s+=K7.rect(252,148,42,24,'#2a1f5e',{rx:4,st:'#cfc3ff',sw:1})+K7.circ(266,160,7,'#120b2e',{st:'#ff8f7a',sw:2})+K7.rect(282,152,8,5,'#ff8f7a',{rx:1})+TX(273,182,'thermal camera',{s:8,c:'#ff8f7a'});}
  else if(mode==='vis'){s+=o7peak(g,T,'peak (per unit wavelength)')+o7read([['the Sun','5,800 K'],['peak','≈ '+pk+' µm','#ffd76a'],['color there','blue-green']]);
