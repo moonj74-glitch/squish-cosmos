@@ -1,0 +1,75 @@
+// First minutes on a phone and answer feedback (Nov 2026): the "No pet yet!" card no longer squeezes its text
+// into a one-word column and hides the galaxy; after a miss the right answer is said in words; the feedback and
+// its Next button scroll into view above the tab bar and take keyboard focus; a held Enter/Space cannot skip
+// feedback; question and creature ids are exactly those of main 7304ce7 (tools/fixtures/ids-7304ce7.json).
+// Emulated devices in Chromium only (not Safari, not a real phone).
+const { chromium, devices } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
+const path = require('path'), fs = require('fs');
+const URL = 'file://' + path.resolve(__dirname, '../squish-cosmos-site/play/index.html') + '#sctest';
+const IDS = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/ids-7304ce7.json'), 'utf8'));
+let pass = 0, fail = 0;
+const check = (name, ok, extra) => { if (ok) pass++; else fail++; console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok || extra === undefined ? '' : '  :: ' + JSON.stringify(extra))); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const b = await chromium.launch();
+  for (const dev of ['iPhone 13', 'iPhone SE', 'iPad Mini']) {
+    const ctx = await b.newContext({ ...devices[dev] }); const pg = await ctx.newPage(); const errs = [];
+    pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+    await pg.goto(URL); await sleep(700);
+    if (dev === 'iPhone 13') {
+      const ids = await pg.evaluate(() => ({ q: Object.values(__sc.ALLQ).flat().map((q) => q.id), c: Object.keys(__sc.ALLC) }));
+      check('Question ids and their order are unchanged from main (' + IDS.q.length + ')', JSON.stringify(ids.q) === JSON.stringify(IDS.q));
+      check('Creature ids are unchanged from main (' + IDS.c.length + ')', JSON.stringify(ids.c) === JSON.stringify(IDS.c));
+    }
+    await pg.fill('#ob-name', 'Tess'); await pg.click('[data-act=onboardgo]'); await sleep(600);
+    const card = await pg.evaluate(() => { const c = document.querySelector('.petbar.empty'), i = c.querySelector('.info'), w = document.querySelector('#view canvas');
+      const r = c.getBoundingClientRect(), ir = i.getBoundingClientRect(), wr = w ? w.getBoundingClientRect() : { top: innerHeight, bottom: innerHeight };
+      return { h: r.height, vh: innerHeight, textShare: ir.width / r.width, textW: ir.width, cardW: r.width, worldShown: Math.max(0, Math.min(innerHeight, wr.bottom) - Math.max(0, wr.top)) }; });
+    // On a phone the button goes under the text; on a tablet text and button share one row. Either way the text column
+    // is wide (it was about 85 px on a phone) and the card stays compact.
+    check(dev + ': the "No pet yet!" card gives its text a wide column and stays compact', card.textW >= Math.min(card.cardW * 0.6, 280) && card.h < card.vh * 0.42, card);
+    check(dev + ': the galaxy is visible on the first screen', card.worldShown > card.vh * 0.35, card);
+    // Arriving at the Galaxy from a scrolled-down screen: Jump stays above the tab bar (it used to slip behind it).
+    await pg.evaluate(() => { const S = __sc.S; S.pets.push({ u: S.nu++, id: 'moon', sh: false, age: 4, xp: 15, nova: 0, nm: 'Moony', needs: ['hungry', 'sleepy'] }); S.active = S.pets[S.pets.length - 1].u; });
+    await pg.click('#tabs [data-tab=learn]'); await sleep(300);
+    await pg.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await sleep(200);
+    await pg.click('#tabs [data-tab=world]'); await sleep(400);
+    const hud = await pg.evaluate(() => ({ tb: document.getElementById('tabs').getBoundingClientRect().top, hud: [...document.querySelectorAll('#hud button')].map((x) => x.getBoundingClientRect().bottom) }));
+    check(dev + ': coming back to the Galaxy from a scrolled screen keeps Jump above the tab bar', hud.hud.length > 0 && hud.hud.every((y) => y <= hud.tb), hud);
+    // A mission: one miss, then one right answer.
+    await pg.click('#tabs [data-tab=missions]'); await sleep(250);
+    await pg.click('[data-act=mission][data-o="1"]'); await sleep(450);
+    const wrong = await pg.evaluate(() => __sc.R.opts.findIndex((o) => o !== __sc.R.cur.a));
+    await pg.click(`[data-act=ans][data-i="${wrong}"]`); await sleep(900);
+    const m = await pg.evaluate(() => { const n = document.querySelector('.fb [data-act=next]'), r = n.getBoundingClientRect(), nav = document.getElementById('tabs').getBoundingClientRect();
+      return { next: [r.top, r.bottom], navTop: nav.top, focused: document.activeElement === n, verdict: document.querySelector('.fb .verdict').textContent, right: (document.querySelector('.fb .rightans') || {}).textContent, want: 'The right answer: ' + __sc.R.cur.a, hint: (document.querySelector('.learnhint') || {}).textContent || '' }; });
+    check(dev + ': after a miss the right answer is said in words', m.right === m.want, m);
+    check(dev + ': a miss is "Not quite." or "Good try!" (never "Close one!")', ['Not quite.', 'Good try!'].includes(m.verdict), m.verdict);
+    check(dev + ': Next is on screen above the tab bar and has keyboard focus', m.next[0] >= 0 && m.next[1] <= m.navTop && m.focused, m);
+    check(dev + ': the lesson line says where the lesson is', !m.hint || /^📘 Learn more in the Learn Zone lesson “.+” \(Learn tab\)\.$/.test(m.hint), m.hint);
+    const i0 = await pg.evaluate(() => __sc.R.i);
+    await pg.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true })));
+    await pg.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', repeat: true, bubbles: true, cancelable: true })));
+    check(dev + ': a held Enter or Space (key repeat) does not skip the feedback', await pg.evaluate((i) => __sc.R.i === i && __sc.R.answered, i0));
+    await pg.keyboard.press('Enter'); await sleep(450);
+    check(dev + ': one Enter press goes to the next question', await pg.evaluate((i) => __sc.R.i === i + 1 && !__sc.R.answered, i0));
+    const right = await pg.evaluate(() => __sc.R.opts.indexOf(__sc.R.cur.a));
+    await pg.click(`[data-act=ans][data-i="${right}"]`); await sleep(500);
+    check(dev + ': a right answer shows no "right answer" line', await pg.evaluate(() => !document.querySelector('.fb .rightans') && document.querySelector('.fb.ok')));
+    await pg.click('[data-act=quit]'); await sleep(300);
+    // Egg Exam in the pop-up: miss question 1.
+    await pg.click('#tabs [data-tab=eggs]'); await sleep(300);
+    await pg.click('[data-act=hatch][data-egg=solar][data-free="1"]'); await sleep(500);
+    const ew = await pg.evaluate(() => __sc.EX.opts.findIndex((o) => o !== __sc.EX.qs[__sc.EX.i].a));
+    await pg.click(`[data-act=exans][data-i="${ew}"]`); await sleep(900);
+    const e = await pg.evaluate(() => { const n = document.querySelector('#overlay [data-act=exnext]'), r = n.getBoundingClientRect(); return { next: [r.top, r.bottom], vh: innerHeight, focused: document.activeElement === n, right: (document.querySelector('#overlay .rightans') || {}).textContent, want: 'The right answer: ' + __sc.EX.qs[__sc.EX.i].a }; });
+    check(dev + ': Egg Exam miss says the right answer, and Next is on screen with focus', e.right === e.want && e.next[0] >= 0 && e.next[1] <= e.vh && e.focused, e);
+    await pg.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true })));
+    check(dev + ': Egg Exam: a key repeat does not move on', await pg.evaluate(() => __sc.EX && __sc.EX.i === 0 && __sc.EX.pick !== null));
+    check(dev + ': no page errors', errs.length === 0, errs);
+    await ctx.close();
+  }
+  await b.close();
+  console.log(`${pass} passed, ${fail} failed (Chromium device emulation; not Safari or a real phone)`);
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error('FAIL ' + e.message); process.exit(1); });

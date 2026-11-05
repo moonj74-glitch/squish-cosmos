@@ -132,6 +132,7 @@ p{margin:0}
 .fb.ok{border-color:var(--good)} .fb.no{border-color:var(--bad)}
 .fb .verdict{font:800 1.5rem/1 var(--f-display)}
 .fb.ok .verdict{color:var(--good)} .fb.no .verdict{color:var(--bad)}
+.fb .rightans{margin:0;font:700 1.05rem/1.35 var(--f-display);color:var(--good)}
 .gain{font:700 1rem/1 var(--f-mono);color:var(--butter)}
 .event{border-radius:16px;padding:10px 12px;background:linear-gradient(90deg,rgba(255,215,106,.22),rgba(255,143,200,.22));border:2px solid var(--butter);font:700 1rem/1.3 var(--f-display)}
 @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
@@ -1571,6 +1572,7 @@ document.addEventListener('keydown',e=>{const o=$('#overlay');if(o.hidden)return
  if(e.key==='Tab'){const items=modalStops(),first=items[0]||o.firstElementChild,last=items[items.length-1]||first;if(!o.contains(document.activeElement)||(e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last)||!items.length){e.preventDefault();(e.shiftKey?last:first).focus();}}
  if(e.key==='Escape'){const cancel=o.querySelector('[data-act="pickerback"],[data-act="lpclose"],[data-act="cquit"],[data-act="close"]');if(cancel){e.preventDefault();cancel.click();}}
 },true);
+document.addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('[data-act=next],[data-act=exnext]'))e.preventDefault();},true);
 document.addEventListener('focusin',e=>{const o=$('#overlay');if(!o.hidden&&!o.contains(e.target))focusModal();});
 function wallet(){$('#dustN').textContent=fmt(S.dust);$('#hN').textContent=fmt(S.el.H);
  const fe=Object.values(S.free).reduce((a,b)=>a+(+b||0),0);const eb=document.querySelector('#tabs [data-tab="eggs"]');let d=eb.querySelector('.dot');
@@ -1659,7 +1661,7 @@ function vQuiz(){
   const last=boss?(R.hp<=0||R.shields<=0):(R.i>=R.list.length-1);
   fb=`<section class="fb ${ok?'ok':'no'}"><div class="row" style="justify-content:space-between"><span class="verdict">${esc(R.verdict)}</span>${ok?`<span class="gain">+${R.lastH} H</span>`:''}</div>
    ${R.streakMsg?`<div class="event stk">${esc(R.streakMsg)}</div>`:''}${R.pbMsg?`<div class="event">${esc(R.pbMsg)}</div>`:''}${R.event?`<div class="event">${esc(R.event)}</div>`:''}${R.endMsg?`<p class="stkend">${esc(R.endMsg)}</p>`:''}
-   <p><b>${esc(q.t)}.</b> ${esc(q.ex)}</p>${!ok&&Q2C[q.id]?`<p class="learnhint">📘 Learn Zone lesson: ${esc(LESSON[Q2C[q.id]].title)}</p>`:''}
+   ${ok?'':`<p class="rightans">The right answer: ${esc(q.a)}</p>`}<p><b>${esc(q.t)}.</b> ${esc(q.ex)}</p>${!ok&&Q2C[q.id]?`<p class="learnhint">📘 Learn more in the Learn Zone lesson “${esc(LESSON[Q2C[q.id]].title)}” (Learn tab).</p>`:''}
    <button class="btn ${ok?'mint':'sky'} wide big" data-act="next">${last?(boss?'Finish battle':'See results'):'Next question'}</button></section>`;}
  const hint=(S.set.diff==='chill'&&!R.answered&&!R.hinted)?`<button class="btn ghost" data-act="hint">Use a hint (remove 2 answers)</button>`:'';
  return `${head}${tm}<section class="qcard"><div class="qtop"><div class="term">${esc(ORBITS[R.o-1].name)}${boss?' · Boss battle':` · Question ${R.i+1} of ${R.list.length}`}</div>${orbBadge(R.o,34)}</div><p class="q">${esc(q.q)}</p></section>
@@ -1777,7 +1779,10 @@ function render(){
  $('#view').innerHTML=V();
  if(view==='world')mountWorld();
 }
-function go(t){clearTimeout(timer);if(view==='quiz')bankRound();view=t;tab=TABOF[t]||t;resetArm=false;delArm=false;render();window.scrollTo(0,0);}
+function go(t){clearTimeout(timer);if(view==='quiz')bankRound();view=t;tab=TABOF[t]||t;resetArm=false;delArm=false;render();window.scrollTo(0,0);
+ // The world is fitted while it mounts, which is before the page scrolls back to the top. Arriving from a scrolled-down
+ // screen (Learn, Pets…) used to leave Jump and the place card behind the tab bar on a phone, so fit it again here.
+ if(view==='world')fitWorld();}
 
 /* ================= QUIZ ENGINE ================= */
 function qWeight(q){const r=S.q[q.id];if(!r)return 3;return [6,3,1.6,0.8,0.4,0.25][Math.min(5,r.b)];}
@@ -1818,13 +1823,22 @@ function answer(i){
   if(best0>=3&&R.streak===best0+1&&!R.pbShown){R.pbShown=true;R.pbMsg=`New personal best: ${R.streak} in a row!`;}
   if(R.mode==='boss')R.hp--;
  }else{const lost=R.streak;R.streak=0;R.lostStreak=lost;R.streakFx=lost?'broke':'';if(lost>=3)R.endMsg=`Your ${lost}-answer streak ended. Start a new one!`;
-  R.verdict=i<0?"Time's up!":rnd(['Not quite.','Close one!','Good try!']);if(R.mode==='boss')R.shields--;}
+  R.verdict=i<0?"Time's up!":rnd(['Not quite.','Good try!']);if(R.mode==='boss')R.shields--;}
  if(R.mode==='mission')R.results.push(ok);
  save();
  if(ok){sfx('good',R.streak);if(tierUp)setTimeout(()=>sfx('tier',tierUp.t),180);buzz(tierUp?'tier':'good');}
  else{sfx('bad');if(R.lostStreak>=3)setTimeout(()=>sfx('fizzle'),260);buzz('bad');}
  render();
+ revealFb(document.querySelector('#view .fb'),'[data-act=next]');
 }
+// Bring a just-shown feedback box fully into view between the sticky header and the tab bar, and put
+// keyboard focus on its main button. Nothing moves if it is already visible.
+function revealFb(box,btnSel,scroller){
+ if(!box)return;const btn=btnSel?box.querySelector(btnSel):null;if(btn)btn.focus({preventScroll:true});
+ const r=box.getBoundingClientRect(),nav=document.getElementById('tabs'),head=document.querySelector('header.top');
+ if(scroller){const s=scroller.getBoundingClientRect(),over=r.bottom-(s.bottom-12);if(over>0)scroller.scrollBy({top:Math.min(over,r.top-s.top-12),behavior:REDUCE?'auto':'smooth'});return;}
+ const bottom=innerHeight-(nav&&nav.getClientRects().length?nav.getBoundingClientRect().height:0)-12,top=(head?head.getBoundingClientRect().bottom:0)+8;
+ const over=r.bottom-bottom;if(over>0)window.scrollBy({top:Math.min(over,r.top-top),behavior:REDUCE?'auto':'smooth'});}
 function next(){
  if(!R)return;
  if(R.mode==='mission'){R.i++;if(R.i>=R.list.length)return finishMission();return showQ();}
@@ -1874,7 +1888,7 @@ function renderExam(){
  <div class="dots">${dots}</div><p class="small muted">The more you get right, the better your chance at a super rare pet.</p>
  <div class="qcard"><div class="term">${esc(ORBITS[E.orbit-1].name)}</div><p class="q">${esc(q.q)}</p></div>
  <div class="answers">${EX.opts.map((t,i)=>{let c='ans';if(ans){if(t===q.a)c+=' right';else if(i===EX.pick)c+=' wrong';else c+=' dim';}return `<button class="${c}" data-act="exans" data-i="${i}" ${ans?'disabled':''}><span class="key">${'ABCD'[i]}</span><span>${esc(t)}</span></button>`;}).join('')}</div>
- ${ans?`<div class="fb ${ok?'ok':'no'}"><span class="verdict">${ok?rnd(['Correct!','Stellar!','Nailed it!']):'Not quite.'}</span><p><b>${esc(q.t)}.</b> ${esc(q.ex)}</p><button class="btn ${ok?'mint':'sky'} wide" data-act="exnext">${EX.i+1>=n?'See my score':'Next question'}</button></div>`:''}`,'left');
+ ${ans?`<div class="fb ${ok?'ok':'no'}"><span class="verdict">${ok?rnd(['Correct!','Stellar!','Nailed it!']):'Not quite.'}</span>${ok?'':`<p class="rightans">The right answer: ${esc(q.a)}</p>`}<p><b>${esc(q.t)}.</b> ${esc(q.ex)}</p><button class="btn ${ok?'mint':'sky'} wide" data-act="exnext">${EX.i+1>=n?'See my score':'Next question'}</button></div>`:''}`,'left');
 }
 function finishExam(){
  const egg=EX.egg,score=EX.correct;EX=null;delete S.pendEgg;
@@ -1955,7 +1969,7 @@ function petBar(p){
  <div class="needs">${needChips(p)}</div></div></section>`;}
 function vWorld(){
  const p=activePet();
- const top=p?petBar(p):S.pets.length?`<section class="panel petbar petnote"><div class="info"><h3>Your pets are resting</h3><p class="muted">No pet is following you right now. Pick one to bring along.</p></div><button class="btn mint" data-act="tab" data-tab="pets">Choose a pet</button></section>`:`<section class="panel petbar petnote"><div class="info"><h3>No pet yet!</h3><p class="muted">Walk to the Star Nursery (bottom right) and hatch your free egg. You'll take a short Egg Exam first!</p></div><button class="btn butter" data-act="loc" data-loc="nursery">Walk to the Star Nursery</button></section>`;
+ const top=p?petBar(p):S.pets.length?`<section class="panel petbar petnote empty"><div class="info"><h3>Your pets are resting</h3><p class="muted">No pet is following you right now. Pick one to bring along.</p></div><button class="btn mint" data-act="tab" data-tab="pets">Choose a pet</button></section>`:`<section class="panel petbar petnote empty"><div class="info"><h3>No pet yet!</h3><p class="muted">Walk to the Star Nursery (bottom right) and hatch your free egg. You'll take a short Egg Exam first!</p></div><button class="btn butter" data-act="loc" data-loc="nursery">Walk to the Star Nursery</button></section>`;
  return `${top}<section class="world" aria-label="Galaxy world. Drag to steer your captain."><div id="worldHost"></div><div class="whint">Drag to run · Tap to walk · Jump · Grab the ✦ stardust · Bump the critters!</div><div id="loccard" hidden></div><div class="hud" id="hud"></div></section>`;
 }
 let petPage=0,novaPage=0;
@@ -2493,7 +2507,7 @@ document.addEventListener('click',e=>{
   case 'cquit':CG=null;closeOv();render();break;
   case 'pqans':{if(!PQ||PQ.pick!==null)break;PQ.pick=+d.i;PQ.ok=PQ.opts[PQ.pick]===PQ.q.a;recordQ(PQ.q,PQ.ok);save();sfx(PQ.ok?'good':'bad');renderPQ();break;}
   case 'pqdone':{const t=PQ;PQ=null;closeOv();if(t)completeNeed(t.u,'curious',t.ok?25:5);break;}
-  case 'exans':{if(!EX||EX.pick!==null||performance.now()-(EX.shownAt||0)<400)break;EX.pick=+d.i;const q=EX.qs[EX.i],ok=EX.opts[EX.pick]===q.a;if(ok)EX.correct++;EX.res.push(ok);recordQ(q,ok);save();if(ok){let run=0;for(let j=EX.res.length-1;j>=0&&EX.res[j];j--)run++;sfx('good',run);buzz('good');}else{sfx('bad');buzz('bad');}renderExam();break;}
+  case 'exans':{if(!EX||EX.pick!==null||performance.now()-(EX.shownAt||0)<400)break;EX.pick=+d.i;const q=EX.qs[EX.i],ok=EX.opts[EX.pick]===q.a;if(ok)EX.correct++;EX.res.push(ok);recordQ(q,ok);save();if(ok){let run=0;for(let j=EX.res.length-1;j>=0&&EX.res[j];j--)run++;sfx('good',run);buzz('good');}else{sfx('bad');buzz('bad');}renderExam();{const o=document.getElementById('overlay');revealFb(o.querySelector('.fb'),'[data-act=exnext]',o);}break;}
   case 'exnext':{if(!EX)break;EX.i++;if(EX.i<EX.qs.length)exOpts();renderExam();break;}
   case 'exhatch':if(EX)finishExam();break;
   case 'jump':doJump();break;
@@ -2605,7 +2619,7 @@ function audioUnlock(){if(!AC||AC.state!=='running')ac();if(musicOn()&&!MUS.time
 document.addEventListener('input',e=>{const t=e.target;if(!t)return;if(t.id&&t.id.startsWith('labr-')&&LP){labInput(t);}else if(t.id==='lpRange'&&LP){LP.tv[LP.i]=+t.value;const st=$('#lpStage');if(st)st.innerHTML=renderScene(LP.L.slides[LP.i][0],lpParams());}else if(t.id==='mvol'){S.set.vol=+t.value;musicDuck(MUS.duck);save();}
  else if(t.id==='lpProbeV'&&LP&&LP.sim){LP.sim.v=+t.value;LP.sim.pred=null;LP.sim.msg='';const b=document.getElementById('lpProbeVal');if(b)b.textContent=LP.sim.v.toFixed(2);if(LP.simM){LP.simM.reset();LP.simM.setV(LP.sim.v);}document.querySelectorAll('[data-act="ppred"],[data-act="psetv"]').forEach(x=>{x.classList.remove('mint');x.classList.add('ghost');x.disabled=false;});const lb=document.querySelector('[data-act="plaunch"]');if(lb)lb.disabled=true;const rs=document.getElementById('lpProbeRes');if(rs)rs.innerHTML='';}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='pin-in'){e.preventDefault();const b=$('#pin-go');if(b)b.click();}});
-document.addEventListener('keydown',e=>{if(view==='quiz'&&R&&!R.answered&&$('#overlay').hidden){const k='abcd'.indexOf(e.key.toLowerCase());if(k>=0&&k<R.opts.length&&!R.hidden.includes(k))answer(k);}else if(view==='quiz'&&R&&R.answered&&(e.key==='Enter'||e.key===' ')&&$('#overlay').hidden){e.preventDefault();next();}});
+document.addEventListener('keydown',e=>{if(view==='quiz'&&R&&!R.answered&&$('#overlay').hidden){const k='abcd'.indexOf(e.key.toLowerCase());if(k>=0&&k<R.opts.length&&!R.hidden.includes(k))answer(k);}else if(view==='quiz'&&R&&R.answered&&(e.key==='Enter'||e.key===' ')&&$('#overlay').hidden){e.preventDefault();if(!e.repeat)next();}});
 
 function onboard(){
  openOv(`<div class="eyebrow">Welcome to</div><h1>Squish Cosmos</h1>${squish(ALLC.captain,{size:150,bob:true})}
