@@ -209,6 +209,13 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
 - v7.1 (graduation, mission patches, lesson-art polish, widget layout, layout fixes) was built locally on top of v7.0 and is applied on top of GitHub `main` in branch `claude/v7.1-on-main` (three conflicts, each resolved by keeping both sides).
 - The GitHub repository deliberately leaves out `docs/` (the design packet, receipts, family likeness images, promo material) and `claude/`; keep it that way. Those files are in the delivered repo ZIPs.
 
+**First-minutes and answer-feedback pass (Nov 2026, branch `claude/squish-cosmos-first-minutes-feedback`, built on `claude/v7.1-on-main`)**
+- The no-pet card layout is v7.1's `.petnote` fix (this pass had made the same fix; v7.1's was kept).
+- After a miss in a mission, boss quiz or Egg Exam, `.rightans` says "The right answer: …" (in 215 of 244 questions the bold topic word is not the answer, so it was shown only by colour). Wrong-answer verdicts are "Not quite." or "Good try!" ("Close one!" is gone). The lesson line reads "📘 Learn more in the Learn Zone lesson “…” (Learn tab)."
+- `go()` fits the world again after it scrolls to the top. `fitWorld()` had run while the old scroll position was still in place, so coming back to the Galaxy from a scrolled-down screen left Jump (and the place card) behind the tab bar on a phone. `test-v5-fixes.js` caught this on main too; it now passes.
+- `revealFb(box, btnSel, scroller)` scrolls the feedback box into view between the sticky header and the tab bar (or inside `#overlay` for the Egg Exam) and focuses its Next button. Key repeats (a held Enter or Space) never press Next.
+- No save-format, question-id or creature-id change. `tools/test-first-minutes.js` checks it on emulated iPhone 13, iPhone SE and iPad Mini, and compares question/creature ids with `tools/fixtures/ids-7304ce7.json` (from main 7304ce7).
+
 **Save Code:** base64 JSON of one player's state. It moves a save between devices or hosts (and between Safari and the iOS Home Screen app, which have separate storage). Any save-format change must stay backward compatible: old Save Codes must import cleanly (`decodeSave`, then `save('create')` as a new player).
 
 **Test hook:** add `#sctest` to the URL to expose `window.__sc`. It has S, Q, ALLQ, ALLC, squish, HUMANS, AR, BOSS_CAST, arenaTeardown, arResume, G, and (v6.2) flushSaves, reg, readRec, recList, PID, PAUSED, SAFE, probeMount, probeAdvance and more. Tests that read storage must `await __sc.flushSaves()` first: saves are asynchronous since v6.2.
