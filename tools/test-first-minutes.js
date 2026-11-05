@@ -2,7 +2,8 @@
 // into a one-word column and hides the galaxy; after a miss the right answer is said in words; the feedback and
 // its Next button scroll into view above the tab bar and take keyboard focus; a held Enter/Space cannot skip
 // feedback; question and creature ids are exactly those of main 7304ce7 (tools/fixtures/ids-7304ce7.json).
-// Emulated devices in Chromium only (not Safari, not a real phone).
+// Second pass: welcome toast, place card, Egg Exam tip/lesson pointer/marks, first hatch to the Galaxy, lesson stardust,
+// pet-quiz guard. Emulated devices in Chromium only (not Safari, not a real phone).
 const { chromium, devices } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
 const path = require('path'), fs = require('fs');
 const URL = 'file://' + path.resolve(__dirname, '../squish-cosmos-site/play/index.html') + '#sctest';
@@ -67,6 +68,67 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await pg.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true })));
     check(dev + ': Egg Exam: a key repeat does not move on', await pg.evaluate(() => __sc.EX && __sc.EX.i === 0 && __sc.EX.pick !== null));
     check(dev + ': no page errors', errs.length === 0, errs);
+    await ctx.close();
+  }
+
+  // ---- First ten minutes, second pass (Nov 2026, on top of v7.1) ----
+  // The welcome toast no longer repeats the card; the place card's action button is visible without scrolling the card
+  // (and clear of Jump and the tab bar, also on a phone held sideways after scrolling); the Egg Exam tip shows once;
+  // an exam miss points to its lesson; each next question starts at the top; answered buttons carry a mark and
+  // spoken text; the first hatch leads to the Galaxy; lesson rows show their stardust; the pet quiz has the 400 ms guard.
+  for (const dev of ['iPhone SE', 'iPhone 13', 'iPhone 13 landscape', 'iPad Mini']) {
+    const ctx = await b.newContext({ ...devices[dev] }); const pg = await ctx.newPage(); const errs = [];
+    pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+    await pg.goto(URL); await sleep(700);
+    await pg.fill('#ob-name', 'Tess'); await pg.click('[data-act=onboardgo]'); await sleep(250);
+    const toasts = await pg.evaluate(() => [...document.querySelectorAll('.toast')].map((t) => t.textContent));
+    check(dev + ': the welcome toast greets the captain and does not repeat the card', toasts.includes('Welcome aboard, Captain Tess!') && !toasts.some((t) => /Star Nursery/.test(t)), toasts);
+    await pg.click('[data-act=loc][data-loc=nursery]');
+    await pg.waitForFunction(() => { const c = document.getElementById('loccard'); return c && !c.hidden && /Star Nursery/.test(c.textContent) && c.querySelector('button'); }, null, { timeout: 30000 });
+    await pg.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await sleep(400);
+    const lc = await pg.evaluate(() => { const c = document.getElementById('loccard'), bt = c.querySelector('button'), r = bt.getBoundingClientRect(), cr = c.getBoundingClientRect(), j = document.querySelector('#hud .jump').getBoundingClientRect(), tb = document.getElementById('tabs').getBoundingClientRect();
+      return { label: bt.textContent, btn: [r.top, r.bottom], card: [cr.top, cr.bottom], cardRight: cr.right, jumpLeft: j.left, jumpBottom: j.bottom, tabTop: tb.top, scroll: c.scrollTop }; });
+    check(dev + ': at the Star Nursery the "Hatch your free egg" button shows in full, and the card clears Jump and the tab bar',
+      lc.label === 'Hatch your free egg' && lc.btn[0] >= lc.card[0] && lc.btn[1] <= lc.card[1] - 2 && lc.scroll === 0 && lc.cardRight <= lc.jumpLeft && lc.card[1] <= lc.tabTop && lc.jumpBottom <= lc.tabTop, lc);
+    if (dev !== 'iPhone 13') { check(dev + ': no page errors (place card)', errs.length === 0, errs); await ctx.close(); continue; }
+    // iPhone 13: Egg Exam, hatch, Learn Zone, pet quiz
+    await pg.click('#loccard button'); await sleep(300);
+    await pg.click('[data-act=hatch][data-egg=solar][data-free="1"]');
+    for (let i = 0; i < 5; i++) {
+      await sleep(450);
+      const tip = await pg.evaluate(() => /better your chance at a super rare pet/.test(document.getElementById('overlay').textContent));
+      if (i < 2) check(`iPhone 13: Egg Exam tip ${i === 0 ? 'shows on question 1' : 'is not repeated on question 2'}`, i === 0 ? tip : !tip);
+      const k = await pg.evaluate((miss) => { const E = __sc.EX, a = E.opts.indexOf(E.qs[E.i].a); return miss ? (a + 1) % E.opts.length : a; }, i === 0);
+      await pg.click(`#overlay [data-act=exans][data-i="${k}"]`); await sleep(700);
+      if (i === 0) {
+        const f = await pg.evaluate(() => { const o = document.getElementById('overlay'); return { hint: (o.querySelector('.learnhint') || {}).textContent || '', lesson: !!(__sc.LESSON && Object.keys(__sc.LESSON).length),
+          sr: [...o.querySelectorAll('.ans .sronly')].map((x) => x.textContent.trim()).sort(), mark: [getComputedStyle(o.querySelector('.ans.right .key'), '::after').content, getComputedStyle(o.querySelector('.ans.wrong .key'), '::after').content] }; });
+        check('iPhone 13: an Egg Exam miss points to its Learn Zone lesson', /^📘 Learn more in the Learn Zone lesson “.+” \(Learn tab\)\.$/.test(f.hint), f);
+        check('iPhone 13: answered buttons are marked ✓ / ✗ and say so to a screen reader', f.mark[0] === '"✓"' && f.mark[1] === '"✗"' && JSON.stringify(f.sr) === JSON.stringify(['(correct answer)', '(your answer, not correct)']), f);
+      }
+      await pg.click('#overlay [data-act=exnext]'); await sleep(150);
+      if (i < 4) { const top = await pg.evaluate(() => document.getElementById('overlay').scrollTop); if (i === 0) check('iPhone 13: the next Egg Exam question starts at the top of the pop-up', top === 0, top); }
+    }
+    await pg.click('#overlay [data-act=exhatch]');
+    for (let t = 0; t < 3; t++) { await sleep(t === 2 ? 600 : 300); await pg.click('#overlay [data-act=eggtap]').catch(() => {}); }
+    await pg.waitForSelector('#overlay [data-act=hatchworld]', { timeout: 20000 }); await sleep(800);
+    check('iPhone 13: the first hatch offers "Go to the Galaxy ▶"', (await pg.textContent('#overlay [data-act=hatchworld]')) === 'Go to the Galaxy ▶');
+    await pg.click('#overlay [data-act=hatchworld]'); await sleep(500);
+    check('iPhone 13: it closes the reveal and opens the Galaxy', await pg.evaluate(() => document.getElementById('overlay').hidden && !!document.querySelector('.world')));
+    await pg.click('#tabs [data-tab=learn]'); await sleep(300);
+    const lz = await pg.evaluate(() => { const rows = [...document.querySelectorAll('.lrow')]; return { first: rows[0] && rows[0].textContent, orbitTest: (document.querySelector('[data-act=ltestorbit]') || {}).className }; });
+    check('iPhone 13: lesson rows show their first-clear stardust, and orbit test-out is a secondary button', /\+60 ✦/.test(lz.first || '') && /\bghost\b/.test(lz.orbitTest || ''), lz);
+    // pet quiz (Star School): a tap within 400 ms of the question appearing is ignored, like the other quizzes
+    await pg.evaluate(() => { const S = __sc.S, p = S.pets.find((x) => x.u === S.active); p.needs = ['curious']; __sc.save(); });
+    await pg.click('#tabs [data-tab=world]'); await sleep(300); await pg.click('[data-act=need][data-n=curious]');
+    await pg.waitForFunction(() => __sc.PQ && !document.getElementById('overlay').hidden, null, { timeout: 30000 });
+    await pg.evaluate(() => document.querySelector('#overlay [data-act=pqans]').click());
+    const early = await pg.evaluate(() => __sc.PQ.pick);
+    await sleep(450); const pw = await pg.evaluate(() => __sc.PQ.opts.findIndex((o) => o !== __sc.PQ.q.a));
+    await pg.click(`#overlay [data-act=pqans][data-i="${pw}"]`); await sleep(700);
+    const pq = await pg.evaluate(() => { const o = document.getElementById('overlay'), n = o.querySelector('[data-act=pqdone]').getBoundingClientRect(); return { pick: __sc.PQ.pick, right: (o.querySelector('.rightans') || {}).textContent, want: 'The right answer: ' + __sc.PQ.q.a, next: n.bottom, vh: innerHeight, focused: document.activeElement === o.querySelector('[data-act=pqdone]') }; });
+    check('iPhone 13: Star School ignores a tap in the first 400 ms, then a miss says the right answer with Continue on screen', early === null && pq.pick === pw && pq.right === pq.want && pq.next <= pq.vh && pq.focused, { early, ...pq });
+    check('iPhone 13: no page errors (first ten minutes)', errs.length === 0, errs);
     await ctx.close();
   }
   await b.close();

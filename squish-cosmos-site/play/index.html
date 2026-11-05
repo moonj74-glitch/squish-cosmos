@@ -50,6 +50,10 @@ nav.tabs button{flex:1;max-width:120px;display:flex;flex-direction:column;align-
 nav.tabs button svg{width:26px;height:26px}
 nav.tabs button.on{color:var(--ink);background:var(--panel-hi)}
 @media (max-width:359px){nav.tabs{justify-content:flex-start;overflow-x:auto}nav.tabs button{flex:0 0 44px}}
+/* 320 px phones (iPhone SE 1st gen): keep the header on one row; it wrapped to two (104 px) and cut the music button */
+@media (max-width:359px){header.top{gap:8px;padding:8px 10px}header.top .brand{font-size:1.05rem;min-width:0;overflow:hidden;text-overflow:ellipsis}header.top .wallet{gap:5px;flex-wrap:nowrap}header.top .chip{font-size:.8rem;padding:5px 7px;gap:4px}}
+/* short screens: a tighter feedback box so Next fits above the tab bar more often */
+@media (max-height:680px){.fb{padding:12px 14px;gap:7px}.fb .verdict{font-size:1.25rem}.fb .btn.big{font-size:1.1rem;padding:12px 18px 10px;min-height:46px}}
 nav.tabs .dot{position:absolute;top:4px;right:calc(50% - 20px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--pink);color:#2b0a2a;font:800 .72rem/18px var(--f-display)}
 h1,h2,h3{font-family:var(--f-display);line-height:1.1;margin:0;text-wrap:balance}
 h1{font-size:2rem;font-weight:800} h2{font-size:1.45rem;font-weight:800} h3{font-size:1.15rem;font-weight:700}
@@ -128,6 +132,8 @@ p{margin:0}
 .ans.wrong{background:var(--bad-bg);border-color:var(--bad)} .ans.wrong .key{background:var(--bad);color:#3a0614}
 .ans.dim{opacity:.45} .ans.gone{visibility:hidden}
 .ans:disabled{cursor:default}
+.ans.right .key,.ans.wrong .key{font-size:0}.ans.right .key::after{content:'✓';font-size:1.15rem}.ans.wrong .key::after{content:'✗';font-size:1.1rem}
+.sronly{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .fb{border-radius:22px;padding:16px;border:2px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:10px;animation:pop .28s ease-out}
 .fb.ok{border-color:var(--good)} .fb.no{border-color:var(--bad)}
 .fb .verdict{font:800 1.5rem/1 var(--f-display)}
@@ -327,7 +333,7 @@ textarea.t{min-height:90px;font:16px/1.3 var(--f-mono);word-break:break-all}
 .world{position:relative;height:clamp(340px,62vh,820px);border-radius:24px;overflow:hidden;border:2px solid var(--line);background:#0d0826}
 #worldHost{position:absolute;inset:0}
 .worldc{width:100%;height:100%;display:block;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
-#loccard{position:absolute;left:10px;right:94px;bottom:10px;z-index:2;background:rgba(29,20,80,.93);border:2px solid var(--line);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;max-height:55%;overflow:auto}
+#loccard{position:absolute;left:10px;right:94px;bottom:10px;z-index:2;background:rgba(29,20,80,.93);border:2px solid var(--line);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;max-height:62%;overflow:auto}
 .whint{position:absolute;top:8px;left:10px;right:10px;z-index:2;pointer-events:none;font:700 .8rem/1.25 var(--f-display);color:var(--muted);text-align:center;text-shadow:0 1px 3px #000}
 .hud{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;flex-direction:column;gap:10px;align-items:center}
 .hud button{width:66px;height:66px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:rgba(54,39,127,.88);color:var(--ink);font:800 .82rem/1 var(--f-display);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 var(--shadow)}
@@ -1018,7 +1024,7 @@ const LOCS={
  med:{name:'Mars Med Bay',x:13,y:82,desc:"Pets with space sniffles get a checkup here.",facts:["In space, astronauts' bones and muscles get weaker, so they exercise about 2 hours a day.","Astronauts get more radiation in space because they're outside Earth's protective atmosphere."]},
  nebula:{name:'Nebula Spa',x:38,y:82,desc:"Dusty pets get a sparkly bubble bath in the nebula.",facts:["The Orion Nebula is about 1,300 light-years away.","Many nebulas glow because hot stars inside them light up their gas."]},
  forge:{name:'Star Forge',x:63,y:82,desc:"Fuse your Hydrogen into new elements, the way stars do.",facts:["Almost every element heavier than helium was made by stars.","Much of the gold on Earth was probably made when neutron stars collided."]},
- nursery:{name:'Star Nursery',x:88,y:82,desc:"Hatch new pets from eggs with the stardust you earn in missions.",facts:["Star nurseries are nebulas where new stars are born.","The Pillars of Creation in the Eagle Nebula are a famous star nursery."]}
+ nursery:{name:'Star Nursery',x:88,y:82,desc:"Hatch new pets from eggs. Stardust comes from pet care, lessons and bosses.",facts:["Star nurseries are nebulas where new stars are born.","The Pillars of Creation in the Eagle Nebula are a famous star nursery."]}
 };
 function LOCS_OK(k){return Object.prototype.hasOwnProperty.call(LOCS,k);}
 const NEEDS={
@@ -1555,6 +1561,7 @@ function toggleBeat(){
 }
 
 /* ================= UI HELPERS ================= */
+function ansSR(c){return /\bright\b/.test(c)?'<span class="sronly"> (correct answer)</span>':/\bwrong\b/.test(c)?'<span class="sronly"> (your answer, not correct)</span>':'';}
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3800);}
 let OV_RETURN=null;
 function modalStops(){return [...$('#overlay').querySelectorAll('button,input,textarea,select,a[href],[tabindex]')].filter(x=>!x.disabled&&x.tabIndex>=0&&!x.hidden&&x.getClientRects().length);}
@@ -1655,7 +1662,7 @@ function vQuiz(){
  let tm='';
  if(S.set.diff==='challenge'&&!R.answered){const left=Math.max(0,R.deadline-Date.now());tm=`<div class="timer"><i style="animation-duration:${left}ms;width:${left/200}%"></i></div>`;}
  const opts=R.opts.map((t,i)=>{let c='ans';if(R.answered){if(t===q.a)c+=' right';else if(i===R.pick)c+=' wrong';else c+=' dim';}if(R.hidden.includes(i))c+=' gone';
-  return `<button class="${c}" data-act="ans" data-i="${i}" ${R.answered||R.hidden.includes(i)?'disabled':''}><span class="key">${'ABCD'[i]}</span><span>${esc(t)}</span></button>`;}).join('');
+  return `<button class="${c}" data-act="ans" data-i="${i}" ${R.answered||R.hidden.includes(i)?'disabled':''}><span class="key">${'ABCD'[i]}</span><span>${esc(t)}${ansSR(c)}</span></button>`;}).join('');
  let fb='';
  if(R.answered){const ok=R.lastOk;
   const last=boss?(R.hp<=0||R.shields<=0):(R.i>=R.list.length-1);
@@ -1704,7 +1711,7 @@ function vEggs(){
   if(!open)return `<article class="panel egg"><div class="art">${eggSVG(k,0,true)}</div><h3>${esc(E.name)}</h3><p class="muted small">Unlocks with Orbit ${E.orbit}</p></article>`;
   return `<article class="panel egg"><div class="art bob">${eggSVG(k)}</div><h3>${esc(E.name)}</h3><p class="muted small">${got} / ${pool.length} discovered</p>
    <div class="row" style="justify-content:center">${fr>0?`<button class="btn mint" data-act="hatch" data-egg="${k}" data-free="1">Hatch free (${fr})</button>`:''}<button class="btn butter" data-act="hatch" data-egg="${k}" ${S.dust<E.cost?'disabled':''}>Hatch · ${E.cost} ✦</button></div></article>`;}).join('');
- return `<section><div class="eyebrow">Hatchery</div><h1>Nebula eggs</h1><p class="muted">Pay with stardust you earn by caring for your pets. Then take a 5-question Egg Exam. The better your score, the better your chance at a rare pet. The rarest of all is the Cuddle Fox!</p></section>
+ return `<section><div class="eyebrow">Hatchery</div><h1>Nebula eggs</h1><p class="muted">Pay with stardust, which you earn by caring for pets, finishing Learn Zone lessons and beating bosses. Then take a 5-question Egg Exam. The better your score, the better your chance at a rare pet. The rarest of all is the Cuddle Fox!</p></section>
  <section class="eggs">${cards}</section>
  <section class="panel"><h3>Hatch odds by Egg Exam score</h3><div style="overflow-x:auto"><table class="oddtab"><thead><tr><th>Score</th>${TIERS.map(t=>`<th style="color:${RAR[t].col}">${t==='cosmic'?'Cuddle Fox':RAR[t].label}</th>`).join('')}</tr></thead><tbody>${[5,4,3,2,1].map(sc=>`<tr><td>${sc===1?'0–1':sc} / 5</td>${ODDS_BY_SCORE[sc].map(v=>`<td>${v?v+'%':'–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small muted">Any egg can be shiny: 1 in ${shinyOdds()}. The Cuddle Fox can hatch from any egg, but only with a score of 4 or 5. Beating the final boss on the PhD Track also wins you one!</p>
  <p class="small muted">Free eggs come from your Daily Star gift, Meteor Showers during missions, and boss victories.</p></section>
@@ -1885,10 +1892,10 @@ function renderExam(){
   return;}
  const q=EX.qs[EX.i],ans=EX.pick!==null,ok=ans&&EX.opts[EX.pick]===q.a;
  openOv(`<div class="row" style="justify-content:space-between"><div><div class="eyebrow">${esc(E.name)} · Egg Exam</div><h2>Question ${EX.i+1} of ${n}</h2></div><div style="width:64px">${eggSVG(EX.egg)}</div></div>
- <div class="dots">${dots}</div><p class="small muted">The more you get right, the better your chance at a super rare pet.</p>
+ <div class="dots">${dots}</div>${EX.i===0&&!ans?'<p class="small muted">The more you get right, the better your chance at a super rare pet.</p>':''}
  <div class="qcard"><div class="term">${esc(ORBITS[E.orbit-1].name)}</div><p class="q">${esc(q.q)}</p></div>
- <div class="answers">${EX.opts.map((t,i)=>{let c='ans';if(ans){if(t===q.a)c+=' right';else if(i===EX.pick)c+=' wrong';else c+=' dim';}return `<button class="${c}" data-act="exans" data-i="${i}" ${ans?'disabled':''}><span class="key">${'ABCD'[i]}</span><span>${esc(t)}</span></button>`;}).join('')}</div>
- ${ans?`<div class="fb ${ok?'ok':'no'}"><span class="verdict">${ok?rnd(['Correct!','Stellar!','Nailed it!']):'Not quite.'}</span>${ok?'':`<p class="rightans">The right answer: ${esc(q.a)}</p>`}<p><b>${esc(q.t)}.</b> ${esc(q.ex)}</p><button class="btn ${ok?'mint':'sky'} wide" data-act="exnext">${EX.i+1>=n?'See my score':'Next question'}</button></div>`:''}`,'left');
+ <div class="answers">${EX.opts.map((t,i)=>{let c='ans';if(ans){if(t===q.a)c+=' right';else if(i===EX.pick)c+=' wrong';else c+=' dim';}return `<button class="${c}" data-act="exans" data-i="${i}" ${ans?'disabled':''}><span class="key">${'ABCD'[i]}</span><span>${esc(t)}${ansSR(c)}</span></button>`;}).join('')}</div>
+ ${ans?`<div class="fb ${ok?'ok':'no'}"><span class="verdict">${ok?rnd(['Correct!','Stellar!','Nailed it!']):'Not quite.'}</span>${ok?'':`<p class="rightans">The right answer: ${esc(q.a)}</p>`}<p><b>${esc(q.t)}.</b> ${esc(q.ex)}</p>${!ok&&Q2C[q.id]&&LESSON[Q2C[q.id]]?`<p class="learnhint">📘 Learn more in the Learn Zone lesson “${esc(LESSON[Q2C[q.id]].title)}” (Learn tab).</p>`:''}<button class="btn ${ok?'mint':'sky'} wide" data-act="exnext">${EX.i+1>=n?'See my score':'Next question'}</button></div>`:''}`,'left');
 }
 function finishExam(){
  const egg=EX.egg,score=EX.correct;EX=null;delete S.pendEgg;
@@ -1914,7 +1921,7 @@ function renderHatch(){
  <div class="reveal ${big?'big':''}" style="--rc:${rc}">${parts}${squish(c,{shiny})}</div>
  <div class="row" style="justify-content:center">${pill(c.rar)}${isNew?'<span class="newtag">NEW!</span>':''}</div>
  <h2>${esc(cName(c))}</h2><p class="small muted">Egg Exam score: ${HX.res.score} / 5</p><div class="fact"><b>Space fact:</b> ${esc(c.fact)}</div>
- <div class="row" style="justify-content:center">${again?`<button class="btn butter" data-act="hatch" data-egg="${HX.egg}" ${S.free[HX.egg]>0?'data-free="1"':''}>Hatch another${S.free[HX.egg]>0?' (free)':` · ${E.cost} ✦`}</button>`:''}${S.active===HX.res.u?'':`<button class="btn sky" data-act="equip" data-u="${HX.res.u}">Equip</button>`}<button class="btn mint" data-act="closehatch">Done</button></div>${S.active===HX.res.u?'<p class="small muted">Equipped! Head to the Galaxy map to take care of it.</p>':''}`,'hatchm');
+ <div class="row" style="justify-content:center">${again?`<button class="btn butter" data-act="hatch" data-egg="${HX.egg}" ${S.free[HX.egg]>0?'data-free="1"':''}>Hatch another${S.free[HX.egg]>0?' (free)':` · ${E.cost} ✦`}</button>`:''}${S.active===HX.res.u?`<button class="btn sky" data-act="hatchworld">Go to the Galaxy ▶</button>`:`<button class="btn sky" data-act="equip" data-u="${HX.res.u}">Equip</button>`}<button class="btn mint" data-act="closehatch">Done</button></div>${S.active===HX.res.u?'<p class="small muted">Equipped! Your new pet is waiting for you on the Galaxy map.</p>':''}`,'hatchm');
  if(big&&fresh){const m=$('.modal');if(m)m.classList.add('shake');}
 }
 function eggTap(){if(!HX||HX.taps>=3)return;HX.taps++;sfx('crack',HX.taps);buzz(HX.taps>=3?'crack3':'crack');
@@ -1969,7 +1976,7 @@ function petBar(p){
  <div class="needs">${needChips(p)}</div></div></section>`;}
 function vWorld(){
  const p=activePet();
- const top=p?petBar(p):S.pets.length?`<section class="panel petbar petnote empty"><div class="info"><h3>Your pets are resting</h3><p class="muted">No pet is following you right now. Pick one to bring along.</p></div><button class="btn mint" data-act="tab" data-tab="pets">Choose a pet</button></section>`:`<section class="panel petbar petnote empty"><div class="info"><h3>No pet yet!</h3><p class="muted">Walk to the Star Nursery (bottom right) and hatch your free egg. You'll take a short Egg Exam first!</p></div><button class="btn butter" data-act="loc" data-loc="nursery">Walk to the Star Nursery</button></section>`;
+ const top=p?petBar(p):S.pets.length?`<section class="panel petbar petnote empty"><div class="info"><h3>Your pets are resting</h3><p class="muted">No pet is following you right now. Pick one to bring along.</p></div><button class="btn mint" data-act="tab" data-tab="pets">Choose a pet</button></section>`:`<section class="panel petbar petnote empty"><div class="info"><h3>No pet yet!</h3><p class="muted">Walk to the Star Nursery and hatch your free egg. Score well on its Egg Exam for a rarer pet!</p></div><button class="btn butter" data-act="loc" data-loc="nursery">Walk to the Star Nursery</button></section>`;
  return `${top}<section class="world" aria-label="Galaxy world. Drag to steer your captain."><div id="worldHost"></div><div class="whint">Drag to run · Tap to walk · Jump · Grab the ✦ stardust · Bump the critters!</div><div id="loccard" hidden></div><div class="hud" id="hud"></div></section>`;
 }
 let petPage=0,novaPage=0;
@@ -2073,12 +2080,12 @@ function renderConst(){if(!CG)return;const {c,next,bg}=CG;const n=c.stars.length
  openOv(`<div class="eyebrow">Observatory</div><h2>${done?esc(c.name)+'!':'Connect the stars'}</h2>${done?'':`<p class="muted">Tap the stars in order, 1 to ${n}, to draw a constellation.</p>`}
  <div class="const"><svg viewBox="0 0 100 100" role="img" aria-label="Star field">${dots}${lines}${stars}</svg></div>
  ${done?`<div class="fact"><b>Star fact:</b> ${esc(c.fact)}</div><button class="btn mint" data-act="cdone">Done</button>`:`<button class="btn ghost" data-act="cquit">Stop stargazing</button>`}`);}
-function petQuiz(p){const os=Object.keys(ALLQ).map(Number).filter(orbitOpen);const o=rnd(os);const q=wPick(ALLQ[o]);PQ={u:p.u,q,opts:shuffle([q.a,...q.w]),pick:null,ok:false};renderPQ();}
+function petQuiz(p){const os=Object.keys(ALLQ).map(Number).filter(orbitOpen);const o=rnd(os);const q=wPick(ALLQ[o]);PQ={u:p.u,q,opts:shuffle([q.a,...q.w]),pick:null,ok:false,shownAt:performance.now()};renderPQ();}
 function renderPQ(){if(!PQ)return;const p=petBy(PQ.u),{q,opts,pick}=PQ,ans=pick!==null,ok=PQ.ok;
  openOv(`<div class="eyebrow" style="text-align:center">Star School</div><div style="display:flex;justify-content:center">${p?petSq(p,100,true):''}</div><h2 style="text-align:center">${p?esc(petName(p)):'Your pet'} wants to learn!</h2>
  <div class="qcard"><div class="term">Teach your pet</div><p class="q">${esc(q.q)}</p></div>
- <div class="answers">${opts.map((t,i)=>{let c='ans';if(ans){if(t===q.a)c+=' right';else if(i===pick)c+=' wrong';else c+=' dim';}return `<button class="${c}" data-act="pqans" data-i="${i}" ${ans?'disabled':''}><span class="key">${'ABCD'[i]}</span><span>${esc(t)}</span></button>`;}).join('')}</div>
- ${ans?`<div class="fb ${ok?'ok':'no'}"><span class="verdict">${ok?'You taught it well!':'Good try!'}</span><p><b>${esc(q.t)}.</b> ${esc(q.ex)}</p><button class="btn mint wide" data-act="pqdone">Continue</button></div>`:''}`,'left');}
+ <div class="answers">${opts.map((t,i)=>{let c='ans';if(ans){if(t===q.a)c+=' right';else if(i===pick)c+=' wrong';else c+=' dim';}return `<button class="${c}" data-act="pqans" data-i="${i}" ${ans?'disabled':''}><span class="key">${'ABCD'[i]}</span><span>${esc(t)}${ansSR(c)}</span></button>`;}).join('')}</div>
+ ${ans?`<div class="fb ${ok?'ok':'no'}"><span class="verdict">${ok?'You taught it well!':'Good try!'}</span>${ok?'':`<p class="rightans">The right answer: ${esc(q.a)}</p>`}<p><b>${esc(q.t)}.</b> ${esc(q.ex)}</p><button class="btn mint wide" data-act="pqdone">Continue</button></div>`:''}`,'left');}
 function recordQ(q,ok){const rec=S.q[q.id]||{b:0,r:0,w:0};if(ok){rec.b=Math.min(5,rec.b+1);rec.r++;S.stats.correct++;}else{rec.b=0;rec.w++;}S.q[q.id]=rec;S.stats.answered++;}
 
 /* ================= WALK-AROUND WORLD ================= */
@@ -2124,7 +2131,7 @@ function fitWorld(){const w=document.querySelector('.world');if(!w)return;const 
  w.style.height=Math.round(Math.min(820,Math.max(lo,innerHeight-top-nb-12)))+'px';
  // on short phones part of the world sits under the tab bar: lift the buttons and place card into view
  const wr=w.getBoundingClientRect(),navTop=nav?nav.getBoundingClientRect().top:innerHeight,lift=Math.min(Math.max(0,Math.round(wr.bottom-navTop))+10,Math.max(10,Math.round(wr.height-100)));
- const hud=document.getElementById('hud'),lc=document.getElementById('loccard');if(hud)hud.style.bottom=lift+'px';if(lc){lc.style.bottom=lift+'px';lc.style.maxHeight=Math.round(Math.max(100,Math.min(wr.height*.55,wr.height-lift-36)))+'px';}}
+ const hud=document.getElementById('hud'),lc=document.getElementById('loccard');if(hud)hud.style.bottom=lift+'px';if(lc){lc.style.bottom=lift+'px';lc.style.maxHeight=Math.round(Math.max(100,Math.min(wr.height*.62,wr.height-lift-36)))+'px';}}
 function mountWorld(){const host=document.getElementById('worldHost');if(!host)return;worldInit();fitWorld();
  if(!G.c){G.c=document.createElement('canvas');G.c.className='worldc';G.ctx=G.c.getContext('2d');bindWorldInput(G.c);}
  host.appendChild(G.c);sizeWorld();updateLocCard();updateHUD();if(!G.raf){G.last=performance.now();G.raf=requestAnimationFrame(loop);}}
@@ -2335,6 +2342,8 @@ function bindWorldInput(cv){
 // iPhone sends no click for a second finger while the steering thumb is down, so Jump reacts on touch-down
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.hud [data-act=jump]'))doJump();},{passive:true});
 addEventListener('resize',()=>{if(view==='world')fitWorld();});
+// the lift that keeps Jump and the place card above the tab bar depends on the scroll position (a phone held sideways scrolls the page), so refit while scrolling
+let fitRaf=0;addEventListener('scroll',()=>{if(view!=='world'||fitRaf)return;fitRaf=requestAnimationFrame(()=>{fitRaf=0;if(view==='world')fitWorld();});},{passive:true});
 function tapWorld(sx,sy){if(TASK)return;const wx=sx/G.Z+G.cam.x,wy=sy/G.Z+G.cam.y;
  if(G.scene==='home'){if(inPad(wx,wy,DOOR,100)){G.auto={x:DOOR.x,y:DOOR.y};return;}for(let i=0;i<9;i++){const q=SLOTP(i);if(Math.hypot(q.x-wx,q.y-60-wy)<110){G.auto={x:q.x,y:q.y};return;}}G.auto={x:wx,y:wy+30};return;}
  for(const k in LOCS){const q=WP(k);if(Math.hypot(q.x-wx,q.y-50-wy)<PAD+30){G.auto={x:q.x,y:q.y};return;}}G.auto={x:wx,y:wy+30};}
@@ -2347,8 +2356,8 @@ function updateLocCard(){const el=document.getElementById('loccard');if(!el)retu
   el.innerHTML=m?`<div class="row" style="gap:10px;flex-wrap:nowrap"><div style="width:44px;flex:none">${modIcon(m)}</div><div style="min-width:0"><b>${esc(MODK[m].name)}</b><p class="small muted">${esc(MODK[m].perk)}</p></div></div>${m==='studio'?`<div class="row"><button class="btn ${beatTimer?'butter':'ghost'}" data-act="beat">${beatTimer?'Stop beat':'Play beat'}</button></div>`:''}`
    :`<b>Empty spot</b><p class="small muted">Build a station module here. You have ${fmt(S.dust)} ✦.</p><div class="row"><button class="btn butter" data-act="slot" data-slot="${i}">Build here</button></div>`;el.hidden=false;return;}
  const k=G.pad,L=LOCS[k];
- const act={home:`<button class="btn mint" data-act="enterhouse">Go inside</button>`,forge:`<button class="btn sky" data-act="view" data-v="fusion">Open the Fusion Lab</button>`,nursery:`<button class="btn butter" data-act="tab" data-tab="eggs">Hatch a pet / shop</button>`,school:`<button class="btn mint" data-act="tab" data-tab="learn">Learn Zone</button><button class="btn sky" data-act="tab" data-tab="missions">Start a mission</button>`,obs:`<button class="btn sky" data-act="stargaze">Stargaze</button>`}[k]||'';
- el.innerHTML=`<div class="row" style="gap:10px;flex-wrap:nowrap"><div style="width:44px;flex:none">${locIcon(k)}</div><div style="min-width:0"><b>${esc(L.name)}</b><p class="small muted">${esc(L.desc)}</p></div></div><p class="small"><b style="color:var(--mint)">Space fact:</b> ${esc(L.facts[(FACTI[k]||0)%L.facts.length])}</p>${act?`<div class="row">${act}</div>`:''}`;el.hidden=false;}
+ const act={home:`<button class="btn mint" data-act="enterhouse">Go inside</button>`,forge:`<button class="btn sky" data-act="view" data-v="fusion">Open the Fusion Lab</button>`,nursery:`<button class="btn butter" data-act="tab" data-tab="eggs">${!S.pets.length&&S.free.solar>0?'Hatch your free egg':'Hatch a pet / shop'}</button>`,school:`<button class="btn mint" data-act="tab" data-tab="learn">Learn Zone</button><button class="btn sky" data-act="tab" data-tab="missions">Start a mission</button>`,obs:`<button class="btn sky" data-act="stargaze">Stargaze</button>`}[k]||'';
+ el.innerHTML=`<div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center"><div style="width:40px;flex:none">${locIcon(k)}</div><b style="min-width:0">${esc(L.name)}</b></div>${act?`<div class="row">${act}</div>`:''}<p class="small muted">${esc(L.desc)}</p><p class="small"><b style="color:var(--mint)">Space fact:</b> ${esc(L.facts[(FACTI[k]||0)%L.facts.length])}</p>`;el.hidden=false;}
 const KEYMAP={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};
 document.addEventListener('keydown',e=>{if(view!=='world'||!OV().hidden||(e.target&&e.target.matches&&e.target.matches('input,textarea')))return;if(e.key===' '){doJump();e.preventDefault();return;}if(!KEYMAP[e.key])return;G.keys[KEYMAP[e.key]]=true;e.preventDefault();});
 document.addEventListener('keyup',e=>{if(KEYMAP[e.key])G.keys[KEYMAP[e.key]]=false;});
@@ -2505,10 +2514,10 @@ document.addEventListener('click',e=>{
   case 'cstar':{if(!CG)break;const i=+d.i;if(i===CG.next){CG.next++;sfx(CG.next>=CG.c.stars.length?'rare':'tap');renderConst();}else if(i>CG.next){sfx('bad');}break;}
   case 'cdone':{const cb=CG&&CG.onDone;CG=null;closeOv();if(cb)cb();else render();break;}
   case 'cquit':CG=null;closeOv();render();break;
-  case 'pqans':{if(!PQ||PQ.pick!==null)break;PQ.pick=+d.i;PQ.ok=PQ.opts[PQ.pick]===PQ.q.a;recordQ(PQ.q,PQ.ok);save();sfx(PQ.ok?'good':'bad');renderPQ();break;}
+  case 'pqans':{if(!PQ||PQ.pick!==null||performance.now()-(PQ.shownAt||0)<400)break;PQ.pick=+d.i;PQ.ok=PQ.opts[PQ.pick]===PQ.q.a;recordQ(PQ.q,PQ.ok);save();sfx(PQ.ok?'good':'bad');renderPQ();{const o=$('#overlay');revealFb(o.querySelector('.fb'),'[data-act=pqdone]',o);}break;}
   case 'pqdone':{const t=PQ;PQ=null;closeOv();if(t)completeNeed(t.u,'curious',t.ok?25:5);break;}
   case 'exans':{if(!EX||EX.pick!==null||performance.now()-(EX.shownAt||0)<400)break;EX.pick=+d.i;const q=EX.qs[EX.i],ok=EX.opts[EX.pick]===q.a;if(ok)EX.correct++;EX.res.push(ok);recordQ(q,ok);save();if(ok){let run=0;for(let j=EX.res.length-1;j>=0&&EX.res[j];j--)run++;sfx('good',run);buzz('good');}else{sfx('bad');buzz('bad');}renderExam();{const o=document.getElementById('overlay');revealFb(o.querySelector('.fb'),'[data-act=exnext]',o);}break;}
-  case 'exnext':{if(!EX)break;EX.i++;if(EX.i<EX.qs.length)exOpts();renderExam();break;}
+  case 'exnext':{if(!EX)break;EX.i++;if(EX.i<EX.qs.length)exOpts();renderExam();$('#overlay').scrollTop=0;break;}
   case 'exhatch':if(EX)finishExam();break;
   case 'jump':doJump();break;
   case 'ride':{const r=d.r;if(G.ride===r)G.ride=null;else G.ride=r;burst(G.px,G.py-30,12,'#78f0c6');sfx('whoosh');updateHUD();break;}
@@ -2525,8 +2534,8 @@ case 'lretry':{const a=LQAGAIN&&LQAGAIN.every(x=>x.cid===d.c)?LQAGAIN:null;start
   case 'lcheck':startLQ('check',[d.c]);break;
   case 'ltest':startLQ('test',[d.c]);break;
   case 'ltestorbit':startLQ('test',LESSONS.filter(L=>L.o===+d.o&&!learnClear1(L.id)).map(L=>L.id));break;
-  case 'lqans':{if(!LQ||LQ.pick!==null||performance.now()-(LQ.shownAt||0)<400)break;LQ.pick=+d.i;const it=LQ.qs[LQ.i],ok=LQ.opts[LQ.pick]===it.q.a;LQ.res.push(ok);if(String(it.q.id).startsWith('x-')){S.xq=S.xq||{};const xr=S.xq[it.q.id]||{r:0,w:0};ok?xr.r++:xr.w++;S.xq[it.q.id]=xr;}else recordQ(it.q,ok);save();sfx(ok?'good':'bad');renderLQ();break;}
-  case 'lqnext':{if(!LQ)break;LQ.i++;if(LQ.i>=LQ.qs.length)lqFinish();else{lqOpts();renderLQ();}break;}
+  case 'lqans':{if(!LQ||LQ.pick!==null||performance.now()-(LQ.shownAt||0)<400)break;LQ.pick=+d.i;const it=LQ.qs[LQ.i],ok=LQ.opts[LQ.pick]===it.q.a;LQ.res.push(ok);if(String(it.q.id).startsWith('x-')){S.xq=S.xq||{};const xr=S.xq[it.q.id]||{r:0,w:0};ok?xr.r++:xr.w++;S.xq[it.q.id]=xr;}else recordQ(it.q,ok);save();sfx(ok?'good':'bad');renderLQ();{const o=$('#overlay');revealFb(o.querySelector('.fb'),'[data-act=lqnext]',o);}break;}
+  case 'lqnext':{if(!LQ)break;LQ.i++;if(LQ.i>=LQ.qs.length)lqFinish();else{lqOpts();renderLQ();$('#overlay').scrollTop=0;}break;}
   case 'ldone':closeOv();go('learn');break;
   case 'lumdeck':lumDeck();break;
   case 'grad':gradOpen();break;
@@ -2580,6 +2589,7 @@ case 'lretry':{const a=LQAGAIN&&LQAGAIN.every(x=>x.cid===d.c)?LQAGAIN:null;start
   case 'eggtap':eggTap();break;
   case 'eggskip':if(HX&&performance.now()-(HX.t0||0)>500)hatchReveal();break;
   case 'closehatch':closeOv();render();break;
+  case 'hatchworld':closeOv();go('world');break;
   case 'close':closeOv();render();break;
   case 'fuse':fuse(+d.r);break;
   case 'booktab':bookTab=d.bt;render();break;
@@ -2611,7 +2621,7 @@ case 'lretry':{const a=LQAGAIN&&LQAGAIN.every(x=>x.cid===d.c)?LQAGAIN:null;start
   case 'obrestorego':{const raw=($('#obcode').value||'').trim();if(!raw){toast('Paste a Save Code first.');break;}const p=decodeSave(raw);if(!p){toast("That code didn't work. Check that you copied the whole thing.");break;}
     if(!SAFE()){toast("Saving is off on this browser, so a code can't be restored here.");break;}save();PID=newPid();S=restoreState(p);S.rev=0;S.gen=0;S.w='';S.onboarded=true;S.name=freeName(S.name);S.bk=Date.now();save('create');migrate();lumSync();closeOv();go('world');musicKick();const rid=PID;flushSaves().then(()=>{if(PID===rid&&!PAUSED[rid])toast(`Welcome back, ${S.name||'Captain'}! Your collection is restored.`);});break;}
   case 'onboardgo':{const n=($('#ob-name').value||'').trim().slice(0,20);if(nameTaken(n)){toast('Someone on this device already uses that name. Add a letter or number to make it yours.');break;}
-    const pv=(($('#ob-pin')||{}).value||'').trim();if(pv&&!/^\d{4}$/.test(pv)){toast('A PIN is exactly 4 numbers, or leave it blank.');break;}if(pv)S.pin=pinHash(pv);if(!PID)PID=newPid();S.name=n||'Captain';if(/^penny$/i.test(S.name)&&!S.styleSet){S.style='rockstar';if(!S.colorSet)S.color='pink';}S.onboarded=true;S.cr.captain={n:1,s:0};if(!S.squad.includes('captain'))S.squad.unshift('captain');S.lastDaily=today();save();closeOv();go('world');musicKick();toast('Welcome aboard! Fly to the Star Nursery to hatch your free Solar Egg.');break;}
+    const pv=(($('#ob-pin')||{}).value||'').trim();if(pv&&!/^\d{4}$/.test(pv)){toast('A PIN is exactly 4 numbers, or leave it blank.');break;}if(pv)S.pin=pinHash(pv);if(!PID)PID=newPid();S.name=n||'Captain';if(/^penny$/i.test(S.name)&&!S.styleSet){S.style='rockstar';if(!S.colorSet)S.color='pink';}S.onboarded=true;S.cr.captain={n:1,s:0};if(!S.squad.includes('captain'))S.squad.unshift('captain');S.lastDaily=today();save();closeOv();go('world');musicKick();toast(S.name==='Captain'?'Welcome aboard, Captain!':`Welcome aboard, Captain ${S.name}!`);break;}
  }
 });
 function audioUnlock(){if(!AC||AC.state!=='running')ac();if(musicOn()&&!MUS.timer)musicStart();}
@@ -3122,11 +3132,11 @@ function lumQuoteHTML(){const l=lumQuote();if(!l)return '';return `<blockquote c
 /* ================= LEARN ZONE VIEW ================= */
 function vLearn(){const n=LUMS.filter(l=>S.lum[l.id]).length;
  const orb=[...new Set(LESSONS.map(L=>L.o))].sort((x,y)=>x-y).map(o=>{const O=ORBITS[o-1],[c,t]=learnCount(o),Ls=LESSONS.filter(L=>L.o===o);
-  const rows=Ls.map((L,i)=>{const s=lst(L.id),[lab,col]=LST[s];return `<div class="lrow"><span class="lnum" style="--c:${col}">${learnClear1(L.id)?'✓':i+1}</span><div class="lt"><b>${esc(L.title)}</b><span class="small"><span style="color:${col}">${lab}</span><span class="muted"> · ${L.qs.length} terms${L.lum?(S.lum[L.lum]?' · 🃏 card collected':' · 🃏 card to win'):''}</span></span></div>
+  const rows=Ls.map((L,i)=>{const s=lst(L.id),[lab,col]=LST[s];return `<div class="lrow"><span class="lnum" style="--c:${col}">${learnClear1(L.id)?'✓':i+1}</span><div class="lt"><b>${esc(L.title)}</b><span class="small"><span style="color:${col}">${lab}</span><span class="muted"> · ${L.qs.length} terms${learnClear1(L.id)?'':' · +60 ✦'}${L.lum?(S.lum[L.lum]?' · 🃏 card collected':' · 🃏 card to win'):''}</span></span></div>
    <div class="lbtns"><button class="btn mint sm" data-act="lesson" data-c="${L.id}">▶ Lesson</button>${learnClear1(L.id)?'':`<button class="btn ghost sm" data-act="ltest" data-c="${L.id}">Test out</button>`}</div></div>`;}).join('');
   return `<article class="panel"><div class="orbhead"><div><div class="num">Orbit ${o}</div><h2>${esc(O.name)}</h2><span class="small muted">${c} / ${t} cleared</span></div>${orbBadge(o,56)}</div>
   <div class="bar"><i style="width:${Math.max(3,c/t*100)}%"></i></div>
-  ${c<t?`<button class="btn butter" data-act="ltestorbit" data-o="${o}">Test out of Orbit ${o}</button><p class="small muted" style="margin-top:-4px">2 questions per lesson. Get both right to skip that lesson. Miss one and that lesson is waiting for you.</p>`:`<p class="event">Orbit ${o} cleared! ${S.beaten.includes(o)?'':`Its boss unlocks once you've also learned 60% in Missions.`}</p>`}
+  ${c<t?`<button class="btn ghost" data-act="ltestorbit" data-o="${o}">Test out of Orbit ${o}</button><p class="small muted" style="margin-top:-4px">2 questions per lesson. Get both right to skip that lesson. Miss one and that lesson is waiting for you.</p>`:`<p class="event">Orbit ${o} cleared! ${S.beaten.includes(o)?'':`Its boss unlocks once you've also learned 60% in Missions.`}</p>`}
   <div class="lrows">${rows}</div></article>`;}).join('');
  return `<section><div class="eyebrow">Learn Zone</div><h1>Learn it, then prove it</h1><p class="muted">Short animated lessons with a narrator. Already know it? Test out and skip ahead. Clear every lesson in an orbit to unlock its boss.</p></section>
  <section class="panel lumstrip"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="lumfan">${LUMS.filter(l=>S.lum[l.id]).slice(-4).map(l=>lumArt(l,44)).join('')||lumArt(LUMS[0],44,true)}</div><div style="flex:1;min-width:0"><b>Luminary cards</b><p class="small muted">${n} of ${LUMS.length} real scientists collected</p></div><button class="btn sky sm" data-act="lumdeck">Open</button></div></section>
@@ -3170,8 +3180,8 @@ function renderLQ(){const it=LQ.qs[LQ.i],q=it.q,L=LESSON[it.cid],ans=LQ.pick!==n
  const head=LQ.mode==='test'?(LQ.cids.length>1?`Test out · Orbit ${L.o}`:`Test out · ${L.title}`):`Quick check · ${L.title}`;
  openOv(`<div class="eyebrow">${esc(head)}</div><div class="dots lqdots">${LQ.qs.map((x,i)=>`<i class="${i<LQ.res.length?(LQ.res[i]?'ok':'no'):i===LQ.i?'now':''}"></i>`).join('')}</div>
  <div class="qcard" style="width:100%"><p class="q">${esc(q.q)}</p></div>
- <div class="answers" style="width:100%">${LQ.opts.map((t,i)=>{let c='ans';if(ans){if(t===q.a)c+=' right';else if(i===LQ.pick)c+=' wrong';else c+=' dim';}return `<button class="${c}" data-act="lqans" data-i="${i}" ${ans?'disabled':''}><span class="key">${'ABCD'[i]}</span><span>${esc(t)}</span></button>`;}).join('')}</div>
- ${ans?`<section class="fb ${ok?'ok':'no'}" style="width:100%;text-align:left"><span class="verdict">${ok?rnd(['Nice!','Stellar!','You got it!']):rnd(['Not quite.','Close one!'])}</span>${!ok&&q.fb&&q.fb[LQ.opts[LQ.pick]]?`<p class="whynot">Why not "${esc(LQ.opts[LQ.pick])}"? ${esc(q.fb[LQ.opts[LQ.pick]])}</p>`:''}<p>${q.t?`<b>${esc(q.t)}.</b> `:''}${esc(q.ex)}</p><button class="btn ${ok?'mint':'sky'} wide" data-act="lqnext">${last?'See results':'Next question'}</button></section>`:''}
+ <div class="answers" style="width:100%">${LQ.opts.map((t,i)=>{let c='ans';if(ans){if(t===q.a)c+=' right';else if(i===LQ.pick)c+=' wrong';else c+=' dim';}return `<button class="${c}" data-act="lqans" data-i="${i}" ${ans?'disabled':''}><span class="key">${'ABCD'[i]}</span><span>${esc(t)}${ansSR(c)}</span></button>`;}).join('')}</div>
+ ${ans?`<section class="fb ${ok?'ok':'no'}" style="width:100%;text-align:left"><span class="verdict">${ok?rnd(['Nice!','Stellar!','You got it!']):rnd(['Not quite.','Good try!'])}</span>${ok?'':`<p class="rightans">The right answer: ${esc(q.a)}</p>`}${!ok&&q.fb&&q.fb[LQ.opts[LQ.pick]]?`<p class="whynot">Why not "${esc(LQ.opts[LQ.pick])}"? ${esc(q.fb[LQ.opts[LQ.pick]])}</p>`:''}<p>${q.t?`<b>${esc(q.t)}.</b> `:''}${esc(q.ex)}</p><button class="btn ${ok?'mint':'sky'} wide" data-act="lqnext">${last?'See results':'Next question'}</button></section>`:''}
  <button class="btn ghost sm" data-act="ldone">Stop</button>`,'left lquiz');}
 function lqFinish(){if(!LQ||LQ.done)return;LQ.done=true;S.att=S.att||[];if(S.att.includes(LQ.aid))return;   // one reward per finished attempt
  const per={};LQ.qs.forEach((it,i)=>{(per[it.cid]=per[it.cid]||[]).push(LQ.res[i]);});const newL=[],rows=[];let dust=0,retry=null;
@@ -8339,20 +8349,20 @@ function arPool(o,exclude){const ex=new Set(exclude||[]);let pool=ALLQ[o].filter
 function arPick(o,exclude){return wPick(arPool(o,exclude));}
 function arOpenPanel(kind,node){const a=AR;arPause('panel');musicDuck(true);a.panel={kind,node,q:null,opts:[],pick:null};arPanelNext(true);}
 function arPanelNext(first){const a=AR,P=a.panel;if(!P)return;if(P.kind==='chest'&&a.chest.correct>=3)return arPanelClose();if(P.kind==='node'&&!first)return arPanelClose();
- const ex=P.kind==='chest'?a.chest.asked:(a.nodeAsked||[]);P.q=arPick(a.o,ex);if(P.kind==='chest')a.chest.asked.push(P.q.id);else(a.nodeAsked=a.nodeAsked||[]).push(P.q.id);P.opts=shuffle([P.q.a,...P.q.w]);P.pick=null;arPanelRender();}
+ const ex=P.kind==='chest'?a.chest.asked:(a.nodeAsked||[]);P.q=arPick(a.o,ex);if(P.kind==='chest')a.chest.asked.push(P.q.id);else(a.nodeAsked=a.nodeAsked||[]).push(P.q.id);P.opts=shuffle([P.q.a,...P.q.w]);P.pick=null;arPanelRender();const AL=document.getElementById('arLayer');if(AL)AL.scrollTop=0;}
 function arPanelRender(){const a=AR,P=a.panel,q=P.q,ans=P.pick!==null,ok=ans&&P.opts[P.pick]===q.a,c=a.chest;
  const head=P.kind==='chest'?`<div class="eyebrow">Treasure chest · combat paused</div><h3>3 correct answers = +1 shield</h3><div class="ar-prog" aria-label="${c.correct} of 3 correct">${[0,1,2].map(i=>`<i class="${i<c.correct?'on':''}"></i>`).join('')}<span>${c.correct}/3</span></div>`
   :`<div class="eyebrow">Knowledge node · combat paused</div><h3>1 correct answer = 6 supercharged shots</h3>`;
- let fb='';if(ans){const done=P.kind==='chest'&&c.correct>=3;fb=`<div class="fb ${ok?'ok':'no'}"><span class="verdict">${ok?'Correct!':'Not quite.'}</span><p><b>${esc(q.t)}.</b> ${esc(q.ex)}</p>${!ok&&Q2C[q.id]?`<p class="learnhint">📘 Learn Zone lesson: ${esc(LESSON[Q2C[q.id]].title)}</p>`:''}
+ let fb='';if(ans){const done=P.kind==='chest'&&c.correct>=3;fb=`<div class="fb ${ok?'ok':'no'}"><span class="verdict">${ok?'Correct!':'Not quite.'}</span>${ok?'':`<p class="rightans">The right answer: ${esc(q.a)}</p>`}<p><b>${esc(q.t)}.</b> ${esc(q.ex)}</p>${!ok&&Q2C[q.id]?`<p class="learnhint">📘 Learn more in the Learn Zone lesson “${esc(LESSON[Q2C[q.id]].title)}” (Learn tab).</p>`:''}
   ${done?`<p class="event">Chest unlocked! ${P.reward?'+1 shield restored.':'Your shields were already full.'}</p>`:''}${P.kind==='node'&&ok?'<p class="event">⚡ +6 supercharged shots! They do double damage.</p>':''}${P.kind==='node'&&!ok?'<p class="small muted">The node needs 12 seconds to recharge.</p>':''}</div>
   <div class="row" style="justify-content:center">${P.kind==='chest'&&!done?`<button class="btn mint" data-arl="pnext">Next question</button>`:''}<button class="btn ${P.kind==='chest'&&!done?'ghost':'mint'}" data-arl="pclose">${P.kind==='chest'&&!done?'Back to the fight (keep progress)':'Back to the fight'}</button></div>`;}
  else fb=`<div class="row" style="justify-content:center"><button class="btn ghost sm" data-arl="pclose">${P.kind==='chest'?'Back to the fight (keep progress)':'Back to the fight'}</button></div>`;
- arLayer(`<div class="ar-card ar-panel" role="dialog" aria-modal="true">${head}<p class="q">${esc(q.q)}</p><div class="answers">${P.opts.map((t,i)=>{let cl='ans';if(ans){if(t===q.a)cl+=' right';else if(i===P.pick)cl+=' wrong';else cl+=' dim';}return `<button class="${cl}" data-arl="pans" data-i="${i}" ${ans?'disabled':''}><span class="key">${'ABCD'[i]}</span><span>${esc(t)}</span></button>`;}).join('')}</div>${fb}</div>`);}
+ arLayer(`<div class="ar-card ar-panel" role="dialog" aria-modal="true">${head}<p class="q">${esc(q.q)}</p><div class="answers">${P.opts.map((t,i)=>{let cl='ans';if(ans){if(t===q.a)cl+=' right';else if(i===P.pick)cl+=' wrong';else cl+=' dim';}return `<button class="${cl}" data-arl="pans" data-i="${i}" ${ans?'disabled':''}><span class="key">${'ABCD'[i]}</span><span>${esc(t)}${ansSR(cl)}</span></button>`;}).join('')}</div>${fb}</div>`);}
 function arPanelAnswer(i){const a=AR,P=a&&a.panel;if(!P||P.pick!==null||!P.q)return;P.pick=i;const q=P.q,ok=P.opts[i]===q.a;recordQ(q,ok);a.qTotal++;
  if(ok){a.qRight++;sfx('good');if(P.kind==='chest'&&a.chest.state!=='claimed'){a.chest.correct++;if(a.chest.correct>=3){a.chest.state='claimed';const before=a.sh;a.sh=Math.min(a.maxSh,a.sh+1);P.reward=a.sh-before;sfx('rare');}}
   if(P.kind==='node'){a.sup=Math.min(12,a.sup+6);P.node.cd=25;}}
  else{sfx('bad');if(P.kind==='node')P.node.cd=12;}
- save();arHudUpdate();arPanelRender();}
+ save();arHudUpdate();arPanelRender();{const L=document.getElementById('arLayer'),fr=L&&L.querySelector('.ar-panel .fb + .row');if(fr)revealFb(fr,'[data-arl=pnext],[data-arl=pclose]',L);}}
 function arPanelKey(e){const a=AR,P=a.panel;const k=e.key.toLowerCase();if(k==='escape'){e.preventDefault();return arPanelClose();}
  if(P&&P.pick===null){const i='abcd'.indexOf(k)>=0?'abcd'.indexOf(k):'1234'.indexOf(k);if(i>=0&&i<P.opts.length){e.preventDefault();arPanelAnswer(i);}}
  else if(P&&(k==='enter'||k===' ')){e.preventDefault();const b=document.querySelector('#arLayer [data-arl="pnext"]')||document.querySelector('#arLayer [data-arl="pclose"]');if(b)b.click();}}
