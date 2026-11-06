@@ -250,6 +250,7 @@ The tests are Playwright scripts. Run them from `tools/`, for example `node test
       - v6.2 saves stopped at S5 (test predates #15).
       - v6 evidence stopped once on timing; a rerun on the same file gave 15/15.
   - After 594c7d9 (game `328020ad…`), the failed suites were rerun: engine 38/38 · lessons (ALL=1) 917/917 · v6.2 saves 31/31. The other suites were not rerun after that commit; it changes only picture text inside the SVGs.
+  - After f8f25b1 (pinned Next; game `51e66b8e…`, Nov 6): first minutes 65/65 · juice 19/19 · v4 quiz 9/9 · v5 fixes 19/19 · v6 evidence 15/15 · v7 progress 47/47 · regression 0 errors · ghost-tap clean · iPhone SE sweep of all 244 misses: Next never hidden. Other suites not rerun.
 - **Earlier results (v7.1 local, Nov 1 2026; game file SHA-256 `f1ee8575fc4e657f0ca4e1f3b68e21628c8f01674b5b2ac70f23ff827057b8e6`):** all 20 suites exit 0, run with `tools/run-all.sh` (the file was unchanged during the run).
   - v7 content 13/13 · engine 38/38 · numerics 70/70 · progress 47/47 · lessons (all 55, ALL=1) 917/917 · devices (6 emulated screens × 55 lessons, keyboard-only) 45/45.
   - v6.2 saves 31/31 · probe 20/20 · devices 32/32 · v6 lessons 50/50 · v6 evidence 15/15 (3 reruns) · v4 quiz 9/9 · regression 0 errors · arena 20/20 · v5 fixes 19/19 · v5 saves 11/11 · touch 3/3 · ghost-tap clean · juice 19/19 · offline 22/22.
