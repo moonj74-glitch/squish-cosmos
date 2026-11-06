@@ -133,6 +133,7 @@ p{margin:0}
 .ans.dim{opacity:.45} .ans.gone{visibility:hidden}
 .ans:disabled{cursor:default}
 .ans.right .key,.ans.wrong .key{font-size:0}.ans.right .key::after{content:'✓';font-size:1.15rem}.ans.wrong .key::after{content:'✗';font-size:1.1rem}
+.fb .btn.stick{position:sticky;z-index:3;box-shadow:0 -6px 18px rgba(10,6,40,.6)}
 .sronly{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .fb{border-radius:22px;padding:16px;border:2px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:10px;animation:pop .28s ease-out}
 .fb.ok{border-color:var(--good)} .fb.no{border-color:var(--bad)}
@@ -1843,9 +1844,11 @@ function answer(i){
 function revealFb(box,btnSel,scroller){
  if(!box)return;const btn=btnSel?box.querySelector(btnSel):null;if(btn)btn.focus({preventScroll:true});
  const r=box.getBoundingClientRect(),nav=document.getElementById('tabs'),head=document.querySelector('header.top');
- if(scroller){const s=scroller.getBoundingClientRect(),over=r.bottom-(s.bottom-12);if(over>0)scroller.scrollBy({top:Math.min(over,r.top-s.top-12),behavior:REDUCE?'auto':'smooth'});return;}
+ // keep Next pinned in view (sticky) while the explanation is read; it never leaves its feedback box, and a button that already fits stays put
+ const stick=px=>{if(btn&&box.contains(btn)&&btn.closest('.fb')===box){btn.classList.add('stick');btn.style.bottom=px+'px';}};
+ if(scroller){const s=scroller.getBoundingClientRect(),over=r.bottom-(s.bottom-12);stick(12);if(over>0)scroller.scrollBy({top:Math.min(over,r.top-s.top-12),behavior:REDUCE?'auto':'smooth'});return;}
  const bottom=innerHeight-(nav&&nav.getClientRects().length?nav.getBoundingClientRect().height:0)-12,top=(head?head.getBoundingClientRect().bottom:0)+8;
- const over=r.bottom-bottom;if(over>0)window.scrollBy({top:Math.min(over,r.top-top),behavior:REDUCE?'auto':'smooth'});}
+ stick(Math.round(innerHeight-bottom));const over=r.bottom-bottom;if(over>0)window.scrollBy({top:Math.min(over,r.top-top),behavior:REDUCE?'auto':'smooth'});}
 function next(){
  if(!R)return;
  if(R.mode==='mission'){R.i++;if(R.i>=R.list.length)return finishMission();return showQ();}

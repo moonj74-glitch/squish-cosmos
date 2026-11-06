@@ -57,6 +57,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const right = await pg.evaluate(() => __sc.R.opts.indexOf(__sc.R.cur.a));
     await pg.click(`[data-act=ans][data-i="${right}"]`); await sleep(500);
     check(dev + ': a right answer shows no "right answer" line', await pg.evaluate(() => !document.querySelector('.fb .rightans') && document.querySelector('.fb.ok')));
+    // Feedback taller than the free space (question 4-7 is one of the longest): Next stays pinned above the tab bar.
+    await pg.evaluate(() => { const R = __sc.R; R.list.splice(R.i + 1, 0, __sc.ALLQ[4].find((q) => q.id === '4-7')); document.querySelector('[data-act=next]').click(); }); await sleep(450);
+    const lw = await pg.evaluate(() => __sc.R.opts.findIndex((o) => o !== __sc.R.cur.a));
+    await pg.click(`[data-act=ans][data-i="${lw}"]`); await sleep(900);
+    const lm = await pg.evaluate(() => { const n = document.querySelector('.fb [data-act=next]'), r = n.getBoundingClientRect(); return { id: __sc.R.cur.id, next: [Math.round(r.top), Math.round(r.bottom)], navTop: Math.round(document.getElementById('tabs').getBoundingClientRect().top), focused: document.activeElement === n }; });
+    check(dev + ': long feedback (4-7): Next is on screen above the tab bar and has focus', lm.id === '4-7' && lm.next[0] >= 0 && lm.next[1] <= lm.navTop && lm.focused, lm);
     await pg.click('[data-act=quit]'); await sleep(300);
     // Egg Exam in the pop-up: miss question 1.
     await pg.click('#tabs [data-tab=eggs]'); await sleep(300);
