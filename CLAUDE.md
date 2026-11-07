@@ -279,6 +279,7 @@ The tests are Playwright scripts. Run them from `tools/`, for example `node test
 - v6.2 (settled repairs, `docs/v7-design-packet.md` Part 5): auto-next off unless chosen; locked save transactions in the `sqc2.*` namespace with recovery copies, tombstones, a journal and a safe no-lock mode; probe on elapsed time; bounded Orbit 4 science corrections; 44 px popup buttons. See `docs/v6.2-changes.md` and `docs/v6.2-receipt.md`.
 
 - v7.0 (complete curriculum, `docs/v7-design-packet.md` with Part 13 binding): all 55 lessons (Orbit 1–3 upgrades, Orbit 4 as built, 26 new Orbit 5–8 lessons), scene kit, sort/order/match/keypad labs, formula narration, the 13.3 reward contract, retry and test-out, `S.gate7` boss-access migration, v7 offline cache. See `docs/v7-corrections.md` and the v7.1 notes above.
+- v7.1 world presentation: pixel-art render pipeline (low-res canvas backing store, smoothing off, crisp pixelated upscale) and a two-mode camera — HIGH FOLLOW (default angled follow) and SIDE ORBIT (HUD chip or `C` key) — with galaxy locations drawn as height-ful buildings inside the y-sorted entity pass so they occlude the captain and pets.
 
 **Deploy status:** v7.0 was built on Oct 21, 2026 and NOT deployed (the packet forbids deployment in this build). Confirm with Jason which version is live on Netlify.
 
