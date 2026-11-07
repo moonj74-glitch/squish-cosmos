@@ -1,4 +1,4 @@
-# Squish Cosmos world prototype (SQUISH-COSMOS WORLDv1 + WORLDv2 Moon Base)
+# Squish Cosmos world prototype (SQUISH-COSMOS WORLDv1, WORLDv2 Moon Base, WORLDv3 Moon Base gameplay)
 
 A separate, playable test of a 3D Squish Cosmos world, with an explore → experiment → reward loop. It is **not** part of the game:
 
@@ -48,6 +48,37 @@ The game's 55 lessons, 244 questions, 165 transfer checks, creatures, saves, rew
      - A short line under the top bar says what happened. There's no card, question or required reading.
      - The **Why? (optional)** sign explains it, with a "Model vs reality" note.
    - The location label under the top bar always reads where you are: Neighbourhood, Star Nursery, or "Moon Base · gravity ⅙ · ◆ n/3".
+7. **More to do on the Moon (WORLDv3, after the first playtest).**
+   - **Using things is easy now.**
+     - Every usable object can be used from anywhere around its edge, not from one exact spot. When several are near, the one you face wins.
+     - Usable objects have a faint ring on the ground. The one in focus gets a bright ring and a ▼ marker.
+     - Pets never take the prompt away from a machine.
+   - **Carrying.** Use picks up apples, rubber balls and rock samples. Use again puts them down. Doors and rockets drop what you carry first.
+   - **Gravity Playground**, inside a glowing field:
+     - **Gravity dial:** Moon, then Earth, then 3× Earth (marked "game only"). It changes gravity inside the field only, for falling objects and for your own jumps. Step out and it's Moon gravity again.
+     - **Apples and balls:** an apple crate and a ball bin, both free and unlimited.
+     - **Drop platform:** walkable 0.35 m stairs (they work in any gravity) lead up to a 3.5 m drop platform.
+     - **What happens to a dropped apple** depends on how fast it hits, which depends on the height and the gravity:
+       - fine: under 2.5 m/s;
+       - bruised: 2.5–6 m/s;
+       - split: 6–10 m/s;
+       - splat: over 10 m/s.
+       From your hands, an apple is fine on the Moon and bruised on Earth. From the platform it splits on Earth and splats at 3× Earth. Rubber balls bounce.
+     - **Scale:** shows an apple's weight in newtons for the current setting: 0.32 N on the Moon, 1.96 N on Earth, 5.89 N at 3× Earth. The apple is never crushed by its own weight.
+     - **Squeeze Press:** set Gentle, Firm or Crushing. A gentle squeeze springs back, a firm one bruises, a crushing one flattens. Then load a fresh apple.
+     - An optional **Why?** sign explains weight and crushing, and which settings are real and which are game-only.
+   - **Moon rock expedition.** Three real kinds of lunar rock lie on matching ground, three samples each:
+     - **mare basalt** on a dark lava plain;
+     - **anorthosite** in the bright highlands;
+     - **impact breccia** around the big crater.
+     Rocks look like rocks, not crystals. Pick one up (its kind isn't given away) and carry it to the **Sample Lab** bench: it is magnified, turns slowly, and joins the rack. A short card says what you can see and where it came from, and points to the kinds you haven't found yet. There's no quiz.
+   - **Apollo Evidence Trail.** A recreation built from evidence across several Apollo missions, not an exact copy of one landing site:
+     - a recreated astronaut bootprint trail, with your own prints staying behind you;
+     - an Apollo 11 landing area with the lander's descent stage, a plaque replica, a laser reflector and a seismometer;
+     - a flag to twist, with a top rod you can pull in;
+     - a camera that takes short- and long-exposure photos;
+     - a "view from orbit" diagram based on NASA's LRO images, labelled as a diagram and not a photograph.
+     Each clue is found by doing something first. The **Evidence board** at the entrance then explains only the clues you've found, each common doubt answered with what you saw and why, plus true history. Apollo 15's hammer-and-feather drop was from about 1.6 m; this base's tower is 6 m so it's easier to watch.
 
 ## Controls
 
@@ -55,7 +86,7 @@ The game's 55 lessons, 244 questions, 165 transfer checks, creatures, saves, rew
 |---|---|---|
 | Walk | drag anywhere on the left 45% of the screen (a joystick appears under your thumb) | W A S D or arrow keys |
 | Jump | **JUMP** (hold for a higher jump) | Space (hold for higher) |
-| Use (taps, lever, Clear, Star Log, pets, rockets, drop tower) | **USE** (lights up green when something is in reach) | E or Enter |
+| Use (taps, lever, Clear, Star Log, pets, rockets, drop tower, dial, press, crates; pick up / put down) | **USE** (lights up green when something is in reach) | E or Enter |
 | Turn the camera | drag on the right side (works while the left thumb walks) | drag with the mouse, or the , and . keys |
 | Zoom | pinch with two fingers on the right side | mouse wheel, or - and = |
 | Camera mode | 🎥 button: **High** (13 m, above) ↔ **Close** (5 m, behind, swings round behind you as you walk) | C |
@@ -148,6 +179,8 @@ Walls, roofs and tree tops between the camera and the captain fade out, so you c
 The prototype lowers its render size by itself if frames average over 34 ms.
 
 ## Not tested yet
+
+- The NASA pages listed in the WORLDv3 brief could not be opened from the build container (its network blocks nasa.gov). No NASA images are bundled. The orbit view is a drawn diagram, labelled as one, with credit and a pointer to the real LROC images. The history in the game follows NASA's published accounts as given in the brief.
 
 - A real iPhone, iPad or Mac, and Safari or WebKit at all (no WebKit engine in the build container).
 - Real touch latency, iOS audio unlock and Safari's gesture handling.

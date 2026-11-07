@@ -277,6 +277,7 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     check('drop: the "Why? (optional)" sign opens the explanation only when asked (Apollo 15, 1/6, model vs reality)', wn === 'why' && /Apollo 15/.test(why) && /1\/6/.test(why) && /Model vs reality/.test(why));
     await pg.evaluate(() => document.querySelector('#card [data-c=close]').click());
     // pet the pets on the Moon
+    await pg.evaluate(() => __w.teleport(1, -5, 0)); await sleep(300);
     await pg.evaluate(() => { const p = __w.pets[0]; __w.teleport(p.x + .6, p.z + .6, 0); }); await sleep(250);
     const pm = await pg.evaluate(() => __w.near); await pg.keyboard.press('KeyE'); await sleep(150);
     check('moon: the pets can be petted here too', pm === 'pet' && (await pg.evaluate(() => __w.pets[0].cheer > 0)));
@@ -311,6 +312,153 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     await ctx.close();
   }
 
+
+  // ---------------- WORLDv3: Moon Base gameplay (fresh player; everything reached by walking) ----------------
+  {
+    const ctx = await b.newContext({ viewport: { width: 960, height: 600 }, deviceScaleFactor: 2 });
+    const pg = await ctx.newPage(); const errs = [];
+    pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+    await pg.goto(URL); await sleep(1500);
+    await pg.evaluate(() => __w.travel('moon')); await waitFor(pg, () => __w.world === 'moon' && !__w.busy, undefined, 8000); await sleep(600);
+    const T = (x, z, f) => pg.evaluate(([x, z, f]) => __w.teleport(x, z, f), [x, z, f]);
+    // walk with W, steering by turning the camera toward the target (as a player does), until `id` is in focus
+    const walkTo = async (tx, tz, id, ms = 14000) => { const t0 = Date.now(); let ok = false; await pg.keyboard.down('KeyW');
+      while (Date.now() - t0 < ms) { const st = await pg.evaluate(([tx, tz, id]) => { const dx = tx - __w.P.x, dz = tz - __w.P.z; __w.cam.yaw = Math.atan2(-dx, -dz); return { d: Math.hypot(dx, dz), near: __w.near }; }, [tx, tz, id]);
+        if (id && st.near === id) { ok = true; break; } if (st.d < .35) break; await sleep(90); }
+      await pg.keyboard.up('KeyW'); await sleep(150); if (id) ok = (await pg.evaluate(() => __w.near)) === id; return ok; };
+    const E = async () => { await pg.keyboard.press('KeyE'); await sleep(250); };
+    const card = () => pg.evaluate(() => document.querySelector('#card').classList.contains('on') ? document.querySelector('#card').innerText : '');
+    const closeCard = () => pg.evaluate(() => { const x = document.querySelector('#card [data-c=close]'); if (x) x.click(); });
+    // 1. every Moon machine is reachable by walking up to it from a normal path
+    const routes = [['rocket', 0, 13.5, -6, 17], ['drop', -1, 11, -5, 7.4], ['why', 1, 9, -1.6, 7.6], ['bench', 4.6, 12.2, 4.6, 8.2], ['dial', 7.6, 14, 10.8, 14], ['apples', 13.4, 3.2, 13.4, 6.6],
+      ['balls', 8.2, 9.6, 10.7, 9.6], ['press-force', 16.85, 18.2, 16.85, 14.5], ['press-go', 21.6, 17.4, 19.95, 14.5], ['gp-why', 7.8, 11.8, 10.4, 11.8], ['evidence', -7.6, 9.2, -10.6, 7.2],
+      ['plaque', -15.6, 9.4, -21.6, 10.6], ['flag', -13.6, 15.6, -16.6, 14.2], ['flag-rod', -13.6, 18, -16.6, 16.4], ['camera', -11.6, 3.6, -14.6, 6.2], ['lro', -20.6, 2.6, -23.4, 5.4]];
+    const reach = [];
+    for (const [id, sx, sz, tx, tz] of routes) { await T(sx, sz, 0); await sleep(200); const ok = await walkTo(tx, tz, id); const d = await pg.evaluate(([tx, tz]) => +Math.hypot(tx - __w.P.x, tz - __w.P.z).toFixed(2), [tx, tz]); reach.push([id, ok, d]); }
+    const miss = reach.filter((r) => !r[1]);
+    check(`v3 reach: walking up to each of the ${routes.length} Moon machines brings up its E/USE prompt`, miss.length === 0, miss.length ? miss : reach.map((r) => r[0] + '@' + r[2]).join(' '));
+    // standing beside (not in front of) a machine, facing away, still works
+    await T(-2.7, 17, 0); await sleep(250); const side1 = await pg.evaluate(() => __w.near);
+    await T(-3.8, 7.4, Math.PI / 2); await sleep(250); const side2 = await pg.evaluate(() => __w.near);
+    check('v3 reach: standing beside the rocket pad or the drop console, even facing away, still offers them', side1 === 'rocket' && side2 === 'drop', { side1, side2 });
+    // a pet right next to the machine never steals the prompt
+    await T(-5, 8.7, Math.PI); await pg.evaluate(() => { __w.pets.forEach((p) => { p.x = -5.3; p.z = 8.2; }); }); await sleep(120);
+    const pn = await pg.evaluate(() => ({ near: __w.near, petD: Math.hypot(__w.pets[0].x - __w.P.x, __w.pets[0].z - __w.P.z) }));
+    check('v3 reach: a pet standing at the console does not take the prompt from the machine', pn.near === 'drop' && pn.petD < 1.6, pn);
+    // focus cue is drawn in the world
+    const cue = await pg.evaluate(() => ({ ring: __w.WORLDS.moon.focus.hl.visible, marker: __w.WORLDS.moon.focus.ar.visible }));
+    check('v3 cue: the machine in focus gets a bright ring and a marker above it', cue.ring && cue.marker, cue);
+    // 2. gravity dial: Moon → Earth → 3× Earth → Moon; it changes the field only
+    await T(7.6, 14, Math.PI / 2); await walkTo(10.8, 14, 'dial');
+    const modes = []; for (let i = 0; i < 3; i++) { await E(); modes.push(await pg.evaluate(() => ({ m: __w.WORLDS.moon.gp.mode, g: __w.gravAt(__w.WORLDS.moon, 15, 11), out: __w.gravAt(__w.WORLDS.moon, 0, 0), loc: document.querySelector('#loc').innerText }))); }
+    check('v3 dial: each turn switches the field Moon → Earth → 3× Earth → Moon, and outside the field stays Moon gravity', modes.map((x) => x.m).join() === '1,2,0' && modes[0].g === 24 && modes[1].g === 72 && modes[2].g === 4 && modes.every((x) => x.out === 4), modes);
+    check('v3 dial: the location label says the field\'s gravity while you stand in it', /Gravity field: Earth/.test(modes[0].loc) && /3× Earth \(game only\)/.test(modes[1].loc), modes.map((x) => x.loc));
+    const jp = async () => { await waitFor(pg, () => __w.P.ground, undefined, 8000); const y0 = await pg.evaluate(() => __w.P.y); let m = y0, left = false; await pg.keyboard.down('Space');
+      for (let i = 0; i < 300; i++) { await sleep(30); const s = await pg.evaluate(() => ({ y: __w.P.y, g: __w.P.ground })); m = Math.max(m, s.y); if (s.y > y0 + .05) left = true; if (left && s.g) break; } await pg.keyboard.up('Space'); return +(m - y0).toFixed(2); };
+    await pg.evaluate(() => __w.setGravityMode(__w.WORLDS.moon, 1)); await T(15, 13.2, 0); await sleep(300); const jE = await jp();
+    await pg.evaluate(() => __w.setGravityMode(__w.WORLDS.moon, 2)); await sleep(200); const jX = await jp();
+    await T(1, 2, 0); await sleep(300); const jOut = await jp();
+    check('v3 dial: jumping in the field follows the dial (Earth ≈1.5 m, 3× Earth ≈0.5 m) and outside it is still a Moon jump (≈9 m)', Math.abs(jE - 1.54) < .12 && Math.abs(jX - .51) < .1 && Math.abs(jOut - 9.24) < .3, { jE, jX, jOut });
+    // 3. apples: take one (free), drop it; the result depends on height and gravity
+    const takeApple = async () => { await T(13.4, 7.9, Math.PI); await sleep(250); const n = await pg.evaluate(() => __w.near); await E(); return n === 'apples' && (await pg.evaluate(() => __w.held && __w.held.kind === 'apple')); };
+    const dropHere = async (x, z, f) => { await T(x, z, f); await sleep(250); const lbl = await pg.evaluate(() => document.querySelector('#prompt').innerText); await E();
+      await waitFor(pg, () => { const p = __w.WORLDS.moon.props.filter((q) => q.kind === 'apple'); return p.length && p[p.length - 1].state !== 'fall' && !__w.held; }, undefined, 8000); await sleep(200);
+      return { lbl, last: await pg.evaluate(() => __w.WORLDS.moon.gpLast) }; };
+    await pg.evaluate(() => __w.setGravityMode(__w.WORLDS.moon, 0));
+    const tk = await takeApple(); const a1 = await dropHere(15, 12.6, 0);
+    check('v3 apples: the crate hands you an apple, and USE puts it down', tk && /Put down the apple/.test(a1.lbl), { tk, lbl: a1.lbl });
+    check('v3 apples: dropped from your hands in Moon gravity it lands gently and is fine', a1.last.result === 'fine', a1.last);
+    await pg.evaluate(() => __w.setGravityMode(__w.WORLDS.moon, 1)); await takeApple(); const a2 = await dropHere(15, 12.6, 0);
+    check('v3 apples: the same drop in Earth gravity bruises it (it hits faster)', a2.last.result === 'bruise', a2.last);
+    // carry one up the stairs and drop it off the platform's far edge
+    const fromPlatform = async () => { await takeApple(); await T(12.2, 9.4, Math.PI / 2); await sleep(250); await pg.keyboard.down('KeyW');
+      await waitFor(pg, () => __w.P.y > 3.4 && __w.P.x > 19.3, undefined, 15000); await pg.keyboard.up('KeyW'); await sleep(250);
+      const top = await pg.evaluate(() => ({ y: __w.P.y, x: __w.P.x })); await E();
+      await waitFor(pg, () => { const p = __w.WORLDS.moon.props.filter((q) => q.kind === 'apple'); return p.length && p[p.length - 1].state !== 'fall' && !__w.held; }, undefined, 8000); await sleep(200);
+      return { top, last: await pg.evaluate(() => __w.WORLDS.moon.gpLast) }; };
+    const pE = await fromPlatform();
+    check('v3 apples: walking up the stairs carrying an apple and dropping it off the 3.5 m platform in Earth gravity splits it', Math.abs(pE.top.y - 3.5) < .05 && pE.last.result === 'split', pE);
+    await pg.screenshot({ path: path.join(SHOTS, 'moon-v3-platform-drop.png') });
+    await pg.evaluate(() => __w.setGravityMode(__w.WORLDS.moon, 2)); const pX = await fromPlatform();
+    check('v3 apples: the same drop at 3× Earth (game only) splats it', pX.last.result === 'splat', pX.last);
+    await pg.evaluate(() => __w.setGravityMode(__w.WORLDS.moon, 0)); const pM = await fromPlatform();
+    check('v3 apples: from the platform in Moon gravity it only bruises', pM.last.result === 'bruise', pM.last);
+    for (let i = 0; i < 9; i++) { await takeApple(); await pg.evaluate(() => { const h = __w.held; }); await dropHere(14.5 + (i % 3) * .5, 12.6, 0); }
+    const many = await pg.evaluate(() => __w.WORLDS.moon.props.filter((p) => p.kind === 'apple').length);
+    check('v3 apples: apples are unlimited (older ones tidy away, at most 8 lie around)', many <= 8 && many >= 4, many);
+    // 4. the scale: heavier with more gravity, but never crushed by gravity alone
+    await takeApple(); await T(13.8, 15.9, Math.PI); await sleep(250); const sn = await pg.evaluate(() => __w.near); await E(); await sleep(700);
+    const rd = []; for (const m of [0, 1, 2]) { await pg.evaluate((m) => __w.setGravityMode(__w.WORLDS.moon, m), m); await sleep(400); rd.push(await pg.evaluate(() => { const s = __w.WORLDS.moon.gp.scale; const a = __w.WORLDS.moon.props.find((p) => p.kind === 'apple' && Math.abs(p.x - s.x) < .7 && Math.abs(p.z - s.z) < .7); return { N: s.reading, state: a && a.state, result: a && a.result }; })); }
+    check('v3 scale: an apple on the scale weighs 0.32 N (Moon), 1.96 N (Earth), 5.89 N (3× Earth)', sn === 'scale' && rd[0].N === .32 && rd[1].N === 1.96 && rd[2].N === 5.89, { sn, rd });
+    check('v3 scale: even at 3× Earth the resting apple is not crushed', rd.every((r) => r.state === 'rest') && rd[2].result !== 'split' && rd[2].result !== 'splat', rd);
+    await pg.screenshot({ path: path.join(SHOTS, 'moon-v3-gravity-playground.png') });
+    // 5. a rubber ball bounces
+    await pg.evaluate(() => __w.setGravityMode(__w.WORLDS.moon, 1)); await T(10.7, 11, Math.PI); await waitFor(pg, () => __w.near === 'balls', undefined, 3000); const bn = await pg.evaluate(() => __w.near + (__w.held ? ' (holding ' + __w.held.kind + ')' : '')); await E();
+    await T(15.5, 12.6, 0); await sleep(150); await E(); let bounced = false;
+    for (let i = 0; i < 40; i++) { await sleep(60); const b2 = await pg.evaluate(() => { const b = __w.WORLDS.moon.props.filter((p) => p.kind === 'ball').pop(); return b ? { vy: b.vy, st: b.state } : { vy: 0, st: 'none' }; }); if (b2.vy > .5 && b2.st === 'fall') bounced = true; }
+    check('v3 ball: the rubber ball bounces back up after it lands', bn === 'balls' && bounced, { bn, bounced });
+    // 6. the press: gentle springs back, firm bruises, crushing flattens; reload and repeat
+    const press = async (force) => { await T(16.85, 15.6, Math.PI); await sleep(200); let f = await pg.evaluate(() => __w.WORLDS.moon.gp.press.force); while (f !== force) { await E(); f = await pg.evaluate(() => __w.WORLDS.moon.gp.press.force); }
+      await T(19.95, 15.6, Math.PI); await sleep(200); const n = await pg.evaluate(() => __w.near); await E(); await waitFor(pg, () => __w.WORLDS.moon.gp.press.state === 'done', undefined, 8000); await sleep(400);
+      const r = await pg.evaluate(() => { const p = __w.WORLDS.moon.gp.press; return { n: null, last: __w.WORLDS.moon.pressLast, sy: +p.apple.userData.body.scale.y.toFixed(2), crushed: !!p.crushed, bruised: !!p.bruised, label: document.querySelector('#prompt').innerText }; }); r.n = n; return r; };
+    const g1 = await press(0); const g2 = await press(1);
+    check('v3 press: a gentle squeeze leaves the apple whole (it springs back)', g1.n === 'press-go' && g1.last === 'gentle' && g1.sy > .97 && !g1.crushed && !g1.bruised, g1);
+    check('v3 press: a firm squeeze dents and bruises it', g2.last === 'firm' && g2.bruised && g2.sy < .9, g2);
+    await E(); await waitFor(pg, () => __w.WORLDS.moon.gp.press.state === 'ready', undefined, 5000);
+    const g3 = await press(2);
+    check('v3 press: a crushing squeeze flattens it (SPLAT), whatever the gravity', g3.last === 'crushing' && g3.crushed && g3.sy < .3 && /Load a fresh apple/.test(g3.label), g3);
+    await pg.screenshot({ path: path.join(SHOTS, 'moon-v3-press.png') });
+    await E(); const rl = await waitFor(pg, () => __w.WORLDS.moon.gp.press.state === 'ready' && __w.WORLDS.moon.gp.press.apple.userData.body.scale.y === 1, undefined, 5000);
+    check('v3 press: "Load a fresh apple" resets it, free, for more tries', rl);
+    // 7. rocks: find one by walking, carry it to the Sample Lab, see it magnified
+    await T(-13.5, -14.5, Math.PI); await sleep(250); const rk = await walkTo(-16, -17, 'prop');
+    const rl1 = await pg.evaluate(() => document.querySelector('#prompt').innerText); await E();
+    const held = await pg.evaluate(() => __w.held && { kind: __w.held.kind, type: __w.held.rtype, id: __w.held.rid });
+    check('v3 rocks: walking up to a rock on the dark plain offers "Pick up the rock sample" (its kind isn\'t given away)', rk && /Pick up the rock sample/.test(rl1) && held && held.kind === 'rock', { rk, rl1, held });
+    await T(4.6, 12.4, Math.PI); await sleep(200); const bk = await walkTo(4.6, 8.2, 'bench'); await E(); const c1 = await card();
+    check('v3 rocks: carrying it to the Sample Lab and pressing USE magnifies it and shows what you can see', bk && /Mare basalt/.test(c1) && /vesicles/.test(c1) && (await pg.evaluate(() => !!__w.WORLDS.moon.lab.shown && !!__w.WORLDS.moon.lab.rack.basalt)), c1.slice(0, 120));
+    await pg.screenshot({ path: path.join(SHOTS, 'moon-v3-sample-lab.png') }); await closeCard();
+    for (const id of ['a2', 'c1']) { const sp = await pg.evaluate((id) => __w.ROCK_SPOTS.find((r) => r[0] === id), id); await T(sp[2], sp[3] + 1, Math.PI); await sleep(250); await E(); await T(4.6, 9.6, Math.PI); await sleep(250); await E(); await sleep(150); }
+    const c3 = await card(); const rocks = await pg.evaluate(() => ({ saved: [...__w.SAVE.moon.rocks], rack: Object.keys(__w.WORLDS.moon.lab.rack).sort() }));
+    check('v3 rocks: anorthosite and breccia too; all three kinds earns Rock Hound', /Impact breccia/.test(c3) && /Rock Hound/.test(c3) && rocks.saved.length === 3 && rocks.rack.join() === 'anorthosite,basalt,breccia', rocks);
+    await closeCard();
+    // 8. Apollo Evidence Trail: discover by doing, then read the optional board
+    await T(-11, 9.4, -Math.PI / 2); await sleep(200); for (const [x, z] of [[-13, 9.7], [-15, 10.6], [-17.4, 11.5]]) await walkTo(x, z, null, 6000); await sleep(300);
+    const pc = await pg.evaluate(() => ({ clues: [...__w.SAVE.moon.clues], prints: __w.WORLDS.moon.printN, toast: document.querySelector('#toast').innerText }));
+    check('v3 Apollo: walking the bootprint trail, your own prints stay too (clue found)', pc.clues.includes('prints') && pc.prints > 12 && /own prints/.test(pc.toast), pc);
+    await T(-13.6, 15.6, 0); await walkTo(-16.6, 14.2, 'flag'); await E(); await sleep(400); const a0 = await pg.evaluate(() => __w.WORLDS.moon.apollo.flag.amp); await sleep(3000); const a3 = await pg.evaluate(() => __w.WORLDS.moon.apollo.flag.amp);
+    check('v3 Apollo: twisting the flagpole sets the flag swinging, and with no air it is still swinging 3 s later', a0 > .15 && a3 > .08, { a0, a3 });
+    await T(-13.6, 18, 0); await walkTo(-16.6, 16.4, 'flag-rod'); await E(); const rod = await pg.evaluate(() => __w.WORLDS.moon.apollo.flag.rod);
+    check('v3 Apollo: pulling the top rod in lets the flag droop (the rod is what held it out)', rod === 0);
+    await pg.screenshot({ path: path.join(SHOTS, 'moon-v3-apollo-flag.png') });
+    await T(-11.6, 3.6, 0); await walkTo(-14.6, 6.2, 'camera'); await E(); const t1 = await pg.evaluate(() => document.querySelector('#toast').innerText); await E(); const t2 = await pg.evaluate(() => document.querySelector('#toast').innerText);
+    check('v3 Apollo: two photos: short exposure (no stars) and long exposure (stars, ground washed out)', /stars are too dim/.test(t1) && /faint stars appear/.test(t2) && (await pg.evaluate(() => __w.SAVE.moon.clues.includes('camera'))), { t1, t2 });
+    await pg.screenshot({ path: path.join(SHOTS, 'moon-v3-apollo-camera.png') });
+    await T(-20.6, 2.6, 0); await walkTo(-23.4, 5.4, 'lro'); await E(); const lc = await pg.evaluate(() => document.querySelector('#card').innerHTML);
+    check('v3 Apollo: the view from orbit is clearly a diagram, not a photo, and credits NASA/GSFC/ASU', /not the photograph/.test(lc) && /NASA\/GSFC\/Arizona State University/.test(lc) && /<img/.test(lc));
+    await closeCard();
+    await T(-15.6, 9.4, 0); await walkTo(-21.6, 10.6, 'plaque'); await E(); const pq = await card();
+    check('v3 Apollo: the plaque replica and Apollo 11 history (July 20, 1969; Eagle; Collins in orbit)', /WE CAME IN PEACE/.test(pq) && /July 20, 1969/.test(pq) && /Collins/.test(pq) && /recreation/.test(pq));
+    await closeCard();
+    await T(-7.6, 9.2, 0); await walkTo(-10.6, 7.2, 'evidence'); const bl = await pg.evaluate(() => document.querySelector('#prompt').innerText); await E(); const ev = await pg.evaluate(() => document.querySelector('#card').innerHTML);
+    check('v3 Apollo: the Evidence board lists all 4 clues you found, each with what you saw and why', /4\/4 clues/.test(bl) && (ev.match(/<details>/g) || []).length === 5 && /What you saw/.test(ev), bl);
+    check('v3 Apollo: real history is accurate: the hammer-feather drop was from about 1.6 m', /about 1\.6 m/.test(ev) && /David Scott/.test(ev));
+    await closeCard();
+    // the drop tower's own "why" was corrected too
+    await T(-1.6, 8.7, Math.PI); await sleep(250); await E(); const dw = await pg.evaluate(() => document.querySelector('#card').innerHTML);
+    check('v3 drop tower: its explanation now says Scott released them from about 1.6 m (the tower is 6 m to make it easier to watch)', /about 1\.6 m/.test(dw) && /6 m tall/.test(dw)); await closeCard();
+    await pg.evaluate(() => { __w.setMode('high'); __w.teleport(-14, 10.5, -1.2); }); await sleep(1500); await pg.screenshot({ path: path.join(SHOTS, 'moon-v3-apollo-trail.png') });
+    perfLog.push(['desktop moon v3 Apollo trail', await pg.evaluate(() => __w.perf())]);
+    await pg.evaluate(() => { __w.teleport(13, 4, 0); }); await sleep(1500); perfLog.push(['desktop moon v3 Gravity Playground', await pg.evaluate(() => __w.perf())]);
+    // 9. saved progress survives a reload; rocks don't respawn; only the prototype key is used
+    const before = await pg.evaluate(() => JSON.parse(localStorage.getItem('sqcw1.proto')).moon);
+    await pg.goto(URL.replace('#wtest-fresh', '#wtest')); await sleep(1500);
+    const after = await pg.evaluate(() => ({ moon: __w.SAVE.moon, rocksLeft: __w.WORLDS.moon.props.filter((p) => p.kind === 'rock').map((p) => p.rid), rack: Object.keys(__w.WORLDS.moon.lab.rack).length, keys: Object.keys(localStorage) }));
+    check('v3 save: rocks, clues and Moon progress come back after a reload; collected rocks stay collected', after.moon.rocks.length === 3 && after.moon.clues.length === 4 && !after.rocksLeft.some((r) => before.rocks.includes(r)) && after.rack === 3, { before, after: after.moon });
+    check('v3 save: still only the prototype\'s own key', after.keys.length === 1 && after.keys[0] === 'sqcw1.proto', after.keys);
+    check('v3: no page errors', errs.length === 0, errs);
+    await ctx.close();
+  }
 
   // ---------------- an older prototype save still loads; the game's saves stay untouched ----------------
   {
@@ -408,6 +556,20 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     await pg.screenshot({ path: path.join(SHOTS, 'iphone13-moon-drop.png') });
     const pl = await waitFor(pg, () => __w.drop.state === 'landed', undefined, 8000);
     check('iPhone: USE at the drop tower drops both; they land together', pl && (await pg.evaluate(() => __w.drop.landT[0] === __w.drop.landT[1])));
+    // WORLDv3 on the phone: walk to the gravity dial with the joystick, turn it with USE, take an apple, put it down
+    await pg.evaluate(() => __w.teleport(7.6, 14, Math.PI / 2)); await sleep(400);
+    await touch('touchStart', [[80, 640, 12]]); await touch('touchMove', [[80, 590, 12]]);
+    const dialNear = await waitFor(pg, () => __w.near === 'dial', undefined, 8000); await touch('touchEnd', []); await sleep(300);
+    const uc4 = await pg.evaluate(() => { const r = document.querySelector('#bUse').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    const m0 = await pg.evaluate(() => __w.WORLDS.moon.gp.mode); await touch('touchStart', [[uc4[0], uc4[1], 13]]); await sleep(80); await touch('touchEnd', []); await sleep(300);
+    check('iPhone v3: the joystick walks to the gravity dial and USE turns it', dialNear && (await pg.evaluate((m0) => __w.WORLDS.moon.gp.mode === (m0 + 1) % 3, m0)));
+    await pg.evaluate(() => __w.teleport(13.4, 7.9, Math.PI)); await sleep(400);
+    await touch('touchStart', [[uc4[0], uc4[1], 14]]); await sleep(80); await touch('touchEnd', []); await sleep(300);
+    const hasApple = await pg.evaluate(() => !!__w.held);
+    await touch('touchStart', [[uc4[0], uc4[1], 15]]); await sleep(80); await touch('touchEnd', []); await sleep(300);
+    check('iPhone v3: USE at the crate takes an apple, and USE again puts it down', hasApple && (await pg.evaluate(() => !__w.held)));
+    await sleep(600); await pg.screenshot({ path: path.join(SHOTS, 'iphone13-moon-v3-playground.png') });
+    perfLog.push(['iPhone 13 moon v3 playground', await pg.evaluate(() => __w.perf())]);
     check('iPhone: no page errors', errs.length === 0, errs);
     await ctx.close();
   }
