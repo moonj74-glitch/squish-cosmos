@@ -233,6 +233,11 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
   - When adding picture text, leave about 10% spare width.
 - **`test-v62-saves.js` S5 updated for GitHub #15:** "New player" now writes the current player's queued save first (`switchPlayer` → `flushSaves`), so the welcome screen waits for the save lock. The test checks that the switch waits, then releases the lock before typing the new name. Before this update, the test timed out at line 143 and S6–S10 never ran.
 
+**World prototype (Nov 7, 2026, branch `claude/world-prototype`, draft PR; not merged, not deployed)**
+- `prototype/world/index.html` (+ a copy of `three.min.js`): an isolated 3D neighbourhood with a follow camera (High 13 m / Close 5 m), walking, jumping, collisions, a walk-in Star Nursery, and a Star Forge where gas mass decides the star (brown dwarf → blue giant). Its first real star hatches a Starling pet. It saves only under `sqcw1.proto` and is outside the deploy folder. See `prototype/world/README.md`.
+- Test: `node tools/test-world-proto.js` (46 checks: desktop plus emulated iPhone 13 multi-touch; screenshots in `prototype/world/screenshots/`). It is not in `run-all.sh`, because it is separate from the game.
+- Jason decides after an iPhone playtest whether this direction extends to the rest of the game. Do not convert the eight orbits without that decision.
+
 **Save Code:** base64 JSON of one player's state. It moves a save between devices or hosts (and between Safari and the iOS Home Screen app, which have separate storage). Any save-format change must stay backward compatible: old Save Codes must import cleanly (`decodeSave`, then `save('create')` as a new player).
 
 **Test hook:** add `#sctest` to the URL to expose `window.__sc`. It has S, Q, ALLQ, ALLC, squish, HUMANS, AR, BOSS_CAST, arenaTeardown, arResume, G, and (v6.2) flushSaves, reg, readRec, recList, PID, PAUSED, SAFE, probeMount, probeAdvance and more. Tests that read storage must `await __sc.flushSaves()` first: saves are asynchronous since v6.2.
