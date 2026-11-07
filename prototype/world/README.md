@@ -101,7 +101,7 @@ Walls, roofs and tree tops between the camera and the captain fade out, so you c
 
 ## Tested (automated, actually run)
 
-`node tools/test-world-proto.js` (46 checks, all passing) drives the real page in headless Chromium 141 with software WebGL (SwiftShader).
+`node tools/test-world-proto.js` (83 checks, all passing on Nov 7, 2026: the original 46 plus 37 for the Moon Base) drives the real page in headless Chromium 141 with software WebGL (SwiftShader).
 
 - **Desktop, 960×600:**
   - Walking, jumping, and collisions (a tree blocks you; you can stand on and jump up rock steps).
@@ -112,17 +112,38 @@ Walls, roofs and tree tops between the camera and the captain fade out, so you c
   - The 60 Sun-mass limit, the egg hatching the Starling, the Star Log 5/5 and the Star Forger bonus.
   - Petting, wall fading, retro pixels, and that only the `sqcw1.proto` key is written.
   - No page errors.
+- **Moon Base (desktop):**
+  - The rocket boards, lifts off with the captain and pets hidden aboard, and lands. Both pets arrive exactly once each, visible and nearby, and the camera mode is kept.
+  - Moon gravity is exactly 1/6 of home. The same jump measured 9.2 m on the Moon against 1.5 m at home, and stays in the air more than twice as long.
+  - The Close camera works on the Moon too.
+  - A real running moon-jump lands on the 5 m mesa and walking over collects crystal 1. Crystal 2 is collected on the top pillar.
+  - Walking off the 6.5 m pillar, or a short hop at the mesa wall, lands safely with no loss and no failure screen.
+  - The high crystal can't be reached from the ground but can from the crater's peak; all three pay exactly 60 ✦.
+  - Drop tower:
+    - The hammer and feather are at the same height at every sample and land at the same moment, after 1.73 s, which is √(2h/g).
+    - There's a short reaction and no card.
+    - Lifting them back is free, and three drops cost nothing.
+    - The Why? sign opens only when asked.
+  - The pets can be petted on the Moon.
+  - The rocket home lands everyone at the neighbourhood pad. Gravity is back to 24 m/s², with the same jump height as before.
+  - A second round trip works, with no pet duplicated or left behind.
+- **Old save and game-save isolation:**
+  - A prototype save from before the Moon Base loads (stardust, Star Log, Starling).
+  - Moon progress is added to the same key, keeping the old fields, and survives a reload.
+  - Planted game keys (`sqc2.reg`, `squishCosmos.players`) are left exactly as they were.
 - **Emulated iPhone 13 (Playwright profile, real multi-touch events through CDP):**
   - The touch controls show, at 44 px or more.
   - The joystick walks, and a second finger turns the camera at the same time.
   - Letting go stops the captain, and pinch zooms.
   - JUMP jumps and 🎥 switches camera mode.
   - Walking in with the joystick enters the Nursery, and USE at a tap feeds the cloud.
+  - On the Moon: USE at the rocket flies there, a held JUMP goes over 6 m, the joystick walks, and USE at the drop tower drops both objects, which land together.
   - No page errors.
 
 **Performance seen here** (software rendering on the CPU, so far slower than any phone GPU; useful only for comparing scenes):
-- **Frame rate:** 8–16 fps.
-- **Draw calls and triangles:** 64–156 draw calls and 11–19 thousand triangles.
+- **Frame rate:** 8–18 fps.
+- **Draw calls and triangles:** 63–156 draw calls and 11–19 thousand triangles.
+- **The Moon Base** is the lightest outdoor scene: 76 draw calls on the phone, about 92–98 on desktop, and 11.7–14.7 thousand triangles. Its boulders are drawn as two instanced meshes.
 
 The prototype lowers its render size by itself if frames average over 34 ms.
 

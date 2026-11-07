@@ -700,7 +700,7 @@ function tick(dt){if(busy)return;
    toast(n===3?'All three Moon crystals! +40 ✦. You are a Moon Hopper.':`Moon crystal ${n} of 3! +10 ✦`,4200);setLoc();}
   else{SAVE.dust+=1;SFX.coin();}$('#dust').textContent=SAVE.dust;persist();}}
  // nearest usable thing
- near=null;let best=1e9;for(const it of W.items){const dx=P.x-it.x,dz=P.z-it.z,d=Math.hypot(dx,dz);if(d<it.r&&d<best){best=d;near=it;}}
+ near=null;let best=1e9;for(const it of W.items){const dx=P.x-it.x,dz=P.z-it.z,d=Math.hypot(dx,dz),score=d+(it.id==='pet'?3:0);if(d<it.r&&score<best){best=score;near=it;}} // machines, doors and rockets win over petting
  if(usePressed&&near&&near.ok()){near.act();}usePressed=false;
  if(W.forge)stepForge(W.forge,W,dt,performance.now()/1000);
  if(W.drop)stepDrop(W,dt);}
