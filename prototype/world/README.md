@@ -1,4 +1,4 @@
-# Squish Cosmos world prototype (SQUISH-COSMOS WORLDv1)
+# Squish Cosmos world prototype (SQUISH-COSMOS WORLDv1 + WORLDv2 Moon Base)
 
 A separate, playable test of a 3D Squish Cosmos world, with an explore → experiment → reward loop. It is **not** part of the game:
 
@@ -35,6 +35,19 @@ The game's 55 lessons, 244 questions, 165 transfer checks, creatures, saves, rew
    - Each new star type goes into the **Star Log** shelf and the gauge's colour bar, and pays ✦.
    - Making all five types earns "Star Forger" and +100 ✦.
    - Press Use next to your pets to pet them.
+6. **Fly to the Moon Base (WORLDv2).** Use the rocket on the neighbourhood launch pad. It lifts off with you and your pets aboard and lands on the Moon. The Moon rocket flies everyone home.
+   - **Feel the gravity.** The Moon pulls exactly 1/6 as hard as the neighbourhood, with the same jump button. A full jump goes about 6 times higher (about 9 m instead of 1.5 m) and you float down slowly. Back home, the original physics return exactly.
+   - **Three Moon crystals**, each with a light beam, and each needs a different way to use the low gravity:
+     - one on top of a 5 m mesa;
+     - one at the top of a path of rock pillars (2, 3.5, 5 and 6.5 m);
+     - one floating high above the big crater's central peak, which only a full jump from the peak can reach.
+     There's no order and no tutorial. A missed jump just lands you safely on the ground, and nothing is lost. All three earn "Moon Hopper" (+10 each, +30 bonus).
+   - **Lunar Drop Tower.** Press Use at the console to release a hammer (1.32 kg) and a feather (0.03 kg) together from 6 m.
+     - They fall side by side and land with one thunk at the same moment, after 1.7 s.
+     - Press Use again to lift them back up, then drop them again as often as you like, for free.
+     - A short line under the top bar says what happened. There's no card, question or required reading.
+     - The **Why? (optional)** sign explains it, with a "Model vs reality" note.
+   - The location label under the top bar always reads where you are: Neighbourhood, Star Nursery, or "Moon Base · gravity ⅙ · ◆ n/3".
 
 ## Controls
 
@@ -42,7 +55,7 @@ The game's 55 lessons, 244 questions, 165 transfer checks, creatures, saves, rew
 |---|---|---|
 | Walk | drag anywhere on the left 45% of the screen (a joystick appears under your thumb) | W A S D or arrow keys |
 | Jump | **JUMP** (hold for a higher jump) | Space (hold for higher) |
-| Use (taps, lever, Clear, Star Log, pets) | **USE** (lights up green when something is in reach) | E or Enter |
+| Use (taps, lever, Clear, Star Log, pets, rockets, drop tower) | **USE** (lights up green when something is in reach) | E or Enter |
 | Turn the camera | drag on the right side (works while the left thumb walks) | drag with the mouse, or the , and . keys |
 | Zoom | pinch with two fingers on the right side | mouse wheel, or - and = |
 | Camera mode | 🎥 button: **High** (13 m, above) ↔ **Close** (5 m, behind, swings round behind you as you walk) | C |
@@ -66,6 +79,13 @@ Walls, roofs and tree tops between the camera and the captain fade out, so you c
   - Collapse takes hundreds of thousands of years, not 3 seconds.
   - One clump makes one star here.
 - **Brown dwarfs:** the explanation also notes that heavier ones briefly fuse a little deuterium.
+- **Moon gravity.** The game's gravity is tuned for fun: the neighbourhood uses 24 m/s², stronger than Earth's real 9.81, so jumps feel snappy. The Moon Base uses exactly 1/6 of that (`GRAV_MOON = GRAV_HOME / 6`), the same ratio as the real Moon (1.62 vs 9.81 m/s²).
+  - With the same jump speed, jumps go 6 times higher.
+  - The captain falls a little faster than he rises in both places (a game-feel tweak), so the 1/6 ratio holds for both.
+- **Drop tower.**
+  - Each object's acceleration is computed as its weight divided by its mass, so 1.32 kg and 0.03 kg get the identical value and land together. There's no air on this Moon.
+  - The optional card gives the times: 1.7 s here, 0.7 s with neighbourhood gravity, about 2.7 s on the real Moon.
+  - It mentions the Apollo 15 hammer-and-feather demonstration (1971).
 
 ## Files
 
@@ -117,20 +137,18 @@ The prototype lowers its render size by itself if frames average over 34 ms.
 
 ## Known limits (prototype scope)
 
-- One neighbourhood, and only the Nursery can be entered.
+- Two outdoor places (the neighbourhood and the Moon Base) and one interior (the Nursery). Nothing else can be entered.
 - The camera fades blocking walls instead of moving in front of them.
 - Pets don't pathfind. They slide around obstacles, and jump to you if they fall more than 14 m behind.
 - Stardust and the Starling stay in this prototype and do not carry over to the game.
 
 ## iPhone playtest (when Jason chooses)
 
-This folder has to be on the web for an iPhone to open it. The simplest way that leaves the real game alone:
+This folder has to be on the web for an iPhone to open it. GPT publishes the approved GitHub commit to the temporary playtest address. Claude Code does not deploy it. squishcosmos.netlify.app does not change.
 
-1. On a computer, unzip `squish-cosmos-world-prototype.zip`. It holds just this folder's `index.html` and `three.min.js`, without this README or the screenshots.
-2. Go to **app.netlify.com/drop** while signed in to Netlify, and drag the `world` folder onto the page.
-   - This makes a **new, separate** Netlify site with its own address. squishcosmos.netlify.app does not change.
-   - The new address is public to anyone who has it.
-3. Open the new address on the playtest iPhone in Safari.
+1. Open the playtest address on the iPhone in Safari.
+2. Make sure the page is the new version: the Moon rocket is labelled "🚀 To the Moon Base".
+3. Play.
 4. Try these steps in order and note what happened at each:
    1. Read the first tip. Walk with the left thumb and look around with the right thumb.
    2. Switch the camera with 🎥 and decide which camera feels better.
@@ -140,10 +158,13 @@ This folder has to be on the web for an iPhone to open it. The simplest way that
    6. Watch the egg hatch.
    7. Try to fill the Star Log (all five).
    8. Walk back outside with the pets.
+   9. Use the rocket on the launch pad to fly to the Moon Base.
+   10. Try a big jump, collect the three Moon crystals, and miss some jumps on purpose.
+   11. Drop the hammer and feather a few times. Open "Why?" only if curious.
+   12. Fly home and jump again: does home gravity feel normal?
 5. Report back:
    - Did anything feel slow or jerky?
    - Was anything hard to tap?
    - Did the camera ever hide the captain?
    - Did the explanations make sense?
-   - Would she want more of the game to work this way?
-6. To take it down afterwards: in Netlify, open that new site, then **Site configuration → Delete this site**.
+   - Would the player want more of the game to work this way?

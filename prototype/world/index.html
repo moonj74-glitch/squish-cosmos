@@ -18,11 +18,13 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .hud{position:fixed;z-index:5;display:flex;gap:8px;align-items:center}
 #hudL{top:calc(10px + var(--sat));left:calc(10px + var(--sal))}
 #hudR{top:calc(10px + var(--sat));right:calc(10px + var(--sar))}
+#hudLoc{top:calc(60px + var(--sat));left:calc(10px + var(--sal))}
+#loc{font-size:.85rem;min-height:32px;padding:4px 10px}
 .chip{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;display:flex;gap:6px;align-items:center;min-height:40px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .chip.btn{min-width:44px;min-height:44px;justify-content:center}
 .chip.btn[aria-pressed=true]{border-color:var(--mint);color:#cbffea}
 .chip .ic{font-size:1.05rem}
-#toast{position:fixed;z-index:6;left:50%;top:calc(64px + var(--sat));transform:translateX(-50%);max-width:min(92vw,460px);background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:10px 14px;font-weight:700;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast{position:fixed;z-index:6;left:50%;top:calc(104px + var(--sat));transform:translateX(-50%);max-width:min(92vw,460px);background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:10px 14px;font-weight:700;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
 #prompt{position:fixed;z-index:5;left:50%;bottom:calc(24px + var(--sab));transform:translateX(-50%);background:var(--panel);border:2px solid var(--mint);border-radius:999px;padding:8px 16px;font-weight:800;display:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #prompt kbd{background:var(--mint);color:#0b2a20;border-radius:6px;padding:1px 7px;margin-right:6px;font:800 .9rem system-ui}
@@ -75,6 +77,7 @@ body.touch #tc{display:block}
  <span class="chip" title="Star types made in the Star Forge"><span class="ic">★</span><span id="stars">0/5</span></span>
  <span class="proto">World prototype</span>
 </div>
+<div class="hud" id="hudLoc"><span class="chip" id="loc" aria-live="polite">Neighbourhood</span></div>
 <div class="hud" id="hudR">
  <button class="chip btn" id="bCam" aria-pressed="false" title="Camera: high follow or close behind (C)"><span class="ic">🎥</span><span id="camLbl">High</span></button>
  <button class="chip btn" id="bPix" aria-pressed="false" title="Retro pixels (P)">▦</button>
@@ -117,11 +120,13 @@ if(TOUCH)document.body.classList.add('touch');
 
 /* ---------- prototype-only save (its own key; never reads or writes the game's sqc2.* or squishCosmos.* keys) ---------- */
 const SKEY='sqcw1.proto';
-let SAVE={dust:0,stars:{},hatched:false,starlingColor:null,sound:true};
+let SAVE={dust:0,stars:{},hatched:false,starlingColor:null,sound:true,moon:{got:[],drops:0}};
 if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKEY)||'null');if(r&&typeof r==='object'){
  SAVE.dust=Math.max(0,Math.min(1e6,+r.dust||0));SAVE.hatched=!!r.hatched;SAVE.sound=r.sound!==false;
  if(typeof r.starlingColor==='string'&&/^#[0-9a-f]{6}$/i.test(r.starlingColor))SAVE.starlingColor=r.starlingColor;
- if(r.stars&&typeof r.stars==='object')for(const k of ['bd','rd','sun','white','blue'])if(r.stars[k])SAVE.stars[k]=Math.min(9999,+r.stars[k]||0);}}catch(e){}}
+ if(r.stars&&typeof r.stars==='object')for(const k of ['bd','rd','sun','white','blue'])if(r.stars[k])SAVE.stars[k]=Math.min(9999,+r.stars[k]||0);
+ // Moon Base progress (added in WORLDv2; older prototype saves simply don't have it)
+ if(r.moon&&typeof r.moon==='object'){SAVE.moon.drops=Math.max(0,Math.min(1e6,Math.floor(+r.moon.drops||0)));if(Array.isArray(r.moon.got))SAVE.moon.got=[...new Set(r.moon.got.filter(x=>['mA','mB','mC'].includes(x)))];}}}catch(e){}}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
 
 /* ---------- sound (tiny synth; starts on the first tap or key) ---------- */
@@ -133,7 +138,10 @@ const SFX={jump:()=>tone(330,.18,'square',.05,1.8),coin:()=>{tone(988,.08,'squar
  gas:()=>{tone(180,.7,'sawtooth',.03,.6);tone(90,.7,'triangle',.05,.8);},lever:()=>tone(140,.25,'square',.06,.5),
  ignite:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.9,'triangle',.07,1,i*.09));},fizzle:()=>{tone(220,.8,'sine',.08,.35);},
  hatch:()=>{[784,988,1175,1568].forEach((f,i)=>tone(f,.25,'square',.04,1,i*.08));},pet:()=>{tone(660,.12,'sine',.08,1.3);tone(880,.15,'sine',.06,1,.1);},
- door:()=>tone(440,.3,'triangle',.06,.7),vent:()=>tone(300,.6,'sawtooth',.03,.3)};
+ door:()=>tone(440,.3,'triangle',.06,.7),vent:()=>tone(300,.6,'sawtooth',.03,.3),
+ launch:()=>{tone(90,1.1,'sawtooth',.06,2.4);tone(180,1.1,'triangle',.04,3);},land:()=>{tone(260,.5,'triangle',.05,.4);},
+ crystal:()=>{[880,1175,1568,2093].forEach((f,i)=>tone(f,.3,'sine',.06,1,i*.07));},release:()=>tone(1200,.08,'square',.04,.7),
+ thunk:()=>{tone(85,.35,'square',.09,.5);tone(170,.25,'triangle',.06,.6);},lift:()=>tone(220,.8,'triangle',.03,1.8)};
 
 /* ---------- renderer and camera ---------- */
 const canvas=$('#c');
@@ -164,7 +172,7 @@ function blob(r){const m=new T.Mesh(new T.CircleGeometry(r,20),new T.MeshBasicMa
 function eye(r){const g=new T.Group();mesh(new T.SphereGeometry(r,12,10),mat(0x1a1030),0,0,0,g);mesh(new T.SphereGeometry(r*.36,8,6),new T.MeshBasicMaterial({color:0xffffff}),r*.3,r*.35,r*.72,g);return g;}
 
 /* ---------- a world (one scene) with its colliders and things to use ---------- */
-function newWorld(name){return {name,scene:new T.Scene(),boxes:[],circles:[],items:[],fade:[],triggers:[],sparkles:[],anim:[],bound:null,spawn:{x:0,z:0,f:0}};}
+function newWorld(name){return {name,scene:new T.Scene(),boxes:[],circles:[],items:[],fade:[],triggers:[],sparkles:[],anim:[],fx:[],bound:null,spawn:{x:0,z:0,f:0}};}
 function solid(W,w,h,d,m,x,z,y0=0,opts={}){const o=mesh(new T.BoxGeometry(w,h,d),m,x,y0+h/2,z,opts.parent||W.scene);
  if(opts.collide!==false)W.boxes.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,y0,top:y0+h});if(opts.fade)W.fade.push(o);return o;}
 function pillar(W,r,top,x,z){W.circles.push({x,z,r,top});}
@@ -214,6 +222,15 @@ function sky(W,bg,fogc,near,far){const s=W.scene;s.background=new T.Color(bg);s.
  const n=700,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*TAU,v=Math.random()*.9+.06,r=200;pos[i*3]=Math.cos(u)*Math.cos(v*PI/2)*r;pos[i*3+1]=Math.sin(v*PI/2)*r;pos[i*3+2]=Math.sin(u)*Math.cos(v*PI/2)*r;}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));const st=new T.Points(geo,new T.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,fog:false}));s.add(st);return st;}
 
+/* ---------- rockets (one on each launch pad; both can be boarded) ---------- */
+function makeRocket(W,x,z,y=.3){const s=W.scene,rk=new T.Group();rk.position.set(x,y,z);s.add(rk);
+ const add=m=>{rk.add(m);W.fade.push(m);return m;};
+ add(mesh(new T.CylinderGeometry(.55,.65,2.6,20),fmat(0xf2f0f8),0,1.6,0));add(mesh(new T.ConeGeometry(.55,1.1,20),fmat(0xff7fbf),0,3.45,0));
+ for(let i=0;i<3;i++){const f=add(mesh(new T.BoxGeometry(.12,.8,.7),fmat(0xff7fbf),0,.55,0));f.rotation.y=i/3*TAU;f.translateZ(.55);}
+ mesh(new T.CircleGeometry(.26,16),new T.MeshBasicMaterial({color:0x5aaeff}),0,2.2,.56,rk);
+ const fl=glow(0xffb05a,2.2,0);fl.position.set(0,-.1,0);rk.add(fl);rk.userData.flame=fl;
+ W.circles.push({x,z,r:.8,top:9});W.rocket=rk;return rk;}
+
 /* ---------- the neighbourhood ---------- */
 function buildOutdoor(){const W=newWorld('outdoor'),s=W.scene;
  sky(W,0x170f42,0x2a1f5e,38,120);
@@ -235,9 +252,8 @@ function buildOutdoor(){const W=newWorld('outdoor'),s=W.scene;
  const hl=label('Home',{border:'#45d6a6'});hl.position.set(-10,4.1,22);s.add(hl);
  // launch pad and rocket
  mesh(new T.CylinderGeometry(2.4,2.5,.3,32),mat(0x9aa3c2),10,.15,22,s);W.circles.push({x:10,z:22,r:2.4,top:.3});
- const rk=new T.Group();rk.position.set(10,.3,22);s.add(rk);mesh(new T.CylinderGeometry(.55,.65,2.6,20),mat(0xf2f0f8),0,1.6,0,rk);mesh(new T.ConeGeometry(.55,1.1,20),mat(0xff7fbf),0,3.45,0,rk);
- for(let i=0;i<3;i++){const f=mesh(new T.BoxGeometry(.12,.8,.7),mat(0xff7fbf),0,.55,0,rk);f.rotation.y=i/3*TAU;f.translateZ(.55);}
- mesh(new T.CircleGeometry(.26,16),new T.MeshBasicMaterial({color:0x5aaeff}),0,2.2,.56,rk);W.circles.push({x:10,z:22,r:.8,top:5});
+ makeRocket(W,10,22);const ml=label('🚀 To the Moon Base',{border:'#9ad7ff',h:.5});ml.position.set(10,5,22);s.add(ml);
+ W.items.push({id:'rocket',x:10,z:24.4,r:2.2,label:()=>'Board the rocket to the Moon Base',ok:()=>true,act:()=>travel('moon')});
  // lamps along the path
  for(let z=18;z>=-10;z-=7)for(const sx of[-2.4,2.4]){const x=sx;mesh(new T.CylinderGeometry(.08,.1,2.4,8),mat(0x3a2a8a),x,1.2,z,s);mesh(new T.SphereGeometry(.22,12,10),new T.MeshBasicMaterial({color:0xfff1c2}),x,2.5,z,s);const gg=glow(0xffe6a8,1.6,.75);gg.position.set(x,2.5,z);s.add(gg);W.circles.push({x,z,r:.18,top:2.5});}
  // alien trees (fade when the camera looks through them)
@@ -264,7 +280,7 @@ function buildOutdoor(){const W=newWorld('outdoor'),s=W.scene;
  const sp=[[0,16],[0,10],[0,4],[0,-2],[0,-8],[-7,22],[7,22],[13.6,4.6,2.4],[11.8,6.6,1.8],[-10,4],[-4,26],[15,14]];
  sp.forEach(([x,z,y=0],i)=>{const g=new T.Group();g.position.set(x,y+.9,z);s.add(g);const st=mesh(new T.OctahedronGeometry(.28,0),new T.MeshBasicMaterial({color:0xffd76a}),0,0,0,g);g.add(glow(0xffd76a,1.3,.8));W.sparkles.push({g,st,x,z,y:y+.9,got:false,id:i});});
  buildNurseryShell(W,0,-20);
- W.spawn={x:0,z:23,f:PI};
+ W.spawn={x:0,z:23,f:PI};W.entries=Object.assign(W.entries||{},{moon:{x:10,z:25.6,f:PI}});
  return W;}
 function buildNurseryShell(W,cx,cz){const s=W.scene,wallM=fmat(0xffd9ec),trimM=mat(0xff7fbf),H=4.2,hw=7,hd=6;
  const zf=cz+hd,zb=cz-hd,t=.5;
@@ -282,7 +298,7 @@ function buildNurseryShell(W,cx,cz){const s=W.scene,wallM=fmat(0xffd9ec),trimM=m
  const lb=label('★ Star Nursery',{border:'#ff7fbf'});lb.position.set(cx,5.2,zf+.6);s.add(lb);
  const beacon=glow(0x7dffd2,1.4,.9);beacon.position.set(cx,3.9,zf+.8);s.add(beacon);W.anim.push(t=>{beacon.position.y=3.9+Math.sin(t*3)*.18;beacon.material.opacity=.6+.3*Math.sin(t*3);});
  W.triggers.push({x0:cx-1.15,x1:cx+1.15,z0:zf-1.2,z1:zf-.2,go:'nursery'});
- W.door={x:cx,z:zf+1.4,f:0};}
+ W.door={x:cx,z:zf+1.4,f:0};W.entries=Object.assign(W.entries||{},{nursery:W.door});}
 
 /* ---------- the Star Nursery inside: the Star Forge ---------- */
 const MSUN=0.05; // one gas unit = 0.05 Sun-masses (kept as whole units, so sums are exact)
@@ -320,7 +336,7 @@ function buildNursery(){const W=newWorld('nursery'),s=W.scene;
  const ex=mesh(new T.PlaneGeometry(2.4,3),new T.MeshBasicMaterial({color:0x8fb8ff,transparent:true,opacity:.35}),0,1.5,7.25,s);ex.rotation.y=PI;
  const exl=label('Exit',{border:'#45d6a6',h:.5});exl.position.set(0,3.6,6.9);s.add(exl);
  W.triggers.push({x0:-1.15,x1:1.15,z0:6.9,z1:8,go:'outdoor'});
- W.spawn={x:0,z:5.4,f:PI};W.door={x:0,z:5.4,f:PI};
+ W.spawn={x:0,z:5.4,f:PI};W.door={x:0,z:5.4,f:PI};W.entries={outdoor:W.spawn};
 
  /* Star Forge chamber */
  const F={units:0,state:'idle',t:0,type:null,flows:[],lever:0,leverT:0,result:null,starMesh:null,hatchT:-1};
@@ -468,8 +484,102 @@ $('#card').addEventListener('click',e=>{if(e.target.closest('[data-c=close]'))hi
 let toastTimer=0;function toast(t,ms=3800){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),ms);}
 let hintOn=false;function hint(on){hintOn=on;}
 
+/* ---------- Moon Base: a low-gravity playground and the Lunar Drop Tower ---------- */
+const GRAV_HOME=24;          // the neighbourhood's (game-tuned) gravity, m/s²
+const GRAV_MOON=GRAV_HOME/6; // the Moon pulls 1/6 as hard, like the real Moon (1.62 vs 9.81 m/s²)
+function moonTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#8f8e9e';g.fillRect(0,0,128,128);
+ for(let i=0;i<700;i++){const v=Math.random();g.fillStyle=v<.55?'rgba(60,58,75,.3)':v<.9?'rgba(200,198,215,.3)':'rgba(255,255,255,.35)';const s=1+Math.floor(Math.random()*3);g.fillRect(Math.floor(Math.random()*128),Math.floor(Math.random()*128),s,s);}
+ for(let i=0;i<5;i++){const x=Math.random()*128,y=Math.random()*128,r=3+Math.random()*7;g.strokeStyle='rgba(60,58,75,.45)';g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();}
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.NearestFilter;t.colorSpace=T.SRGBColorSpace;return t;}
+function crater(W,x,z,r){const s=W.scene,rim=mesh(new T.TorusGeometry(r,Math.max(.25,r*.12),8,40),mat(0x9d9cae),x,0,z,s);rim.rotation.x=PI/2;rim.scale.z=.6;
+ const fl=mesh(new T.CircleGeometry(r*.96,36),mat(0x6f6e82),x,.014,z,s);fl.rotation.x=-PI/2;}
+function crystal(W,id,x,y,z){const g=new T.Group();g.position.set(x,y,z);W.scene.add(g);
+ const st=mesh(new T.OctahedronGeometry(.42,0),new T.MeshBasicMaterial({color:0x7dffd2}),0,0,0,g);st.scale.y=1.5;g.add(glow(0x7dffd2,2.2,.9));
+ const beam=mesh(new T.CylinderGeometry(.07,.07,y,8,1,true),new T.MeshBasicMaterial({color:0x7dffd2,transparent:true,opacity:.28,depthWrite:false,blending:T.AdditiveBlending}),x,y/2,z,W.scene);
+ const got=SAVE.moon.got.includes(id);g.visible=!got;beam.visible=!got;W.sparkles.push({g,st,beam,x,z,y,got,id,kind:'crystal'});}
+function makeHammer(){const g=new T.Group();mesh(new T.BoxGeometry(.36,.17,.17),new T.MeshLambertMaterial({color:0x8c96aa}),0,.085,0,g);
+ mesh(new T.CylinderGeometry(.045,.045,.62,10),mat(0xa0522d),0,.48,0,g);g.userData={m:1.32,name:'hammer'};return g;}
+function makeFeather(){const g=new T.Group();mesh(new T.CylinderGeometry(.012,.02,.62,6),mat(0xf2f0f8),0,.31,0,g);
+ const v=mesh(new T.SphereGeometry(.5,14,10),new T.MeshLambertMaterial({color:0xfff6e6,side:T.DoubleSide}),0,.4,0,g);v.scale.set(.2,.48,.03);
+ const tip=mesh(new T.SphereGeometry(.5,10,8),mat(0xc9a27a),0,.62,0,g);tip.scale.set(.12,.12,.025);g.userData={m:.03,name:'feather'};return g;}
+function buildMoon(){const W=newWorld('moon'),s=W.scene;W.grav=GRAV_MOON;
+ sky(W,0x04030c,0x0b0a1a,48,130);
+ s.add(new T.HemisphereLight(0xb8bdd8,0x1c1a26,.9));const sun=new T.DirectionalLight(0xffffff,2.7);sun.position.set(-26,20,12);s.add(sun);
+ // Earth hanging in the black sky
+ const earth=mesh(new T.SphereGeometry(10,32,20),new T.MeshBasicMaterial({color:0x3d8bff,fog:false}),55,42,-115,s);
+ for(const [a,b,r] of [[.3,.2,4],[-.4,-.1,3.2],[.1,-.5,2.6]]){const l=mesh(new T.SphereGeometry(r,16,12),new T.MeshBasicMaterial({color:0x5fd18a,fog:false}),55+Math.sin(a)*9.2,42+Math.sin(b)*9.2,-115+8.6,s);l.scale.z=.25;}
+ const eg=glow(0x7fb8ff,34,.45);eg.material.fog=false;eg.position.set(55,42,-115);s.add(eg);
+ const gt=moonTex();gt.repeat.set(26,26);const ground=mesh(new T.PlaneGeometry(130,130),new T.MeshLambertMaterial({map:gt}),0,0,0,s);ground.rotation.x=-PI/2;
+ const rockM=new T.MeshLambertMaterial({color:0x9a98aa,flatShading:true}),darkRock=new T.MeshLambertMaterial({color:0x7a788c,flatShading:true});
+ // craters (the big one has a central peak you can climb)
+ for(const [x,z,r] of [[-10,-5,6.5],[4,-9,2.6],[-17,6,3],[18,6,2.4],[-3,-19,3.4],[20,-14,2],[-20,-14,2.8],[7,11,1.6]])crater(W,x,z,r);
+ const peak=mesh(new T.CylinderGeometry(1.3,2.3,2.4,7),darkRock,-10,1.2,-5,s);W.circles.push({x:-10,z:-5,r:1.5,top:2.4});
+ // a flat-topped mesa and a hop path of rock pillars
+ solid(W,4.4,5,4.4,rockM,9,1);
+ const pil=[[13.5,-5.5,2],[16,-10,3.5],[15,-15,5],[11.5,-19,6.5]];pil.forEach(([x,z,t])=>solid(W,2.2,t,2.2,rockM,x,z));
+ // low rocks to scramble on
+ for(const [x,z,t,w] of [[3,4,.6,1.6],[-3,-2,1.2,1.4],[6,-3,.8,1.2],[-15,-1,1.4,1.6]])solid(W,w,t,w,darkRock,x,z);
+ // boulder ring (one instanced mesh = one draw call)
+ const bg=new T.DodecahedronGeometry(1,0),ring=new T.InstancedMesh(bg,rockM,40),m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler();
+ for(let i=0;i<40;i++){const a=i/40*TAU,r=32+((i*7)%3),sz=1.5+((i*13)%10)/6;e.set(i,i*2,0);q.setFromEuler(e);m4.compose(new T.Vector3(Math.cos(a)*r,sz*.55,Math.sin(a)*r),q,new T.Vector3(sz,sz,sz));ring.setMatrixAt(i,m4);}s.add(ring);
+ const sm=new T.InstancedMesh(bg,darkRock,14);const rocks=[[-6,14,.5],[5,16,.4],[-14,-10,.6],[12,9,.5],[-1,-12,.45],[20,-2,.7],[-22,2,.6],[2,-24,.5],[-12,18,.4],[17,16,.5],[-7,-22,.5],[24,10,.6],[-25,-6,.5],[9,-25,.6]];
+ rocks.forEach(([x,z,sz],i)=>{e.set(i,i*3,0);q.setFromEuler(e);m4.compose(new T.Vector3(x,sz*.5,z),q,new T.Vector3(sz,sz,sz));sm.setMatrixAt(i,m4);W.circles.push({x,z,r:sz*.85,top:sz*.9});});s.add(sm);
+ W.bound={x:0,z:0,r:29};
+ // habitat dome and solar panels (scenery)
+ const dome=mesh(new T.SphereGeometry(2.6,24,14,0,TAU,0,PI/2),fmat(0xeef0f8),-13,0,12,s);W.fade.push(dome);W.circles.push({x:-13,z:12,r:2.6,top:9});
+ for(const a of[.5,1.5,2.5]){const w=mesh(new T.CircleGeometry(.32,14),new T.MeshBasicMaterial({color:0xffe6a8}),-13+Math.cos(a)*2.55,1.4,12+Math.sin(a)*2.55,s);w.lookAt(-13+Math.cos(a)*9,1.4,12+Math.sin(a)*9);}
+ for(let i=0;i<3;i++){const px=-18,pz=8+i*2.2;mesh(new T.CylinderGeometry(.06,.06,1.2,6),mat(0x9aa3c2),px,.6,pz,s);const pnl=mesh(new T.BoxGeometry(1.8,.06,1.1),mat(0x2b4a9a),px,1.25,pz,s);pnl.rotation.z=.5;W.circles.push({x:px,z:pz,r:.6,top:9});}
+ // landing pad and the rocket home
+ mesh(new T.CylinderGeometry(2.4,2.5,.3,32),mat(0x9aa3c2),-6,.15,17,s);W.circles.push({x:-6,z:17,r:2.4,top:.3});
+ makeRocket(W,-6,17);const hl=label('🚀 Home',{border:'#45d6a6',h:.5});hl.position.set(-6,5,17);s.add(hl);
+ W.items.push({id:'rocket',x:-6,z:14.6,r:2.2,label:()=>'Board the rocket home to the neighbourhood',ok:()=>true,act:()=>travel('outdoor')});
+ // three Moon crystals: on the mesa, at the top of the pillar path, and high above the crater's peak
+ crystal(W,'mA',9,5.9,1);crystal(W,'mB',11.5,7.4,-19);crystal(W,'mC',-10,11.6,-5);
+ // Lunar Drop Tower: a hammer (1.32 kg) and a feather (0.03 kg) released together from 6 m
+ const tx=-5,tz=5,H=8,post=mat(0x5a5f78);
+ for(const sx of[-1.4,1.4]){mesh(new T.BoxGeometry(.25,H,.25),post,tx+sx,H/2,tz,s);W.circles.push({x:tx+sx,z:tz,r:.25,top:9});}
+ mesh(new T.BoxGeometry(3.3,.25,.4),post,tx,H,tz,s);mesh(new T.BoxGeometry(3.6,.1,1.6),mat(0x3a3f58),tx,.05,tz,s);
+ for(let m=0;m<=6;m++)mesh(new T.BoxGeometry(.35,.04,.05),new T.MeshBasicMaterial({color:m%3===0?0xffd76a:0xcfc3ff}),tx+1.4,.1+m,tz+.15,s);
+ const l6=label('6 m',{border:'#ffd76a',h:.34});l6.position.set(tx+2.05,6.1,tz);s.add(l6);const l0=label('0 m',{border:'#ffd76a',h:.34});l0.position.set(tx+2.05,.35,tz+.3);s.add(l0);
+ const tl=label('Lunar Drop Tower',{border:'#ffd76a',h:.5});tl.position.set(tx,9.4,tz);s.add(tl);
+ const hm=makeHammer(),fe=makeFeather(),y0=6.1,floor=.1;hm.scale.setScalar(1.8);fe.scale.setScalar(1.8);hm.position.set(tx-.55,y0,tz);fe.position.set(tx+.55,y0,tz);s.add(hm,fe);
+ const lh=label('Hammer 1.32 kg',{border:'#9aa3c2',h:.3}),lf=label('Feather 0.03 kg',{border:'#9aa3c2',h:.3});lh.position.set(tx-.8,8.75,tz+.2);lf.position.set(tx+.8,8.75,tz+.2);s.add(lh,lf);
+ const clamps=[];for(const ox of[-.55,.55]){const c=mesh(new T.BoxGeometry(.3,.12,.3),mat(0xff7fbf),tx+ox,H-.18,tz,s);clamps.push(c);}
+ const con=new T.Group();con.position.set(tx,0,tz+2.4);s.add(con);mesh(new T.BoxGeometry(1.1,1,.6),mat(0x2a1f66),0,.5,0,con);
+ const btn=mesh(new T.CylinderGeometry(.22,.22,.12,18),new T.MeshLambertMaterial({color:0x45d6a6,emissive:0x45d6a6,emissiveIntensity:.5}),0,1.06,0,con);W.circles.push({x:tx,z:tz+2.4,r:.6,top:9});
+ const D={state:'ready',t:0,objs:[hm,fe],y0,floor,tx,tz,clamps,btn,height:y0-floor,landT:null,clampY:H-.18};W.drop=D;
+ W.items.push({id:'drop',x:tx,z:tz+3.4,r:1.7,label:()=>D.state==='ready'?'Release the hammer (1.32 kg) and the feather (0.03 kg) together':D.state==='landed'?'Lift them back to the top (free, try again)':D.state==='falling'?'Watch them fall…':'Lifting…',
+  ok:()=>D.state==='ready'||D.state==='landed',act:()=>D.state==='ready'?dropRelease(W):dropLift(W)});
+ // the optional "why" sign
+ mesh(new T.CylinderGeometry(.08,.08,1.8,8),mat(0x5a5f78),tx+3.4,.9,tz+2.6,s);W.circles.push({x:tx+3.4,z:tz+2.6,r:.15,top:9});
+ const ws=label('Why? (optional)',{border:'#9ad7ff',h:.42});ws.position.set(tx+3.4,2.1,tz+2.6);s.add(ws);
+ W.items.push({id:'why',x:tx+3.4,z:tz+3.5,r:1.3,label:()=>'Read why they land together (optional)',ok:()=>true,act:()=>showDropWhy(W)});
+ W.spawn={x:0,z:13.5,f:PI};W.entries={outdoor:W.spawn};
+ return W;}
+function puff(W,x,y,z,c=0xcfcbd8){const g=glow(c,.6,.8);g.position.set(x,y,z);W.scene.add(g);W.fx.push({g,t:0});}
+function dropRelease(W){const D=W.drop;if(D.state!=='ready')return;D.state='falling';
+ // turn and lift the camera to watch the whole fall
+ cam.focusYaw=Math.atan2(P.x-D.tx,P.z-D.tz);cam.focusT=1.2;cam.watchT=3.2;cam.watchY=3.4;D.t=0;D.landT=null;D.objs.forEach(o=>{o.userData.vy=0;o.userData.done=0;});D.clamps.forEach(c=>c.position.y+=.12);SFX.release();D.btn.position.y=1;setTimeout(()=>D.btn.position.y=1.06,180);}
+function dropLift(W){const D=W.drop;if(D.state!=='landed')return;D.state='lifting';D.t=0;SFX.lift();}
+function stepDrop(W,dt){const D=W.drop;if(!D)return;
+ if(D.state==='falling'){D.t+=dt;let landed=0;
+  for(const o of D.objs){if(o.userData.done){landed++;continue;}const F=o.userData.m*W.grav,a=F/o.userData.m; // weight ÷ mass: the same pull per kilogram for both
+   o.userData.vy-=a*dt;o.position.y+=o.userData.vy*dt;if(o.position.y<=D.floor){o.position.y=D.floor;o.userData.done=D.t;landed++;puff(W,o.position.x,D.floor+.2,o.position.z);}}
+  if(landed===D.objs.length){D.state='landed';const ts=D.objs.map(o=>o.userData.done);D.landT=ts;D.objs.forEach(o=>o.userData.done=0);SFX.thunk();SAVE.moon.drops++;persist();
+   const t=Math.max(...ts);toast(`Thunk! The hammer and the feather landed at the same moment: 6 m in ${t.toFixed(1)} s.`,5000);}}
+ else if(D.state==='lifting'){D.t+=dt;const k=ease(clamp(D.t/.9,0,1));D.objs.forEach(o=>o.position.y=lerp(D.floor,D.y0,k));if(k>=1){D.state='ready';D.clamps.forEach(c=>c.position.y=D.clampY);}}
+}
+function showDropWhy(W){const D=W.drop,h=D.height,tGame=Math.sqrt(2*h/GRAV_MOON),tHome=Math.sqrt(2*h/GRAV_HOME),tReal=Math.sqrt(2*h/1.62);
+ cardOpen(`<button class="x" aria-label="Close" data-c="close">✕</button><h2>Why do they land together?</h2>
+ <p>Gravity pulls harder on the heavy hammer, but the hammer is also harder to get moving, by exactly the same amount. So without air, every object speeds up at the same rate.</p>
+ <p>On Earth, air pushes up on a feather and it drifts down slowly. The Moon has almost no air, so nothing slows the feather.</p>
+ <details><summary>Model vs reality</summary><p class="model">An Apollo 15 astronaut did this on the real Moon in 1971 with a hammer and a falcon feather, and they landed together.</p>
+ <p class="model">Real Moon gravity is 1.62 m/s², about 1/6 of Earth's 9.81. This game uses stronger, game-tuned gravity so things stay snappy, but the Moon Base pulls exactly 1/6 as hard as the neighbourhood. Here the 6 m drop takes ${tGame.toFixed(1)} s, it would take ${tHome.toFixed(1)} s with neighbourhood gravity, and about ${tReal.toFixed(1)} s on the real Moon.</p>
+ <p class="model">Your jumps follow the same 1/6 rule, so they go about 6 times higher here. (In both places the captain falls a little faster than he rises: a game-feel tweak, kept the same on the Moon.)</p></details>
+ <div class="row"><button class="act" data-c="close">OK</button></div>`);}
+
 /* ---------- player, pets, worlds ---------- */
-const WORLDS={outdoor:buildOutdoor(),nursery:buildNursery()};
+const WORLDS={outdoor:buildOutdoor(),nursery:buildNursery(),moon:buildMoon()};
 let W=WORLDS.outdoor;
 const cap=makeCaptain(),mochi=makeMochi();let starling=null;
 const P={x:W.spawn.x,y:0,z:W.spawn.z,vx:0,vz:0,vy:0,f:W.spawn.f,ground:true,coy:0,jbuf:0,cut:false,walk:0,land:0,r:.45};
@@ -482,25 +592,40 @@ function hatchStarling(F,Wd){SFX.hatch();const col=SAVE.starlingColor||'#ffe08a'
  toast('The egg hatched! A Starling joined you. It glows the colour of the star that warmed it.',5200);}
 if(SAVE.hatched){starling=makeStarling(SAVE.starlingColor||'#ffe08a');pets.push({o:starling,x:P.x-1.2,z:P.z+1.4,y:.6,f:P.f,hop:0,side:-1,dist:1.9,cheer:0,hearts:[],fly:true});W.scene.add(starling.g,starling.shadow);}
 // pets can be petted
-WORLDS.outdoor.items.push(petItem());WORLDS.nursery.items.push(petItem());
+WORLDS.outdoor.items.push(petItem());WORLDS.nursery.items.push(petItem());WORLDS.moon.items.push(petItem());
 function petItem(){return {id:'pet',dyn:true,get x(){return pets[0].x;},get z(){return pets[0].z;},r:1.5,label:()=>`Pet ${mochi.name}`+(starling?' and Starling':''),ok:()=>true,act:()=>{for(const p of pets){p.cheer=1.2;heart(p);}SFX.pet();}};}
 function heart(p){const h=label('♥',{bg:'rgba(255,127,191,.95)',border:'#ffffff',h:.42});h.position.set(p.x,p.y+1.3,p.z);W.scene.add(h);p.hearts.push({h,t:0});}
 function petCheer(){for(const p of pets){p.cheer=1.4;heart(p);}}
-function goWorld(name){const to=WORLDS[name];if(!to||busy)return;busy=true;SFX.door();$('#fade').classList.add('on');
+function goWorld(name){if(busy||!WORLDS[name])return;busy=true;SFX.door();fadeSwitch(name);}
+// one switch for doors and rockets: the captain and every pet move together; each pet group lives in exactly one scene
+function fadeSwitch(name,after){const to=WORLDS[name];$('#fade').classList.add('on');
  setTimeout(()=>{for(const p of pets){W.scene.remove(p.o.g,p.o.shadow);p.hearts.forEach(h=>W.scene.remove(h.h));p.hearts=[];}W.scene.remove(cap.g,cap.shadow);
-  const from=W.name;W=to;const sp=from==='outdoor'?W.spawn:W.door;P.x=sp.x;P.z=sp.z;P.f=sp.f;P.vx=P.vz=P.vy=0;P.y=groundAt(W,P.x,P.z,0);
-  pets.forEach((p,i)=>{p.x=P.x+(i?-1:1)*1.1;p.z=P.z+(sp.f===PI?1.4:-1.4);p.y=0;});attach();
-  cam.yaw=P.f+PI;cam.tx=P.x;cam.ty=P.y+1;cam.tz=P.z;hideCard();$('#prompt').style.display='none';
+  const from=W.name;W=to;const sp=(W.entries&&W.entries[from])||W.spawn;P.x=sp.x;P.z=sp.z;P.f=sp.f;P.vx=P.vz=P.vy=0;P.y=groundAt(W,P.x,P.z,0);P.ground=true;P.jbuf=0;
+  pets.forEach((p,i)=>{p.x=P.x-Math.sin(sp.f)*1.4+Math.cos(sp.f)*(i?-1:1)*1.1;p.z=P.z-Math.cos(sp.f)*1.4-Math.sin(sp.f)*(i?-1:1)*1.1;p.y=groundAt(W,p.x,p.z,0);});attach();
+  cap.g.visible=cap.shadow.visible=true;pets.forEach(p=>{p.o.g.visible=p.o.shadow.visible=true;});
+  cam.yaw=P.f+PI;cam.tx=P.x;cam.ty=P.y+1;cam.tz=P.z;cam.focusT=0;hideCard();$('#prompt').style.display='none';setLoc();if(after)after();
   setTimeout(()=>{$('#fade').classList.remove('on');busy=false;},60);
-  if(name==='nursery'&&!visited.nursery){visited.nursery=1;setTimeout(()=>toast('A cold gas cloud! Feed it gas at the taps, then pull the Gravity lever.',6000),300);}},230);}
+  if(name==='nursery'&&!visited.nursery){visited.nursery=1;setTimeout(()=>toast('A cold gas cloud! Feed it gas at the taps, then pull the Gravity lever.',6000),300);}
+  if(name==='moon'&&!visited.moon){visited.moon=1;setTimeout(()=>toast('Moon Base! Everything feels lighter here. Try a big jump.',5500),300);}},230);}
+// rockets: board, lift off (captain and pets ride inside), fade, and land at the other pad
+let launch=null,landing=null;
+function travel(name){if(busy||!WORLDS[name]||!W.rocket)return;busy=true;const R=W.rocket;
+ cap.g.visible=cap.shadow.visible=false;pets.forEach(p=>{p.o.g.visible=p.o.shadow.visible=false;p.hearts.forEach(h=>W.scene.remove(h.h));p.hearts=[];});
+ hideCard();SFX.launch();launch={R,t:0,y0:R.position.y,to:name,switched:false};}
+function stepRockets(dt){
+ if(launch){const L=launch;L.t+=dt;L.R.position.y=L.y0+Math.max(0,L.t-.15)**2*10;const f=L.R.userData.flame;f.material.opacity=Math.min(1,L.t*4);const fs=2+Math.random()*.6;f.scale.set(fs,fs*1.6,1);
+  if(L.t>.75&&!L.switched){L.switched=true;fadeSwitch(L.to,()=>{L.R.position.y=L.y0;f.material.opacity=0;launch=null;const R2=W.rocket;if(R2){landing={R:R2,t:0,y0:R2.position.y};SFX.land();puff(W,R2.position.x,.4,R2.position.z,0xffe6c2);}});}}
+ if(landing){const L=landing;L.t+=dt;const k=clamp(L.t/.8,0,1);L.R.position.y=L.y0+(1-k)*(1-k)*1.2;L.R.userData.flame.material.opacity=1-k;if(k>=1){L.R.position.y=L.y0;L.R.userData.flame.material.opacity=0;landing=null;}}}
+const LOCN={outdoor:'Neighbourhood',nursery:'Star Nursery',moon:'Moon Base'};
+function setLoc(){const el=$('#loc');if(!el)return;el.textContent=W.name==='moon'?`🌙 Moon Base · gravity ⅙ · ◆ ${SAVE.moon.got.length}/3`:'📍 '+LOCN[W.name];}
 const visited={};let busy=false;
 
 /* ---------- camera ---------- */
 const MODES={high:{d:13,pitch:.86,look:.2},close:{d:5,pitch:.3,look:.9}};
-const cam={mode:'high',yaw:0,zoom:1,pitchAdj:0,d:13,pitch:.86,tx:P.x,ty:1,tz:P.z,lastDrag:-9,dragging:false,focusYaw:0,focusT:0};
+const cam={mode:'high',yaw:0,zoom:1,pitchAdj:0,d:13,pitch:.86,tx:P.x,ty:1,tz:P.z,lastDrag:-9,dragging:false,focusYaw:0,focusT:0,watchT:0,watchY:0};
 cam.yaw=P.f+PI;
 function setMode(m){cam.mode=m;$('#camLbl').textContent=m==='high'?'High':'Close';$('#bCam').setAttribute('aria-pressed',m==='close');}
-function updateCamera(dt,now){const M=MODES[cam.mode];const k=1-Math.exp(-dt*9);cam.tx=lerp(cam.tx,P.x,k);cam.tz=lerp(cam.tz,P.z,k);cam.ty=lerp(cam.ty,P.y+1,1-Math.exp(-dt*5));
+function updateCamera(dt,now){const M=MODES[cam.mode];const k=1-Math.exp(-dt*9);cam.tx=lerp(cam.tx,P.x,k);cam.tz=lerp(cam.tz,P.z,k);if(cam.watchT>0)cam.watchT-=dt;cam.ty=lerp(cam.ty,cam.watchT>0?Math.max(P.y+1,cam.watchY):P.y+1,1-Math.exp(-dt*5));
  const spd=Math.hypot(P.vx,P.vz);
  if(cam.focusT>0){cam.focusT-=dt;if(cam.dragging)cam.focusT=0;else cam.yaw+=angDiff(cam.yaw,cam.focusYaw)*Math.min(1,dt*4);}
  else if(cam.mode==='close'&&spd>1&&!cam.dragging&&now-cam.lastDrag>900){const want=P.f+PI,d=angDiff(cam.yaw,want);if(Math.abs(d)<2.6)cam.yaw+=d*Math.min(1,dt*2.2*clamp(spd/6,0,1));}
@@ -563,19 +688,25 @@ function tick(dt){if(busy)return;
  P.jbuf-=dt;if(P.ground)P.coy=.1;else P.coy-=dt;
  if(P.jbuf>0&&P.coy>0){P.vy=JUMP;P.ground=false;P.coy=0;P.jbuf=0;P.cut=false;SFX.jump();cap.body.scale.set(.85,1.2,.85);}
  if(!jumpHeld&&P.vy>0&&!P.cut){P.vy*=.45;P.cut=true;}
- P.vy-=GRAV*(P.vy<0?1.35:1)*dt;if(P.vy<-30)P.vy=-30;
+ const G=W.grav||GRAV;P.vy-=G*(P.vy<0?1.35:1)*dt;if(P.vy<-30)P.vy=-30; // same jump speed everywhere; only the pull changes
  const py=P.y;P.x+=P.vx*dt;P.z+=P.vz*dt;collide(W,P,P.r);P.y+=P.vy*dt;const g=groundAt(W,P.x,P.z,Math.max(py,P.y),P.r);
  if(P.y<=g){if(!P.ground&&P.vy<-4){P.land=.18;}P.y=g;P.vy=0;P.ground=true;}else{if(P.ground&&P.y-g<.25&&P.vy<=0){P.y=g;}else P.ground=false;}
  if(P.y<g+.001&&P.vy===0)P.ground=true;
  // doors
  for(const tg of W.triggers)if(P.x>tg.x0&&P.x<tg.x1&&P.z>tg.z0&&P.z<tg.z1&&P.y<1){goWorld(tg.go);return;}
  // sparkles
- for(const sp of W.sparkles)if(!sp.got){const dx=P.x-sp.x,dz=P.z-sp.z;if(dx*dx+dz*dz<1&&Math.abs(P.y+.6-sp.y)<1.3){sp.got=true;sp.g.visible=false;SAVE.dust+=1;$('#dust').textContent=SAVE.dust;SFX.coin();persist();}}
+ for(const sp of W.sparkles)if(!sp.got){const dx=P.x-sp.x,dz=P.z-sp.z,rr=sp.kind==='crystal'?1.3:1;if(dx*dx+dz*dz<rr*rr&&Math.abs(P.y+.6-sp.y)<1.3){sp.got=true;sp.g.visible=false;if(sp.beam)sp.beam.visible=false;
+  if(sp.kind==='crystal'){if(!SAVE.moon.got.includes(sp.id))SAVE.moon.got.push(sp.id);const n=SAVE.moon.got.length;SAVE.dust+=10+(n===3?30:0);SFX.crystal();petCheer();
+   toast(n===3?'All three Moon crystals! +40 ✦. You are a Moon Hopper.':`Moon crystal ${n} of 3! +10 ✦`,4200);setLoc();}
+  else{SAVE.dust+=1;SFX.coin();}$('#dust').textContent=SAVE.dust;persist();}}
  // nearest usable thing
  near=null;let best=1e9;for(const it of W.items){const dx=P.x-it.x,dz=P.z-it.z,d=Math.hypot(dx,dz);if(d<it.r&&d<best){best=d;near=it;}}
  if(usePressed&&near&&near.ok()){near.act();}usePressed=false;
- if(W.forge)stepForge(W.forge,W,dt,performance.now()/1000);}
+ if(W.forge)stepForge(W.forge,W,dt,performance.now()/1000);
+ if(W.drop)stepDrop(W,dt);}
 function animate(dt,t){
+ stepRockets(dt);
+ for(const f of W.fx.slice()){f.t+=dt;const k=f.t/.7;f.g.scale.setScalar(.6+k*2.4);f.g.material.opacity=.8*(1-k);if(k>=1){W.scene.remove(f.g);W.fx.splice(W.fx.indexOf(f),1);}}
  // captain
  const spd=Math.hypot(P.vx,P.vz);P.walk+=dt*spd*2.1;cap.g.position.set(P.x,P.y,P.z);cap.g.rotation.y=P.f;
  const sw=P.ground?Math.sin(P.walk)*clamp(spd/4,0,1):0;cap.feet[0].position.z=.04+sw*.22;cap.feet[1].position.z=.04-sw*.22;cap.feet[0].position.y=.12+Math.max(0,sw)*.1;cap.feet[1].position.y=.12+Math.max(0,-sw)*.1;
@@ -589,7 +720,7 @@ function animate(dt,t){
   if(d>14){p.x=bx;p.z=bz;}else if(d>.15){const sp=Math.min(d*3.2,10)*dt;p.x+=dx/d*sp;p.z+=dz/d*sp;p.f+=angDiff(p.f,Math.atan2(dx,dz))*Math.min(1,dt*10);p.hop+=dt*Math.min(d*3.2,10)*1.6;}
   else p.f+=angDiff(p.f,Math.atan2(P.x-p.x,P.z-p.z))*Math.min(1,dt*4);
   const q={x:p.x,z:p.z,y:p.y};collide(W,q,.35);p.x=q.x;p.z=q.z;const pg=groundAt(W,p.x,p.z,99,.2)>P.y+.5?groundAt(W,p.x,p.z,P.y+.1,.2):groundAt(W,p.x,p.z,99,.2);
-  const moving=d>.3;p.cheer=Math.max(0,p.cheer-dt);const hop=(moving?Math.abs(Math.sin(p.hop))*.35:0)+(p.cheer>0?Math.abs(Math.sin(p.cheer*9))*.6:0);
+  const moving=d>.3;p.cheer=Math.max(0,p.cheer-dt);const low=(W.grav||GRAV)<GRAV;const hop=(moving?Math.abs(Math.sin(p.hop*(low?.6:1)))*(low?.9:.35):0)+(p.cheer>0?Math.abs(Math.sin(p.cheer*(low?5:9)))*(low?1.4:.6):0);
   p.y=lerp(p.y,pg,1-Math.exp(-dt*12));const fy=p.o.name==='Starling'?p.y+1.25+Math.sin(t*2.5+i)*.15:p.y+hop;
   p.o.g.position.set(p.x,fy,p.z);p.o.g.rotation.y=p.f;const sq=moving&&p.o.name!=='Starling'?1+Math.sin(p.hop*2)*.06:1;p.o.body.scale.set(1/Math.sqrt(sq),sq,1/Math.sqrt(sq));
   p.o.shadow.position.set(p.x,pg+.025,p.z);const ps=clamp(1-(fy-pg)*.25,.35,1);p.o.shadow.scale.setScalar(ps);
@@ -612,7 +743,7 @@ function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now
  accum+=dt;let n=0;while(accum>=STEP&&n<8){tick(STEP);accum-=STEP;n++;}if(n===8)accum=0;
  const t=now/1000;animate(dt,t);updateCamera(dt,now);updateFade(dt);renderer.render(W.scene,camera);
  if(PERF&&frames%20===0){const i=renderer.info.render;$('#perf').style.display='block';$('#perf').textContent=`${PF.fps.toFixed(0)} fps · ${PF.avg.toFixed(1)} ms · ${i.calls} draws · ${(i.triangles/1000).toFixed(1)}k tris · x${renderer.getPixelRatio().toFixed(2)}`;}}
-applySize();$('#dust').textContent=SAVE.dust;$('#bSnd').textContent=SAVE.sound?'🔊':'🔇';updateShelf(WORLDS.nursery.forge);
+applySize();setLoc();$('#dust').textContent=SAVE.dust;$('#bSnd').textContent=SAVE.sound?'🔊':'🔇';updateShelf(WORLDS.nursery.forge);
 requestAnimationFrame(frame);
 if(!TEST)setTimeout(()=>toast(TOUCH?'Drag on the left to walk, on the right to look. Find the Star Nursery!':'WASD to walk, drag to look, C for the close camera. Find the Star Nursery!',5200),500);
 canvas.focus({preventScroll:true});
@@ -622,7 +753,7 @@ if(TEST)window.__w={P,cam,pets,SAVE,WORLDS,get world(){return W.name;},get near(
  teleport(x,z,f){P.x=x;P.z=z;P.vx=P.vz=0;P.y=groundAt(W,x,z,99);if(f!=null)P.f=f;cam.yaw=P.f+PI;cam.tx=x;cam.tz=z;pets.forEach((p,i)=>{p.x=x+(i?-1:1);p.z=z+1;});},
  setMode,perf(){const i=renderer.info.render;return {fps:+PF.fps.toFixed(1),avgMs:+PF.avg.toFixed(2),calls:i.calls,triangles:i.triangles,ratio:renderer.getPixelRatio(),frames};},
  camDist(){return Math.hypot(camera.position.x-cam.tx,camera.position.y-cam.ty,camera.position.z-cam.tz);},camPos(){return camera.position.toArray();},
- lightColor(){const l=WORLDS.nursery.forge.light;return {r:l.color.r,g:l.color.g,b:l.color.b,i:l.intensity};},starling:()=>!!starling,typeOf,togglePixels};
+ lightColor(){const l=WORLDS.nursery.forge.light;return {r:l.color.r,g:l.color.g,b:l.color.b,i:l.intensity};},starling:()=>!!starling,typeOf,togglePixels,travel,go:goWorld,get drop(){return WORLDS.moon.drop;},get grav(){return W.grav||GRAV;},GRAV_HOME,GRAV_MOON,get busy(){return busy;}};
 })();
 </script>
 </body>
