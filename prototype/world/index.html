@@ -560,7 +560,7 @@ function buildMoon(){const W=newWorld('moon'),s=W.scene;W.grav=GRAV_MOON;
  const ws=label('Why? (optional)',{border:'#9ad7ff',h:.42});ws.position.set(tx+3.4,2.1,tz+2.6);s.add(ws);
  W.items.push({id:'why',x:tx+3.4,z:tz+2.6,size:.2,reach:1.4,cue:true,top:2.7,label:()=>'Read why they land together (optional)',ok:()=>true,act:()=>showDropWhy(W)});
  // WORLDv3: things to do here
- buildGravityPlayground(W,15,11,6.2);buildRocks(W);buildApollo(W);buildFootprints(W);
+ /* the field (r 7.4) covers the whole impact pad */ buildGravityPlayground(W,15,11,7.4);buildRocks(W);buildApollo(W);buildFootprints(W);
  const sp=new T.Group();sp.position.set(2.2,0,11.2);s.add(sp);mesh(new T.CylinderGeometry(.07,.07,2.6,6),mat(0x5a5f78),0,1.3,0,sp);W.circles.push({x:2.2,z:11.2,r:.12,top:9});
  [['Gravity Playground →',2.6],['Sample Lab ↓',2.15],['← Apollo Evidence Trail',1.7]].forEach(([t,y])=>{const l=label(t,{border:'#9ad7ff',h:.34});l.position.set(2.2,y,11.2);s.add(l);});
  W.spawn={x:0,z:13.5,f:PI};W.entries={outdoor:W.spawn};
@@ -622,21 +622,21 @@ function addProp(W,kind,x,y,z,extra){const g=kind==='apple'?makeApple():kind==='
  const it={id:'prop',prop:pr,get x(){return pr.x;},get z(){return pr.z;},size:.22,reach:1.15,prio:.4,get top(){return pr.y+.9;},
   hidden:()=>pr.held||pr.gone||pr.state==='broken'||pr.state==='fall',label:()=>`Pick up the ${propName(pr)}`,ok:()=>true,act:()=>pickUp(pr)};
  pr.item=it;W.items.push(it);return pr;}
-function removeProp(pr){pr.gone=true;const W=pr.w;W.scene.remove(pr.g);if(pr.bits)pr.bits.forEach(b=>W.scene.remove(b));W.props.splice(W.props.indexOf(pr),1);const i=W.items.indexOf(pr.item);if(i>=0)W.items.splice(i,1);if(HELD===pr)HELD=null;}
-function pickUp(pr){if(HELD||pr.held)return;HELD=pr;pr.held=true;pr.state='held';SFX.pick();}
+function removeProp(pr){if(pr.gone)return;if(TEST)(window.__rm=window.__rm||[]).push(pr.kind+'@'+(new Error().stack.split('\n')[2]||'').trim().slice(0,60));pr.gone=true;const W=pr.w;W.scene.remove(pr.g);if(pr.bits)pr.bits.forEach(b=>W.scene.remove(b));const k=W.props.indexOf(pr);if(k>=0)W.props.splice(k,1);const i=W.items.indexOf(pr.item);if(i>=0)W.items.splice(i,1);if(HELD===pr)HELD=null;} // removing twice never touches another prop
+function pickUp(pr){if(TEST)(window.__pk=window.__pk||[]).push(pr.kind+(HELD?' blocked by held '+HELD.kind:''));if(HELD||pr.held)return;HELD=pr;pr.held=true;pr.state='held';SFX.pick();}
 function releaseHeld(atFeet){const pr=HELD;if(!pr)return;HELD=null;pr.held=false;const k=atFeet?.2:.75;
  pr.x=P.x+Math.sin(P.f)*k;pr.z=P.z+Math.cos(P.f)*k;pr.y=atFeet?P.y+.05:P.y+1.35;pr.h0=pr.y;pr.vy=0;pr.state='fall';pr.w=W;pr.g.position.set(pr.x,pr.y,pr.z);SFX.drop();}
 // gravity is the world's own, except inside the Gravity Playground's field, where the dial decides
 function gravAt(W,x,z){const gp=W.gp;if(gp&&Math.hypot(x-gp.cx,z-gp.cz)<gp.r)return GP_MODES[gp.mode].game;return W.grav||GRAV;}
 function realGravAt(W,x,z){const gp=W.gp;if(gp&&Math.hypot(x-gp.cx,z-gp.cz)<gp.r)return GP_MODES[gp.mode].real;return W.name==='moon'?1.62:9.81;}
-function stepProps(W,dt,t){for(const pr of W.props.slice()){
+function stepProps(W,dt,t){for(const pr of W.props.slice()){if(pr.gone)continue;
   if(pr.state==='held'){const hx=P.x+Math.sin(P.f)*.42,hz=P.z+Math.cos(P.f)*.42,hy=P.y+1.25;pr.x=hx;pr.z=hz;pr.y=hy;pr.g.position.set(hx,hy,hz);pr.g.rotation.y=P.f;continue;}
   if(pr.state==='fall'){const g=gravAt(W,pr.x,pr.z);pr.vy-=g*dt;pr.y+=pr.vy*dt;pr.x+=pr.vx*dt;pr.z+=pr.vz*dt;const q={x:pr.x,z:pr.z,y:pr.y};collide(W,q,.15);pr.x=q.x;pr.z=q.z;
    const gy=groundAt(W,pr.x,pr.z,pr.y+.05,.12);if(pr.y<=gy){pr.y=gy;propImpact(W,pr,gy);}pr.g.position.set(pr.x,pr.y,pr.z);}
   if(pr.sq>0){pr.sq=Math.max(0,pr.sq-dt);const k=pr.sq/.35,b=pr.g.userData.body,base=pr.flat||1;b.scale.set(1+(1-base)*.8+.25*k,base*(1-.4*k),1+(1-base)*.8+.25*k);}
   if(pr.state==='broken'){pr.fade=(pr.fade||0)+dt;if(pr.fade>7)removeProp(pr);}}}
 function propImpact(W,pr,gy){const h=Math.max(0,pr.h0-gy),gReal=realGravAt(W,pr.x,pr.z),v=Math.sqrt(2*gReal*h);pr.lastV=v;pr.lastH=h;
- if(pr.kind==='ball'){const vy=-pr.vy;if(vy>1.2){pr.vy=vy*.72;pr.h0=gy+pr.vy*pr.vy/(2*gravAt(W,pr.x,pr.z));pr.sq=.25;SFX.boing();return;}pr.vy=0;pr.state='rest';return;}
+ if(pr.kind==='ball'){const vy=-pr.vy;if(vy>1.2){pr.bounces=(pr.bounces||0)+1;pr.vy=vy*.72;pr.h0=gy+pr.vy*pr.vy/(2*gravAt(W,pr.x,pr.z));pr.sq=.25;SFX.boing();return;}pr.vy=0;pr.state='rest';return;}
  pr.vy=0;pr.state='rest';pr.vx=pr.vz=0;
  if(pr.kind==='rock'){SFX.thunk();puff(W,pr.x,gy+.1,pr.z);return;}
  // apple: the damage depends on how fast it hits (height and gravity together), in real-world terms
@@ -675,6 +675,7 @@ function buildGravityPlayground(W,cx,cz,r){const s=W.scene,gp={cx,cz,r,mode:0};W
  const rail=mat(0xffd76a);mesh(new T.BoxGeometry(pw,.08,.08),rail,px,ph+.9,pz-pw/2+.04,s);mesh(new T.BoxGeometry(pw,.08,.08),rail,px,ph+.9,pz+pw/2-.04,s);
  mesh(new T.BoxGeometry(1.8,.1,2.6),new T.MeshLambertMaterial({color:0x9aa3c2}),px+pw/2+1.1,.05,pz,s);
  const pl=label('Drop platform 3.5 m',{border:'#ffd76a',h:.36});pl.position.set(px,ph+1.6,pz);s.add(pl);
+ mesh(new T.BoxGeometry(.12,.03,pw),new T.MeshBasicMaterial({color:0xffd76a}),px+pw/2-.08,ph+.02,pz,s);const ip=label('Impact pad ↓ (drop from the edge)',{border:'#ffd76a',h:.32});ip.position.set(px+pw/2+1.1,1.4,pz);s.add(ip);
  // apple crate and ball bin (free, unlimited)
  const crate=new T.Group();crate.position.set(cx-1.6,0,cz-4.4);s.add(crate);mesh(new T.BoxGeometry(1,.6,.7),mat(0x8a5a2a),0,.3,0,crate);
  for(let i=0;i<5;i++)mesh(new T.SphereGeometry(.13,10,8),new T.MeshLambertMaterial({color:0xd8343c}),-.32+i*.16,.66,(i%2)*.15-.07,crate);W.circles.push({x:cx-1.6,z:cz-4.4,r:.6,top:9});
@@ -888,7 +889,7 @@ if(SAVE.hatched){starling=makeStarling(SAVE.starlingColor||'#ffe08a');pets.push(
 // pets can be petted
 WORLDS.outdoor.items.push(petItem());WORLDS.nursery.items.push(petItem());WORLDS.moon.items.push(petItem());
 Object.values(WORLDS).forEach(cueRings);
-function petItem(){return {id:'pet',dyn:true,get x(){return pets[0].x;},get z(){return pets[0].z;},r:1.5,label:()=>`Pet ${mochi.name}`+(starling?' and Starling':''),ok:()=>true,act:()=>{for(const p of pets){p.cheer=1.2;heart(p);}SFX.pet();}};}
+function petItem(){return {id:'pet',dyn:true,get x(){return pets[0].x;},get z(){return pets[0].z;},size:.4,reach:1.5,r:1.5,label:()=>`Pet ${mochi.name}`+(starling?' and Starling':''),ok:()=>true,act:()=>{for(const p of pets){p.cheer=1.2;heart(p);}SFX.pet();}};}
 function heart(p){const h=label('♥',{bg:'rgba(255,127,191,.95)',border:'#ffffff',h:.42});h.position.set(p.x,p.y+1.3,p.z);W.scene.add(h);p.hearts.push({h,t:0});}
 function petCheer(){for(const p of pets){p.cheer=1.4;heart(p);}}
 function goWorld(name){if(busy||!WORLDS[name])return;busy=true;SFX.door();fadeSwitch(name);}
@@ -943,7 +944,7 @@ addEventListener('keydown',e=>{audio();if(e.target&&e.target.tagName==='BUTTON'&
  const k=e.code;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))e.preventDefault();
  if(e.repeat&&(k==='KeyE'||k==='Enter'||k==='KeyC'||k==='KeyP'||k==='KeyH'))return;
  keys.add(k);if(k==='Space'){if(!jumpHeld)P.jbuf=.13;jumpHeld=true;}
- if(k==='KeyE'||k==='Enter')usePressed=true;if(k==='KeyC')setMode(cam.mode==='high'?'close':'high');if(k==='KeyP')togglePixels();if(k==='KeyH'||e.key==='?')toggleHelp();
+ if(k==='KeyE'||k==='Enter'){usePressed=true;if(TEST)window.__ek=(window.__ek||0)+1;}if(k==='KeyC')setMode(cam.mode==='high'?'close':'high');if(k==='KeyP')togglePixels();if(k==='KeyH'||e.key==='?')toggleHelp();
  if(k==='Escape'){hideCard();$('#help').classList.remove('on');}});
 addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space')jumpHeld=false;});
 addEventListener('blur',()=>{keys.clear();jumpHeld=false;stick.id=null;stick.x=stick.y=0;$('#joyBase').style.display='none';});
@@ -973,8 +974,9 @@ $('#help').addEventListener('click',e=>{if(e.target.id==='help')$('#help').class
 
 /* ---------- simulation ---------- */
 const MAXSPD=6.2,JUMP=8.6,GRAV=24;
-let near=null;
-function tick(dt){if(busy)return;
+let near=null,useBuf=0;
+let TICKS=0;
+function tick(dt){TICKS++;if(busy)return;
  let ix=stick.x,iy=stick.y;if(keys.has('KeyW')||keys.has('ArrowUp'))iy+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))iy-=1;if(keys.has('KeyA')||keys.has('ArrowLeft'))ix-=1;if(keys.has('KeyD')||keys.has('ArrowRight'))ix+=1;
  if(keys.has('Comma'))cam.yaw+=dt*2.2;if(keys.has('Period'))cam.yaw-=dt*2.2;if(keys.has('Minus'))cam.zoom=clamp(cam.zoom*(1+dt*1.2),.55,1.7);if(keys.has('Equal'))cam.zoom=clamp(cam.zoom/(1+dt*1.2),.55,1.7);
  let mag=Math.min(1,Math.hypot(ix,iy));if(mag<.12)mag=0;const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
@@ -983,10 +985,11 @@ function tick(dt){if(busy)return;
  const dvx=tvx-P.vx,dvz=tvz-P.vz,dl=Math.hypot(dvx,dvz),st=acc*dt;if(dl<=st){P.vx=tvx;P.vz=tvz;}else{P.vx+=dvx/dl*st;P.vz+=dvz/dl*st;}
  if(mag>0)P.f+=angDiff(P.f,Math.atan2(wx,wz))*Math.min(1,dt*14);
  P.jbuf-=dt;if(P.ground)P.coy=.1;else P.coy-=dt;
- if(P.jbuf>0&&P.coy>0){P.vy=JUMP;P.ground=false;P.coy=0;P.jbuf=0;P.cut=false;SFX.jump();cap.body.scale.set(.85,1.2,.85);}
+ if(P.jbuf>0&&P.coy>0){P.jy0=P.y;P.peak=0;P.vy=JUMP;P.ground=false;P.coy=0;P.jbuf=0;P.cut=false;SFX.jump();cap.body.scale.set(.85,1.2,.85);}
  if(!jumpHeld&&P.vy>0&&!P.cut){P.vy*=.45;P.cut=true;}
  const G=gravAt(W,P.x,P.z);P.vy-=G*(P.vy<0?1.35:1)*dt;if(P.vy<-30)P.vy=-30; // same jump speed everywhere; only the pull changes
  const py=P.y;P.x+=P.vx*dt;P.z+=P.vz*dt;collide(W,P,P.r);P.y+=P.vy*dt;const g=groundAt(W,P.x,P.z,Math.max(py,P.y),P.r);
+ if(!P.ground&&P.jy0!=null)P.peak=Math.max(P.peak||0,P.y-P.jy0); // highest point of the last jump
  if(P.y<=g){if(!P.ground&&P.vy<-4){P.land=.18;}P.y=g;P.vy=0;P.ground=true;}else{if(P.ground&&P.y-g<.25&&P.vy<=0){P.y=g;}else P.ground=false;}
  if(P.y<g+.001&&P.vy===0)P.ground=true;
  // doors
@@ -998,7 +1001,8 @@ function tick(dt){if(busy)return;
   else{SAVE.dust+=1;SFX.coin();}$('#dust').textContent=SAVE.dust;persist();}}
  // nearest usable thing
  near=pickNear(); // reach from each object's edge; the one you face wins; machines always beat pets
- if(usePressed&&near&&near.ok()){near.act();}usePressed=false;
+ // a Use press is remembered for 0.2 s, so pressing just before something comes into reach still works
+ if(usePressed){useBuf=.2;usePressed=false;}if(useBuf>0){if(near&&near.ok()){useBuf=0;near.act();}else useBuf-=dt;}
  if(W.forge)stepForge(W.forge,W,dt,performance.now()/1000);
  if(W.drop)stepDrop(W,dt);
  stepProps(W,dt);if(W.gp){stepPress(W,dt);drawScale(W);}stepFootprints(W);stepApollo(W,dt);
@@ -1055,7 +1059,7 @@ if(TEST)window.__w={P,cam,pets,SAVE,WORLDS,get world(){return W.name;},get near(
  teleport(x,z,f){P.x=x;P.z=z;P.vx=P.vz=0;P.y=groundAt(W,x,z,99);if(f!=null)P.f=f;cam.yaw=P.f+PI;cam.tx=x;cam.tz=z;pets.forEach((p,i)=>{p.x=x+(i?-1:1);p.z=z+1;});},
  setMode,perf(){const i=renderer.info.render;return {fps:+PF.fps.toFixed(1),avgMs:+PF.avg.toFixed(2),calls:i.calls,triangles:i.triangles,ratio:renderer.getPixelRatio(),frames};},
  camDist(){return Math.hypot(camera.position.x-cam.tx,camera.position.y-cam.ty,camera.position.z-cam.tz);},camPos(){return camera.position.toArray();},
- lightColor(){const l=WORLDS.nursery.forge.light;return {r:l.color.r,g:l.color.g,b:l.color.b,i:l.intensity};},starling:()=>!!starling,typeOf,togglePixels,travel,go:goWorld,get drop(){return WORLDS.moon.drop;},get grav(){return W.grav||GRAV;},GRAV_HOME,GRAV_MOON,get busy(){return busy;},get held(){return HELD;},get nearItem(){return near;},setGravityMode,gravAt,ROCK_SPOTS,inField};
+ lightColor(){const l=WORLDS.nursery.forge.light;return {r:l.color.r,g:l.color.g,b:l.color.b,i:l.intensity};},starling:()=>!!starling,typeOf,togglePixels,travel,go:goWorld,get drop(){return WORLDS.moon.drop;},get grav(){return W.grav||GRAV;},GRAV_HOME,GRAV_MOON,get busy(){return busy;},get held(){return HELD;},get ticks(){return TICKS;},get nearItem(){return near;},setGravityMode,gravAt,ROCK_SPOTS,inField};
 })();
 </script>
 </body>

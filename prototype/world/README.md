@@ -132,7 +132,13 @@ Walls, roofs and tree tops between the camera and the captain fade out, so you c
 
 ## Tested (automated, actually run)
 
-`node tools/test-world-proto.js` (86 checks, all passing on Nov 7, 2026: the original 46, 37 for the Moon Base, and 3 for jumping through doorways added after Vibe's review) drives the real page in headless Chromium 141 with software WebGL (SwiftShader).
+`node tools/test-world-proto.js` (124 checks, all passing on Nov 7, 2026) drives the real page in headless Chromium 141 with software WebGL (SwiftShader). It counts:
+- the original 46;
+- 37 for the Moon Base;
+- 3 for doorways added after Vibe's review;
+- 38 for WORLDv3.
+
+The test serves the prototype from a local web server (http://127.0.0.1), as a real site would be. It waits for the game to really update after each move or Use press, because this software renderer runs at only about 8 frames per second.
 
 - **Desktop, 960×600:**
   - Walking, jumping, and collisions (a tree blocks you; you can stand on and jump up rock steps).
@@ -158,6 +164,26 @@ Walls, roofs and tree tops between the camera and the captain fade out, so you c
   - The pets can be petted on the Moon.
   - The rocket home lands everyone at the neighbourhood pad. Gravity is back to 24 m/s², with the same jump height as before.
   - A second round trip works, with no pet duplicated or left behind.
+- **WORLDv3 Moon Base gameplay (fresh player):**
+  - **Reaching machines:** walking up to each of the 16 Moon machines brings up its prompt. Standing beside the rocket pad or the drop console, even facing away, works too, and a pet at the console doesn't take the prompt. The focus ring and marker show.
+  - **Gravity dial:** it cycles Moon, Earth and 3× Earth in the field only, and the label says so. Measured jumps: Earth ≈1.5 m and 3× Earth ≈0.5 m inside the field, Moon ≈9 m outside.
+  - **Apples:** taken from the crate and put down.
+    - From your hands: fine on the Moon, bruised on Earth.
+    - Carried up the stairs and dropped off the 3.5 m platform: split on Earth, splat at 3× Earth, bruised on the Moon.
+    - Unlimited, with at most 8 lying around.
+  - **Scale:** 0.32, 1.96 and 5.89 N, and the resting apple is never crushed.
+  - **Ball:** bounces several times, then rests.
+  - **Press:** gentle springs back, firm bruises, crushing flattens, and reloading is free.
+  - **Rocks:** found on the dark plain by walking, the kind not given away, carried to the Sample Lab and magnified. All three kinds earn Rock Hound.
+  - **Apollo trail:**
+    - Your own bootprints stay.
+    - The flag still swings 3 s after a twist, and the top rod makes it droop.
+    - Short and long exposure photos behave as expected.
+    - The LRO view is labelled a diagram, with NASA/GSFC/ASU credit.
+    - The plaque replica and Apollo 11 history check out.
+    - The Evidence board shows 4/4 clues, each with "what you saw".
+    - The hammer-feather history says 1.6 m.
+  - **Save:** rocks, clues and Moon progress survive a real reopen of the page, and collected rocks don't come back. Only `sqcw1.proto` is used.
 - **Old save and game-save isolation:**
   - A prototype save from before the Moon Base loads (stardust, Star Log, Starling).
   - Moon progress is added to the same key, keeping the old fields, and survives a reload.
@@ -169,6 +195,7 @@ Walls, roofs and tree tops between the camera and the captain fade out, so you c
   - JUMP jumps and 🎥 switches camera mode.
   - Walking in with the joystick enters the Nursery, and USE at a tap feeds the cloud.
   - On the Moon: USE at the rocket flies there, a held JUMP goes over 6 m, the joystick walks, and USE at the drop tower drops both objects, which land together.
+  - WORLDv3: the joystick walks to the gravity dial and USE turns it; USE takes an apple from the crate and puts it down again.
   - No page errors.
 
 **Performance seen here** (software rendering on the CPU, so far slower than any phone GPU; useful only for comparing scenes):
