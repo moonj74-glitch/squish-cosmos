@@ -207,6 +207,7 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
 **GitHub reconciliation (Nov 5, 2026)**
 - GitHub `main` began as an import of the v7.0 game (`03b5c64`, same game file as local `84f3694`) for a private security review, then merged PRs #1–#15: local fonts, portable-save validation and downloadable backups, bounded migration and PIN retries, curriculum-identifier and build-delimiter validation, mobile touch controls (#7), narrow-screen lesson progress (#9), Nova Lab eligibility (#11), framing protection (#12), the promo entry page (#13), maintenance and player-session hardening (#14, #15). Its cache name is `squish-cosmos-v7-security-N`.
 - v7.1 (graduation, mission patches, lesson-art polish, widget layout, layout fixes) was built locally on top of v7.0 and is applied on top of GitHub `main` in branch `claude/v7.1-on-main` (three conflicts, each resolved by keeping both sides).
+- **Nov 7, 2026:** at Jason's request, GitHub `main` was fast-forwarded to `claude/v7.1-on-main` (71602d8), so `main` now holds v7.1 with all the passes below. Not deployed; Netlify still updates only when Jason drags the folder in.
 - The GitHub repository deliberately leaves out `docs/` (the design packet, receipts, family likeness images, promo material) and `claude/`; keep it that way. Those files are in the delivered repo ZIPs.
 
 **First-minutes and answer-feedback pass (Nov 2026, branch `claude/squish-cosmos-first-minutes-feedback`)**
