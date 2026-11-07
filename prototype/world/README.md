@@ -23,7 +23,7 @@ The game's 55 lessons, 244 questions, 165 transfer checks, creatures, saves, rew
 | Cloud | Result | What you see |
 |---|---|---|
 | under 0.08 | **Brown dwarf** (failed star) | dim red ember; the card says fusion needs about 0.08 and suggests more gas |
-| 0.08–0.6 | **Red dwarf** | red star, the room glows red-orange |
+| 0.08–0.6 | **Red dwarf** (under 0.45), **orange dwarf** (0.45–0.6) | red or orange-red star, the room glows red-orange (one Star Log entry: Red/orange dwarf) |
 | 0.6–1.6 | **Sun-like star** | yellow-white star |
 | 1.6–8 | **Bright white star** | white star, bright room |
 | 8–60 | **Blue giant** | big blue star, very bright blue room; it will explode as a supernova |
@@ -101,7 +101,7 @@ Walls, roofs and tree tops between the camera and the captain fade out, so you c
 
 ## Tested (automated, actually run)
 
-`node tools/test-world-proto.js` (83 checks, all passing on Nov 7, 2026: the original 46 plus 37 for the Moon Base) drives the real page in headless Chromium 141 with software WebGL (SwiftShader).
+`node tools/test-world-proto.js` (86 checks, all passing on Nov 7, 2026: the original 46, 37 for the Moon Base, and 3 for jumping through doorways added after Vibe's review) drives the real page in headless Chromium 141 with software WebGL (SwiftShader).
 
 - **Desktop, 960×600:**
   - Walking, jumping, and collisions (a tree blocks you; you can stand on and jump up rock steps).

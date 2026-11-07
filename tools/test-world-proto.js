@@ -113,7 +113,7 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     check('forge: a brown dwarf gives only a dim red glow', bd.light.i < 6 && bd.light.r > bd.light.b, bd.light);
     await clear();
     const rd = await make(['stream']);
-    check('forge: 0.5 Sun-masses makes a red dwarf (3,800 K, about 80 billion years)', rd.type === 'rd' && /80 billion years/.test(rd.card) && /3,800 K/.test(rd.card), { type: rd.type });
+    check('forge: 0.5 Sun-masses makes an orange dwarf (red/orange dwarf type; 3,800 K, about 80 billion years)', rd.type === 'rd' && /orange dwarf/.test(rd.card) && /orange-red/.test(rd.card) && /80 billion years/.test(rd.card) && /3,800 K/.test(rd.card), { type: rd.type });
     check('forge: the room is lit in the star\'s own red-orange colour', rd.light.i > 10 && rd.light.r > rd.light.b, rd.light);
     await sleep(2800);
     const hatched = await pg.evaluate(() => ({ starling: __w.starling(), pets: __w.pets.length, saved: __w.SAVE.hatched }));
@@ -157,6 +157,19 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     const outOk = await walkUntil(pg, 'KeyW', () => __w.world === 'outdoor', 10000); await sleep(800);
     const out = await pg.evaluate(() => ({ z: __w.P.z, pets: __w.pets.map((p) => p.o.g.parent === __w.WORLDS.outdoor.scene) }));
     check('desktop: walking out of the door returns outside, with both pets', outOk && out.z > -13.5 && out.pets.length === 2 && out.pets.every(Boolean), out);
+    // jumping through a doorway also works (Vibe review): never stranded in the Nursery's empty outer shell
+    await pg.evaluate(() => __w.teleport(0, -9, Math.PI)); await sleep(300);
+    await pg.keyboard.down('KeyW'); await sleep(250); await pg.keyboard.down('Space');
+    const jin = await waitFor(pg, () => __w.world === 'nursery', undefined, 8000); await pg.keyboard.up('Space'); await pg.keyboard.up('KeyW'); await sleep(900);
+    check('desktop: a running jump through the Nursery doorway goes inside', jin);
+    await pg.evaluate(() => __w.teleport(0, 5.4, 0)); await sleep(300);
+    await pg.keyboard.down('KeyW'); await sleep(120); await pg.keyboard.down('Space');
+    const jout = await waitFor(pg, () => __w.world === 'outdoor', undefined, 8000); await pg.keyboard.up('Space'); await pg.keyboard.up('KeyW'); await sleep(900);
+    check('desktop: a running jump out of the doorway comes back outside', jout);
+    await pg.evaluate(() => __w.teleport(0, -22, Math.PI)); await sleep(500);
+    const shell = await waitFor(pg, () => __w.world === 'nursery', undefined, 6000); await sleep(700);
+    check('desktop: being anywhere inside the outer shell counts as inside the Nursery', shell);
+    await pg.evaluate(() => __w.go('outdoor')); await waitFor(pg, () => __w.world === 'outdoor' && !__w.busy, undefined, 6000); await sleep(400);
 
     // ---------------- Moon Base (WORLDv2) ----------------
     const jumpPeak = async () => {
