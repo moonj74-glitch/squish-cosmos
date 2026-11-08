@@ -148,8 +148,8 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     check('desktop: the Star Log lists all five types', /Star Log 5\/5/.test(log), log.slice(0, 60));
     await pg.evaluate(() => document.querySelector('#card [data-c=close]').click());
     // pet the pets
-    await pg.evaluate(() => { const p = __w.pets[0]; __w.teleport(p.x + .6, p.z + .6, 0); }); await sleep(250);
-    const pn = await pg.evaluate(() => __w.near); await pg.keyboard.press('KeyE'); await sleep(150);
+    await pg.evaluate(() => { __w.teleport(-3, 5, Math.PI); __w.pets[0].x = -2.5; __w.pets[0].z = 4.3; }); await settle(pg, 2);
+    const pn = await pg.evaluate(() => __w.near); await pg.keyboard.press('KeyE'); await settle(pg, 3);
     const ch = await pg.evaluate(() => ({ cheer: __w.pets[0].cheer, hearts: __w.pets[0].hearts.length }));
     check('pets: pressing E next to Moon Mochi pets it (hop and a heart)', pn === 'pet' && ch.cheer > 0 && ch.hearts > 0, { pn, ch });
     // close camera inside
@@ -285,8 +285,7 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     check('drop: the "Why? (optional)" sign opens the explanation only when asked (Apollo 15, 1/6, model vs reality)', wn === 'why' && /Apollo 15/.test(why) && /1\/6/.test(why) && /Model vs reality/.test(why));
     await pg.evaluate(() => document.querySelector('#card [data-c=close]').click());
     // pet the pets on the Moon
-    await pg.evaluate(() => __w.teleport(1, -5, 0)); await sleep(300);
-    await pg.evaluate(() => { const p = __w.pets[0]; __w.teleport(p.x + .6, p.z + .6, 0); }); await sleep(250);
+    await pg.evaluate(() => { __w.teleport(1, -5, 0); __w.pets[0].x = 1.5; __w.pets[0].z = -4.3; }); await settle(pg, 2);
     const pm = await pg.evaluate(() => __w.near); await pg.keyboard.press('KeyE'); await sleep(150);
     check('moon: the pets can be petted here too', pm === 'pet' && (await pg.evaluate(() => __w.pets[0].cheer > 0)));
     // rocket home: physics back exactly to the neighbourhood's
@@ -306,13 +305,9 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     const back = await waitFor(pg, () => __w.world === 'outdoor' && !__w.busy, undefined, 8000); await sleep(400);
     const pc = await pg.evaluate(() => { const sc = Object.values(__w.WORLDS).map((w) => w.scene); return __w.pets.map((p) => sc.filter((s) => s.children.includes(p.o.g)).length); });
     check('moon: a second round trip works too, and no pet is duplicated or left behind', again && back && pc.length === 2 && pc.every((n) => n === 1), pc);
-    // retro pixels (idea from Vibe's PR #16) lowers the render resolution
-    await pg.keyboard.press('KeyP'); await sleep(1500);
-    const px = await pg.evaluate(() => __w.perf());
-    check('desktop: P switches to retro pixels (render size drops to about a third)', px.ratio < .4, px.ratio);
-    perfLog.push(['desktop outdoor retro pixels', px]);
-    await pg.screenshot({ path: path.join(SHOTS, 'desktop-outdoor-pixels.png') });
-    await pg.keyboard.press('KeyP');
+    // the cartoon look: scenery is merged into a few meshes, characters have outlines, there is no pixel mode
+    const look = await pg.evaluate(() => ({ merge: __w.WORLDS.outdoor.mergeInfo, pixBtn: !!document.querySelector('#bPix'), toon: __w.WORLDS.outdoor.scene.children.filter((o) => o.isMesh && o.material && o.material.isMeshToonMaterial).length }));
+    check('desktop: cartoon look: fixed scenery merged (far fewer meshes), toon shading, and no retro-pixel mode', look.merge.after < look.merge.before / 2 && look.toon > 5 && !look.pixBtn, look);
     // saves: only the prototype's own key, nothing in the game's namespaces
     const keys = await pg.evaluate(() => Object.keys(localStorage));
     check('saves: the prototype writes only its own key (sqcw1.proto), never the game\'s saves', keys.length === 1 && keys[0] === 'sqcw1.proto', keys);

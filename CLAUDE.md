@@ -244,7 +244,22 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
   - **Rocks:** `ROCKS` and `ROCK_SPOTS` (basalt, anorthosite, breccia ×3 each) and the Sample Lab bench.
   - **Apollo Evidence Trail:** prints, flag, camera, LRO diagram and Evidence board; clues are stored in `SAVE.moon.clues`.
   - **Save:** `SAVE.moon.rocks` and `.clues` were added; older saves load. NASA sites are blocked from the container, so no NASA images are bundled and the LRO view is a labelled diagram.
-- Jason approved this direction ("This is how it should be"). Each new location comes only with his go-ahead; do not convert the eight orbits or add buildings unasked. GPT publishes approved commits to the temporary playtest site; Claude Code does not deploy.
+- **Cartoon visual pass (Nov 8, checkpoint, NOT fully passing):** in the style of the approved Little Doctors reference (read-only, `moonj74-glitch/little-doctors@ca03b80`, `cartoon-demo.html`):
+  - **Look:** toon shading everywhere (`TM()`, `TOON_GRAD`), rounded bevelled blocks (`rboxGeo` in `solid()`), soft painterly ground textures (`softTex`), and dark outlines on the captain and Mochi (`outline()`).
+  - **Draw calls:** fixed scenery is merged per material (`mergeStatic`, with `DYN()` marking moving meshes), and multi-part items are baked into vertex-coloured meshes (`bake()`). Draw calls dropped by about a third (neighbourhood 109 → 78, Moon 118 → 84, Apollo area 120 → 69).
+  - **Other changes:**
+    - signs never grow beyond their 6 m on-screen size (`fadeLabels`);
+    - adaptive resolution now recovers;
+    - retro-pixel mode was removed;
+    - pets settle near you instead of sliding away (`p.follow`);
+    - a buffered Use press is cleared on travel.
+  - **Last full run of `test-world-proto.js` on this code: 119 passed, 5 failed, 0 page errors.** All 5 look like test timing, not game faults, but this is not yet proven:
+    - pet-at-door distance `z > 4`;
+    - the Starling hatch, waited for with a fixed 2.8 s sleep;
+    - rocket lift sampled once at 450 ms;
+    - the Moon pet check;
+    - the rocket-home prompt read before the HUD refreshed.
+  - **Next step:** make those 5 checks wait on game state (`settle()`/`waitFor`), not sleeps, and re-run. Fix the game only if a failure reproduces. Each new location comes only with his go-ahead; do not convert the eight orbits or add buildings unasked. GPT publishes approved commits to the temporary playtest site; Claude Code does not deploy.
 
 **Save Code:** base64 JSON of one player's state. It moves a save between devices or hosts (and between Safari and the iOS Home Screen app, which have separate storage). Any save-format change must stay backward compatible: old Save Codes must import cleanly (`decodeSave`, then `save('create')` as a new player).
 
