@@ -1481,7 +1481,7 @@ function arenaHost(){if(ARX||!window.SQC_ARENA)return ARX;
   finishBoss:(win)=>{const r=ARX.R||{},o=arenaO;LX={id:CUR.lessons.find(l=>l.o===o).id,view:'boss',i:0,o,boss:{hp:win?0:1,max:7+o,sh:r.shields||0,maxSh:r.maxSh||4,hq:r.hq||0,hBonus:r.hBonus||0,streak:0,best:r.streak||0,correct:r.correct||0,learnedNow:r.learnedNow||0,msg:'',paid:false}};hideCard();$('#lx').classList.add('on');finishBossBattle();},
   recordQ:(q,ok)=>{const M={learnedNow:0,correct:0,streak:0,hq:0,hBonus:0,best:0,msg:''};questionAnswered(M,q,ok);},
   learnClear1:id=>learnClear(id),qBox:id=>(SAVE.q[id]||{}).b||0,wPick:arr=>{let tot=0;const ws=arr.map(q=>{const w=qWeight(q);tot+=w;return w;});let r=Math.random()*tot;for(let i=0;i<arr.length;i++){r-=ws[i];if(r<0)return arr[i];}return arr[arr.length-1];},
-  crewName:()=>'',pennySpec:()=>null,HUMANS:{},save:()=>{SAVE.arSet=Object.assign({},ARSET.ar);persist();},
+  crewName:()=>'',captainSpec:()=>null,HUMANS:{},save:()=>{SAVE.arSet=Object.assign({},ARSET.ar);persist();},
   S:{set:ARSET,name:'Captain',get q(){return SAVE.q;},get stats(){return SAVE.stats;}},ALLQ,Q2C:QOWNER,LESSON:LES,BOSSES:LEG.bosses});
  return ARX;}
 function arenaGo(o){const A=arenaHost();if(!A)return false;if(LX)lxClose();hideCard();arenaO=o;keys.clear();A.arenaStart(o);return true;}
