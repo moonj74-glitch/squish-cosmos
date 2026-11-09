@@ -139,6 +139,7 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
 <script src="curriculum.js"></script>
 <script src="legacy.js"></script>
 <script src="benches.js"></script>
+<script src="arena.js"></script>
 <script>
 'use strict';
 (function(){
@@ -153,7 +154,7 @@ if(TOUCH)document.body.classList.add('touch');
 
 /* ---------- prototype-only save (its own key; never reads or writes the game's sqc2.* or squishCosmos.* keys) ---------- */
 const SKEY='sqcw1.proto';
-let SAVE={dust:0,stars:{},hatched:false,starlingColor:null,sound:true,cam:'high',moon:{got:[],drops:0,rocks:[],clues:[]},learn:{},xq:{},att:[],bench:{},pets:[],cr:{},nu:1,active:null,free:{solar:1},beaten:[],lum:[],grad:null,music:null,q:{},el:{H:0},elSeen:{},recipes:[],stats:{},fits:{}};
+let SAVE={dust:0,stars:{},hatched:false,starlingColor:null,sound:true,cam:'high',moon:{got:[],drops:0,rocks:[],clues:[]},learn:{},xq:{},att:[],bench:{},pets:[],cr:{},nu:1,active:null,free:{solar:1},beaten:[],lum:[],grad:null,music:null,q:{},el:{H:0},elSeen:{},recipes:[],stats:{},fits:{},arSet:{}};
 if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKEY)||'null');if(r&&typeof r==='object'){
  SAVE.dust=Math.max(0,Math.min(1e6,+r.dust||0));SAVE.hatched=!!r.hatched;SAVE.sound=r.sound!==false;if(r.cam==='close')SAVE.cam='close'; // camera view (WORLDv6; older saves have none and start High)
  if(typeof r.starlingColor==='string'&&/^#[0-9a-f]{6}$/i.test(r.starlingColor))SAVE.starlingColor=r.starlingColor;
@@ -182,6 +183,7 @@ if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKE
  if(r.elSeen&&typeof r.elSeen==='object')for(const k of Object.keys(r.elSeen))if(ELKS.has(k)&&r.elSeen[k])SAVE.elSeen[k]=1;
  if(Array.isArray(r.recipes))SAVE.recipes=[...new Set(r.recipes.filter(i=>int(i,0,(L0.recipes||[]).length-1)))];
  {const FK=new Set((L0.fits||[]).map(x=>x.id));if(r.fits&&typeof r.fits==='object')for(const k of Object.keys(r.fits))if(FK.has(k)&&r.fits[k])SAVE.fits[k]=1;}
+ if(r.arSet&&typeof r.arSet==='object'){const a=r.arSet;if(typeof a.sens==='number'&&a.sens>=1&&a.sens<=10)SAVE.arSet.sens=a.sens;if(typeof a.inv==='boolean')SAVE.arSet.inv=a.inv;if(typeof a.calm==='boolean')SAVE.arSet.calm=a.calm;}
  if(r.stats&&typeof r.stats==='object')for(const k of ['rounds','answered','correct','bestStreak','fusions','tasks'])if(int(r.stats[k],0,1e7))SAVE.stats[k]=r.stats[k];
  if(Array.isArray(r.beaten))SAVE.beaten=[...new Set(r.beaten.filter(o=>int(o,1,8)))].sort();const LMS=new Set((L0.lums||[]).map(l=>l.id));if(Array.isArray(r.lum))SAVE.lum=[...new Set(r.lum.filter(id=>LMS.has(id)))];if(int(r.grad,1,4e12)&&SAVE.beaten.length===8)SAVE.grad=r.grad;}}catch(e){}}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
@@ -1274,7 +1276,7 @@ function bossIntroPanel(){const o=LX.o,Bd=LEG.bosses[o],p=orbitProgress(o),open=
  return `<div class="eyebrow" style="color:#ff4d6d">Orbit ${o} boss · ${esc(Bd.corp)}</div><h2 id="lxT">${esc(Bd.name)}</h2><p>“${esc(Bd.intro)}”</p>
  <p class="model">Battle with Orbit ${o}'s mission questions. Each right answer is a hit (it has ${7+o} HP); each miss costs a shield (you have 4). Losing costs nothing: train and come back.</p>
  ${won?'<p class="reward">Beaten! Battle again any time for practice.</p>':''}${!orbitOpen(o)?`<p class="try">Opens after you beat the Orbit ${o-1} boss.</p>`:!open?`<p class="try">Finish ${p.need-p.done} more of this orbit's experiments or lessons first (${p.done} of ${p.need} needed).</p>`:''}
- <div class="lxbtns"><button class="act" data-lx="bossgo" ${open||won?'':'disabled'}>⚔ Battle!</button><button class="act alt" data-lx="atlas">📘 This orbit's lessons</button></div>`;}
+ <div class="lxbtns">${window.SQC_ARENA?`<button class="act" data-lx="arena" ${open||won?'':'disabled'}>⚔ Battle in 3D!</button>`:''}<button class="act ${window.SQC_ARENA?'alt':''}" data-lx="bossgo" ${open||won?'':'disabled'}>${window.SQC_ARENA?'Classic battle':'⚔ Battle!'}</button><button class="act alt" data-lx="atlas">📘 This orbit's lessons</button></div>`;}
 function startBossBattle(o){const qs=shuf(CUR.bank.filter(q=>q.id.split('-')[0]===String(o)).slice());LX.view='boss';LX.o=o;LX.boss={hp:7+o,max:7+o,sh:4,maxSh:4,hq:0,hBonus:0,streak:0,best:0,correct:0,learnedNow:0,msg:'',paid:false};
  LX.q={mode:'boss',qs,i:0,res:[],pick:null,opts:shuf([qs[0].a,...qs[0].w]),shownAt:performance.now()};lxRender();}
 function bossAnswer(ok){const Bt=LX.boss;if(ok){Bt.hp--;const st=BOSS3D[LX.o];if(st)st.hit=1;}else Bt.sh--;}
@@ -1460,6 +1462,29 @@ function revealPanel(){const H=LX.hatch,E=LEG.eggs[LX.egg],res=H.res,gc=rarCol(r
 function hatchShow(){const H=LX&&LX.hatch;if(!H||LX.view!=='reveal')return;clearTimeout(H.timer);LX.view='hatch';lxRender();SFX.hatch();if(hatchBig(H.res)){const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');}}
 function chargeMs(res){return res.c.id==='cuddlefox'?2600:hatchBig(res)?1800:900;}
 
+/* ---------- WORLDv8 E3: the original first-person 3D boss arena (arena.js, copied from the game by tools/build-world-arena.js) ----------
+   The arena draws with its own renderer in its own full-screen layer; while it is open the world neither updates nor draws
+   (one 3D scene at a time on a phone), and leaving it disposes the arena's renderer, geometry and textures. Questions come
+   from the original bank of the boss's orbit; answers move the question boxes like missions; the end of the fight goes
+   through finishBossBattle, so first-win rewards, Hydrogen and the rematch bonus stay the original ones. The question-panel
+   battle stays available as the Classic battle (also used when WebGL is missing). */
+let ARX=null,arenaO=0;const ARSET={ar:{},diff:'normal'};
+const arenaOn=()=>document.body.classList.contains('in-arena');
+function arenaHost(){if(ARX||!window.SQC_ARENA)return ARX;
+ const st=document.createElement('style');st.textContent=window.SQC_ARENA_CSS||'';document.head.appendChild(st);ARSET.ar=Object.assign({},SAVE.arSet||{});
+ const ALLQ={};for(let o=1;o<=8;o++)ALLQ[o]=CUR.bank.filter(q=>q.id.split('-')[0]===String(o));
+ const SFXMAP={good:'coin',bad:'fizzle',boing:'jump',orb:'crystal',rare:'hatch',tap:'lever',whoosh:'launch'};
+ ARX=window.SQC_ARENA({toast,esc,rnd:a=>a[Math.floor(Math.random()*a.length)],shuffle:shuf,sfx:(n)=>{const k=SFXMAP[n]||n;if(SFX[k])SFX[k]();},buzz:()=>{},musicDuck:()=>{},
+  showQ:()=>{LX={id:CUR.lessons.find(l=>l.o===arenaO).id,view:'bossintro',i:0,o:arenaO};$('#lx').classList.add('on');startBossBattle(arenaO);},
+  go:()=>{lxClose&&LX&&lxClose();},
+  finishBoss:(win)=>{const r=ARX.R||{},o=arenaO;LX={id:CUR.lessons.find(l=>l.o===o).id,view:'boss',i:0,o,boss:{hp:win?0:1,max:7+o,sh:r.shields||0,maxSh:r.maxSh||4,hq:r.hq||0,hBonus:r.hBonus||0,streak:0,best:r.streak||0,correct:r.correct||0,learnedNow:r.learnedNow||0,msg:'',paid:false}};hideCard();$('#lx').classList.add('on');finishBossBattle();},
+  recordQ:(q,ok)=>{const M={learnedNow:0,correct:0,streak:0,hq:0,hBonus:0,best:0,msg:''};questionAnswered(M,q,ok);},
+  learnClear1:id=>learnClear(id),qBox:id=>(SAVE.q[id]||{}).b||0,wPick:arr=>{let tot=0;const ws=arr.map(q=>{const w=qWeight(q);tot+=w;return w;});let r=Math.random()*tot;for(let i=0;i<arr.length;i++){r-=ws[i];if(r<0)return arr[i];}return arr[arr.length-1];},
+  crewName:()=>'',pennySpec:()=>null,HUMANS:{},save:()=>{SAVE.arSet=Object.assign({},ARSET.ar);persist();},
+  S:{set:ARSET,name:'Captain',get q(){return SAVE.q;},get stats(){return SAVE.stats;}},ALLQ,Q2C:QOWNER,LESSON:LES,BOSSES:LEG.bosses});
+ return ARX;}
+function arenaGo(o){const A=arenaHost();if(!A)return false;if(LX)lxClose();hideCard();arenaO=o;keys.clear();A.arenaStart(o);return true;}
+
 /* ---------- player, pets, worlds ---------- */
 const WORLDS={outdoor:buildOutdoor(),nursery:buildNursery(),moon:buildMoon(),solar:buildSolarWalk(),hub:buildHub()};
 for(const z of Object.keys(ZONES))if(CUR.stations.some(q=>q.world===z&&q.slot!=null))WORLDS[z]=buildZone(z);
@@ -1561,6 +1586,7 @@ $('#lx').addEventListener('click',e=>{if(!LX)return;const b=e.target.closest('[d
  else if(a==='check'||a==='test')return lxStartQuiz(a);
  else if(a==='exam'){startExam(b.dataset.egg);return;}
  else if(a==='bossgo'){startBossBattle(LX.o);return;}
+ else if(a==='arena'){arenaGo(LX.o);return;}
  else if(a==='missiongo'){startMission(LX.o);return;}
  else if(a==='journal'){LX.view=b.dataset.tab;if(LX.view==='atlas')LX.atlasO=LES[LX.id].o;}
  else if(a==='eggtap'){const H=LX.hatch;if(!H||H.taps>=3)return;H.taps++;SFX.crack?SFX.crack():SFX.thunk();if(H.taps===3){H.chargeAt=performance.now();H.timer=setTimeout(()=>hatchShow(),chargeMs(H.res));}}
@@ -1860,7 +1886,7 @@ function perfTrack(ms){PF.hist.push(ms);if(PF.hist.length>120)PF.hist.shift();PF
 
 /* ---------- main loop ---------- */
 let last=performance.now(),accum=0,frames=0;const STEP=1/60;
-function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now;if(dt>.25)dt=.25;if(dt<=0)return;perfTrack(dt*1000);frames++;
+function frame(now){requestAnimationFrame(frame);if(arenaOn()){last=now;accum=0;return;}let dt=(now-last)/1000;last=now;if(dt>.25)dt=.25;if(dt<=0)return;perfTrack(dt*1000);frames++;
  accum+=dt;let n=0;while(accum>=STEP&&n<8){tick(STEP);accum-=STEP;n++;}if(n===8)accum=0;
  const t=now/1000;animate(dt,t);updateCamera(dt,now);updateFade(dt);fadeLabels();renderer.render(W.scene,camera);
  if(PERF&&frames%20===0){const i=renderer.info.render;$('#perf').style.display='block';$('#perf').textContent=`${PF.fps.toFixed(0)} fps · ${PF.avg.toFixed(1)} ms · ${i.calls} draws · ${(i.triangles/1000).toFixed(1)}k tris · x${renderer.getPixelRatio().toFixed(2)}`;}}
@@ -1874,7 +1900,7 @@ if(TEST)window.__w={P,cam,pets,SAVE,WORLDS,get world(){return W.name;},get near(
  teleport(x,z,f){P.x=x;P.z=z;P.vx=P.vz=0;P.y=groundAt(W,x,z,99);if(f!=null)P.f=f;cam.yaw=P.f+PI;cam.tx=x;cam.tz=z;pets.forEach((p,i)=>{p.x=x+(i?-1:1);p.z=z+1;p.follow=false;});near=pickNear();},
  setMode,perf(){const i=renderer.info.render;return {fps:+PF.fps.toFixed(1),avgMs:+PF.avg.toFixed(2),calls:i.calls,triangles:i.triangles,ratio:renderer.getPixelRatio(),frames};},
  camDist(){return Math.hypot(camera.position.x-cam.tx,camera.position.y-cam.ty,camera.position.z-cam.tz);},camPos(){return camera.position.toArray();},
- lightColor(){const l=WORLDS.nursery.forge.light;return {r:l.color.r,g:l.color.g,b:l.color.b,i:l.intensity};},starling:()=>!!starling,typeOf,travel,go:goWorld,get drop(){return WORLDS.moon.drop;},get grav(){return W.grav||GRAV;},GRAV_HOME,GRAV_MOON,get busy(){return busy;},get held(){return HELD;},get ticks(){return TICKS;},get nearItem(){return near;},setGravityMode,gravAt,ROCK_SPOTS,inField,CUR,lxOpen,lxClose,LEG,startExam,fitAct,chargeMs,startMission,pickQs,qWeight,FC,fcLoad,fcFuse,makeNova,needDone,NEED_PLACE,orbitMastery,QOWNER,makeSaveCode,readSaveCode,get MUS(){return MUS;},bossOpen,orbitProgress,orbitOpen,BOSS3D,rollHatchProbe:(e,sc)=>rollHatch(e,sc).c.rar,get petFollower(){return petFollower;},BENCH,BDEF,ZONES,benchCtrl,benchTest,
+ lightColor(){const l=WORLDS.nursery.forge.light;return {r:l.color.r,g:l.color.g,b:l.color.b,i:l.intensity};},starling:()=>!!starling,typeOf,travel,go:goWorld,get drop(){return WORLDS.moon.drop;},get grav(){return W.grav||GRAV;},GRAV_HOME,GRAV_MOON,get busy(){return busy;},get held(){return HELD;},get ticks(){return TICKS;},get nearItem(){return near;},setGravityMode,gravAt,ROCK_SPOTS,inField,CUR,lxOpen,lxClose,LEG,startExam,arenaGo,get ARX(){return ARX;},arenaOn,fitAct,chargeMs,startMission,pickQs,qWeight,FC,fcLoad,fcFuse,makeNova,needDone,NEED_PLACE,orbitMastery,QOWNER,makeSaveCode,readSaveCode,get MUS(){return MUS;},bossOpen,orbitProgress,orbitOpen,BOSS3D,rollHatchProbe:(e,sc)=>rollHatch(e,sc).c.rar,get petFollower(){return petFollower;},BENCH,BDEF,ZONES,benchCtrl,benchTest,
  // test helper: reach the current goal through the bench's own controls (a search over dial settings), then press TEST
  benchSolve(id){const B=BENCH[id];if(!B||B.goal>=B.D.goals.length)return null;const D=B.D,G=D.goals[B.goal],press=i=>benchCtrl(B,i);
   if(D.solve&&D.solve(B,press))return benchTest(B);const idx=D.ctrls.map((c,i)=>c.v?i:-1).filter(i=>i>=0);let found=null;
