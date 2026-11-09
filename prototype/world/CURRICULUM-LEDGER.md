@@ -8,7 +8,7 @@ Built by `tools/build-world-curriculum.js` from `tools/v7-content.json` (sha256 
 
 Every lesson's text, quick check and test-out can be opened from the Learning Atlas (📘). "In the world" means the lesson also has a physical station next to a 3D activity.
 
-## Orbit 1: Solar Walk (planned zone)
+## Orbit 1: Solar Walk zone
 
 | Lesson | Title | Questions | Checks | 3D station |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ Every lesson's text, quick check and test-out can be opened from the Learning At
 | `o1-moon` | The Moon and Eclipses | 5 | 3 | In the world: Solar Walk, Moon and Eclipse Model |
 | `o1-small` | Small Worlds | 7 | 3 | In the world: Solar Walk, Small Worlds Exhibit |
 
-## Orbit 2: Star Nursery (planned zone)
+## Orbit 2: Star Nursery zone
 
 | Lesson | Title | Questions | Checks | 3D station |
 |---|---|---|---|---|
@@ -33,7 +33,7 @@ Every lesson's text, quick check and test-out can be opened from the Learning At
 | `o2-sky` | Reading the Night Sky | 6 | 3 | In the world: Orbit 2 · Stellar Garden, experiment bench 6 |
 | `o2-sun` | Our Active Sun | 3 | 3 | In the world: Orbit 2 · Stellar Garden, experiment bench 7 |
 
-## Orbit 3: Light Observatory (planned zone)
+## Orbit 3: Light Observatory zone
 
 | Lesson | Title | Questions | Checks | 3D station |
 |---|---|---|---|---|
@@ -46,7 +46,7 @@ Every lesson's text, quick check and test-out can be opened from the Learning At
 | `o3-space` | Telescopes in Space | 4 | 3 | In the world: Orbit 3 · Light Observatory, experiment bench 7 |
 | `o3-sky` | Light Here at Home | 5 | 3 | In the world: Orbit 3 · Light Observatory, experiment bench 8 |
 
-## Orbit 4: Orbital and Moon Lab (planned zone)
+## Orbit 4: Orbital and Moon Lab zone
 
 | Lesson | Title | Questions | Checks | 3D station |
 |---|---|---|---|---|
@@ -57,7 +57,7 @@ Every lesson's text, quick check and test-out can be opened from the Learning At
 | `o4-routes` | Plan a Spacecraft Route | 4 | 3 | In the world: Orbit 4 · Orbital Lab, experiment bench 4 |
 | `o4-relativity` | When Newton Is Not Enough | 4 | 3 | In the world: Orbit 4 · Orbital Lab, experiment bench 5 |
 
-## Orbit 5: Galaxy Hub (planned zone)
+## Orbit 5: Galaxy Hub zone
 
 | Lesson | Title | Questions | Checks | 3D station |
 |---|---|---|---|---|
@@ -68,7 +68,7 @@ Every lesson's text, quick check and test-out can be opened from the Learning At
 | `o5-centers` | Bright Galactic Centers | 3 | 3 | In the world: Orbit 5 · Galaxy Hub, experiment bench 5 |
 | `o5-time` | Galaxies Across Time | 5 | 3 | In the world: Orbit 5 · Galaxy Hub, experiment bench 6 |
 
-## Orbit 6: Cosmic Horizon (planned zone)
+## Orbit 6: Cosmic Horizon zone
 
 | Lesson | Title | Questions | Checks | 3D station |
 |---|---|---|---|---|
@@ -79,7 +79,7 @@ Every lesson's text, quick check and test-out can be opened from the Learning At
 | `o6-redshift` | Expansion and Its Limits | 5 | 3 | In the world: Orbit 6 · Cosmic Horizon, experiment bench 5 |
 | `o6-budget` | What the Universe Contains | 4 | 3 | In the world: Orbit 6 · Cosmic Horizon, experiment bench 6 |
 
-## Orbit 7: Math and Engineering Lab (planned zone)
+## Orbit 7: Math and Engineering Lab zone
 
 | Lesson | Title | Questions | Checks | 3D station |
 |---|---|---|---|---|
@@ -91,7 +91,7 @@ Every lesson's text, quick check and test-out can be opened from the Learning At
 | `o7-redshift` | Calculate a Redshift | 3 | 3 | In the world: Orbit 7 · Math and Engineering Lab, experiment bench 6 |
 | `o7-energy` | Energy and Black-Hole Size | 4 | 3 | In the world: Orbit 7 · Math and Engineering Lab, experiment bench 7 |
 
-## Orbit 8: Research Station (planned zone)
+## Orbit 8: Research Station zone
 
 | Lesson | Title | Questions | Checks | 3D station |
 |---|---|---|---|---|

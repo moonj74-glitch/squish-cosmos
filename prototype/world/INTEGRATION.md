@@ -32,25 +32,25 @@ Line numbers are in `squish-cosmos-site/play/index.html` at main 97b9fc7.
 
 | System | Original source | In the 3D world now |
 |---|---|---|
-| Mission questions | `const Q=` (519) | All 244 are in the world's data. Used for lesson test-out. Missions themselves are not in the world yet. |
+| Mission questions | `const Q=` (519) | Done (WORLDv7): Mission Control in every zone, original spaced repetition (boxes 0–5, weights), Hydrogen per right answer, banking on leave. |
 | Orbits | `const ORBITS=` (641) | Orbit numbers and lesson order are used in the Atlas. Orbit unlocking is not used yet. |
 | Lessons (v7) | `const V7DATA` (3946), `v7Build` (4232) | All 55 can be read, checked and tested out in the Atlas. Nine have physical stations (all seven Orbit 1, one each in Orbits 2 and 4). |
 | Lesson pictures and labs | `V7-O1:BEGIN` (4265) … `V7-O8:END` (8130), `LABS` (3383), `PILOT` (3313) | **Not ported.** A slide that has a picture says the original picture is in the game. The lab slide points to the 3D activity, where one exists. |
 | Reward rules (13.3) | `v7Award` (4256), `lqFinish` (3189) | Same rules in `learnAward()`:<br>• first clear by checks: +60<br>• first clear by test-out: +40<br>• later re-check: +10<br>• later test-out: 0<br>• fail: 0<br>Each attempt pays once (`SAVE.att`). |
-| Luminary cards on a clear | `LUM` (3065), `lumUnlock` | **Not yet.** |
+| Luminary cards on a clear | `LUM` (3065), `lumUnlock` | Done (WORLDv6): lesson clears and boss wins unlock the original 22 cards. |
 | Narration | `speakChunks` (3074), `speakClean` (3972) | A plain "Read aloud" button using the device voice. `speakClean` (spoken formulas) is **not ported yet**. |
-| Eggs, odds, hatch reveal | `EGGS` (670), `ODDS_BY_SCORE` (669), `renderHatch` (1914) | Not yet. The world has its own Starling hatch only. |
-| Creatures (111) | `const CR=` (677) | Not yet. |
-| Outfits, Nova Lab, needs | v2 block (353), Nova Lab (2005), `RECIPES` (989) | Not yet. |
+| Eggs, odds, hatch reveal | `EGGS` (670), `ODDS_BY_SCORE` (669), `renderHatch` (1914) | Eggs, Egg Exam and odds done (WORLDv6). The three-phase hatch reveal is not yet ported. |
+| Creatures (111) | `const CR=` (677) | Done: 99 creatures with original art + 8 elements; the 4 crew (family) entries left out for privacy. |
+| Outfits, Nova Lab, needs | v2 block (353), Nova Lab (2005), `RECIPES` (989) | Nova Lab, needs and ages done (WORLDv7, original rules); outfits not yet. |
 | Station modules, galaxy places | `MODS` (998), `LOCS` (1017) | Not yet. |
-| Bosses and 3D arena | `BOSSES` (647), `arenaStart` (8201), `BOSS_CAST` (8138, still empty pending Jason) | Not yet. |
-| Boss gates and migrations | `bossOpen` (1219), `gateMigrate` (1224) | Not yet. |
-| Streak meter | `streakMeter` (1652) | Not yet. |
-| Music | `MUSIC_TRACKS` (2657) | Not yet. The world has its own small sound effects. |
-| Graduation | `gradOpen` (3123) | Not yet. |
+| Bosses and 3D arena | `BOSSES` (647), `arenaStart` (8201), `BOSS_CAST` (8138, still empty pending Jason) | Bosses done as question battles at 3D boss pods (original HP, shields, rewards). First-person arena not yet. |
+| Boss gates and migrations | `bossOpen` (1219), `gateMigrate` (1224) | Done: orbit progression (previous boss) + 60% of the orbit. |
+| Streak meter | `streakMeter` (1652) | Done in missions and boss battles (original tiers and Hydrogen bonuses). |
+| Music | `MUSIC_TRACKS` (2657) | Done: the 4 original tracks in ⚙. |
+| Graduation | `gradOpen` (3123) | Done: diploma after all 8 bosses (no player name). |
 | Family art | `humanSVG` (1242) | Not yet. Not to be changed without approval. |
 | Saves | `save` (1093), `commit` (1113), `importLegacy` (1157), `decodeSave` (2458): `sqc2.*` with Web Locks, plus legacy `squishCosmos.*` | **Never read or written by the world.** See section 5. |
-| Offline | `sw.js` (cache `squish-cosmos-v7…`) | Not yet. The world has no service worker. |
+| Offline | `sw.js` (cache `squish-cosmos-v7…`) | Done: `prototype/world/sw.js`. |
 
 ## 3. Missing or unavailable research assets (logged, not invented)
 
@@ -123,3 +123,20 @@ No lesson text is touched.
   - Checks iPhone layout: the panel fits the screen, buttons are at least 44 px, and nothing scrolls sideways.
 - **`node tools/test-world-proto.js`:** the 3D world regression suite.
 - **GPT checkpoint C1:** `node tools/test-world-solar-static.js` passes 7/7 and bridge `--check` passes for nine mapped stations; the inline world JavaScript parses. Chromium launch and cloud browser access were blocked in this workspace. The modified browser tests and world regression were NOT executed on C1. Real Safari, iPhone/iPad, GPU performance and fun remain untested.
+
+## 8. WORLDv7 E1 (missions, Hydrogen, fusion, Nova Lab, pet care)
+
+- **Missions:** each zone has a Mission Control terminal (`buildMissionTerminal`).
+  - A round is 10 questions chosen by the original weights (`qWeight`, `pickQs`).
+  - A right answer moves the question up one box (to at most 5) and earns 1 Hydrogen; a miss sends it back to box 0.
+  - Streak bonuses use `STK` and `STK_AGAIN`.
+  - After a miss, the feedback points to the lesson and the world place where it can be practised.
+  - Closing a round part-way keeps the Hydrogen earned (`bankMission`).
+  - Boss battles use the same rules and add the original +150 ✦ rematch bonus.
+- **Fusion Core** (Stellar Garden, slot 7): pick an element, load nuclei, FUSE.
+  - An exact match with one of the 7 original `RECIPES` makes the product and records the recipe.
+  - Anything else gives everything back, with a hint.
+- **Nova Lab** (Stellar Garden): the original `makeNova` rules. 4 Full Grown pets of one kind and level make a Nova; 4 Full Grown Novas make a Mega Nova.
+- **Pet needs and ages:** the active pet gains a need (from the original `NEEDS`). Walking it to the matching place (`NEED_PLACE`) pays 25 ✦ and 1 growth point. Ages follow `AGE_AT` (0/2/5/9/14/20).
+- **Save fields:** `q`, `el`, `elSeen`, `recipes`, `stats`, and pet `age`/`xp`/`nova`/`needs`. All are validated on load.
+- **Tests:** `tools/test-world-missions.js` and `tools/test-world-iphone.js` (one continuous iPhone journey, plus a check that all 46 bench models are distinct).

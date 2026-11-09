@@ -40,7 +40,7 @@ let md = `# Curriculum ledger (generated)\n\nBuilt by \`tools/build-world-curric
 md += `- **Lessons:** 55 (in the 3D world: ${ST.stations.length})\n- **Mission questions:** 244 (ids and order equal main ${ids.source.slice(0, 7)})\n- **Transfer checks:** 165\n\n`;
 md += `Every lesson's text, quick check and test-out can be opened from the Learning Atlas (📘). "In the world" means the lesson also has a physical station next to a 3D activity.\n\n`;
 for (let o = 1; o <= 8; o++) {
-  md += `## Orbit ${o}: ${ST.zones[o]} (planned zone)\n\n| Lesson | Title | Questions | Checks | 3D station |\n|---|---|---|---|---|\n`;
+  md += `## Orbit ${o}: ${ST.zones[o]} zone\n\n| Lesson | Title | Questions | Checks | 3D station |\n|---|---|---|---|---|\n`;
   for (const l of L.filter((x) => x.o === o)) { const s = stOf[l.id];
     md += `| \`${l.id}\` | ${l.title} | ${l.qs.length} | ${l.checks.length} | ${s ? 'In the world: ' + s.place : 'Not yet (text, checks and test-out in the Atlas)'} |\n`; }
   md += '\n';

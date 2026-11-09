@@ -1,4 +1,4 @@
-// WORLDv5 C1: static integrity checks only. The physical controls still require a real browser run.
+// WORLDv5 C1 (updated for WORLDv6: 55 stations): static integrity checks only. The physical controls still require a real browser run.
 // This file intentionally uses only Node built-ins; it must not mutate or regenerate game content.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -27,14 +27,26 @@ check('55 lessons, 244 mission questions and 165 original transfer checks', () =
   assert.equal(fixture.bank.length, 244);
   assert.equal(fixture.lessons.reduce((n, l) => n + l.checks.length, 0), 165);
 });
-check('nine unique physical stations, including all seven Orbit 1 lessons', () => {
+check('55 unique physical stations, one per original lesson, in the 7/8/8/6/6/6/7/7 orbit distribution', () => {
   const ids = stationData.stations.map(s => s.lesson);
-  assert.equal(ids.length, 9);
-  assert.equal(new Set(ids).size, 9);
-  const original = new Set(fixture.lessons.map(l => l.id));
-  assert.ok(ids.every(id => original.has(id)));
+  assert.equal(ids.length, 55);
+  assert.equal(new Set(ids).size, 55);
+  const byId = Object.fromEntries(fixture.lessons.map(l => [l.id, l]));
+  assert.ok(ids.every(id => byId[id]));
+  const per = {}; for (const id of ids) per[byId[id].o] = (per[byId[id].o] || 0) + 1;
+  assert.deepEqual(per, { 1: 7, 2: 8, 3: 8, 4: 6, 5: 6, 6: 6, 7: 7, 8: 7 });
   assert.deepEqual(ids.filter(x => x.startsWith('o1-')).sort(),
     fixture.lessons.filter(l => l.o === 1).map(l => l.id).sort());
+});
+check('46 experiment-bench stations (activity bench-<lesson>, one slot each per zone) plus the 9 earlier physical stations', () => {
+  const bench = stationData.stations.filter(s => s.slot != null);
+  assert.equal(bench.length, 46);
+  assert.ok(bench.every(s => s.activity === 'bench-' + s.lesson));
+  assert.equal(new Set(bench.map(s => s.world + ':' + s.slot)).size, 46);
+  const other = stationData.stations.filter(s => s.slot == null).map(s => s.lesson).sort();
+  assert.deepEqual(other, ['o1-giants', 'o1-gravity', 'o1-moon', 'o1-rocky', 'o1-small', 'o1-spin', 'o1-sun', 'o2-birth', 'o4-gravity']);
+  const defs = fs.readFileSync(path.join(root, 'prototype/world/benches.js'), 'utf8');
+  for (const s of bench) assert.ok(defs.includes(`B['${s.lesson}']`), 'bench definition for ' + s.lesson);
 });
 check('six Solar Walk activities are distinct and mapped to their original lesson', () => {
   const solar = stationData.stations.filter(s => s.world === 'solar');

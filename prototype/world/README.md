@@ -240,6 +240,12 @@ The prototype lowers its render size by itself if frames average over 34 ms.
   - Battle: answer the orbit's questions. Each right answer is a hit; each miss costs a shield.
   - Losing costs nothing.
   - A first win pays the original rewards: +300 ✦, the next orbit's free egg, and a scientist card. The Orbit 8 boss also gives the Cuddle Fox.
+- **Missions:** each zone has a Mission Control terminal. It runs 10 questions; questions you miss come back more often.
+  - Each right answer earns ⚛ Hydrogen, and streaks earn bonus Hydrogen.
+  - After a miss, it tells you where in the world to practise.
+- **Fusion Core** (Orbit 2 Stellar Garden): load Hydrogen and press FUSE to make Helium, then Carbon, Oxygen, Silicon and Iron, then a Supernova (neutron star) and a Kilonova (gold). Wrong mixes give everything back.
+- **Pet needs:** your following pet sometimes needs something; the 🐾 chip says where to take it. Each need met pays 25 ✦ and helps the pet grow up.
+- **Nova Lab** (Stellar Garden): four Full Grown pets of one kind make a glowing Nova; four Novas make a Mega Nova.
 - **Scientist cards:** clearing lessons and beating bosses unlocks real scientists (🐾 Pet Book → 🃏).
 - **Diploma:** beat all eight bosses.
 - **⚙ Settings:**
@@ -284,7 +290,8 @@ Checkpoint C1 passed static integrity and syntax checks but has NOT passed a bro
 
 ## Known limits (prototype scope)
 
-- The neighbourhood, Moon Base, Solar Walk, and the indoor Star Nursery are explorable; additional Orbit 2–8 zones are not yet built.
+- Explorable places: the neighbourhood, the Star Nursery, the Moon Base, the Cosmic Gateway and all eight orbit zones (Solar Walk, Stellar Garden, Light Observatory, Orbital Lab, Galaxy Hub, Cosmic Horizon, Math and Engineering Lab, Research Station).
+- Boss battles are question battles at a 3D boss in each zone, not yet the original first-person arena.
 - The camera fades blocking walls instead of moving in front of them.
 - Pets don't pathfind. They slide around obstacles, and jump to you if they fall more than 14 m behind.
 - Stardust and the Starling stay in this prototype and do not carry over to the game.
@@ -294,24 +301,27 @@ Checkpoint C1 passed static integrity and syntax checks but has NOT passed a bro
 This folder has to be on the web for an iPhone to open it. GPT publishes the approved GitHub commit to the temporary playtest address. Claude Code does not deploy it. squishcosmos.netlify.app does not change.
 
 1. Open the playtest address on the iPhone in Safari.
-2. Make sure the page is the new version: the Moon rocket is labelled "🚀 To the Moon Base".
+2. Make sure the page is the new version: the top bar shows the 🐾, 📘 and ⚙ buttons.
 3. Play.
 4. Try these steps in order and note what happened at each:
    1. Read the first tip. Walk with the left thumb and look around with the right thumb.
    2. Switch the camera with 🎥 and decide which camera feels better.
    3. Walk the path, collect sparkles, and try the rock steps.
-   4. Walk into the Star Nursery.
-   5. Make a star: a tap, then the Gravity lever.
-   6. Watch the egg hatch.
-   7. Try to fill the Star Log (all five).
-   8. Walk back outside with the pets.
-   9. Use the rocket on the launch pad to fly to the Moon Base.
-   10. Try a big jump, collect the three Moon crystals, and miss some jumps on purpose.
-   11. Drop the hammer and feather a few times. Open "Why?" only if curious.
-   12. Fly home and jump again: does home gravity feel normal?
+   4. Walk into the Star Nursery, make a star (a tap, then the Gravity lever) and watch the egg hatch.
+   5. Use the rocket to fly to the Moon Base. Try a big jump and drop the hammer and feather.
+   6. Back in the neighbourhood, walk into the purple Cosmic Gateway portal.
+   7. At the Solar Egg (free), take the Egg Exam and hatch a pet. Open 🐾 and make it your follower.
+   8. Enter the Orbit 1 arch (Solar Walk). Turn five of the models' gold knobs.
+   9. Challenge the Orbit 1 boss. Try losing once on purpose (nothing is lost), then win.
+   10. Enter the Orbit 2 arch. At two benches, turn the dials, press TEST, read the hint after a miss, then solve it.
+   11. Open a 📘 post beside a bench and try its quick check.
+   12. Open ⚙: pick a music track, then make a Save Code and copy it somewhere safe.
+   13. Turn on Airplane Mode and reopen the page: does the world still open?
 5. Report back:
    - Did anything feel slow or jerky?
    - Was anything hard to tap?
    - Did the camera ever hide the captain?
    - Did the explanations make sense?
    - Would the player want more of the game to work this way?
+   - Which benches were fun, and which were confusing?
+   - Was the boss battle exciting enough, or should it become a first-person arena?

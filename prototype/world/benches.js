@@ -613,7 +613,8 @@ window.SQC_BENCHES = function (K) {
   B['o6-cmb'] = {
     name: 'Microwave Sky Scanner',
     ctrls: [{ n: 'Map', v: ['raw', 'cleaned (our motion and galaxy removed)'] }, { n: 'Colours', v: ['true contrast', 'exaggerated contrast'] }, { n: 'When', v: ['when released', 'today'] }],
-    build(K, g) { const map = K.screen(g, 3, 1.5, 0, .1, .2, 600); return { map }; },
+    build(K, g) { const map = K.screen(g, 3, 1.5, 0, -.2, .2, 600); const sat = K.group(g, 0, 1.1, .3); K.box(sat, .3, .3, .3, 0xcfc3ff, 0, 0, 0); K.box(sat, 1.1, .03, .3, 0x3a5fbf, 0, 0, 0); const dish = K.cone(sat, .2, .2, 0xffffff, 0, -.25, 0); dish.rotation.x = PI; return { map, sat }; },
+    anim(R, t) { R.sat.rotation.y = t * .8; },
     view(s, R) { const clean = s[0] === 1, ex = s[1] === 1, now = s[2] === 1;
       R.map.draw((c, w, h) => { c.fillStyle = '#05030f'; c.fillRect(0, 0, w, h); c.save(); c.beginPath(); c.ellipse(w / 2, h / 2, w / 2 - 6, h / 2 - 6, 0, 0, TAU); c.clip(); const img = c.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = .5; if (!clean) v += .35 * (x / w - .5) + (Math.abs(y - h / 2) < 12 ? .3 : 0); const n = Math.sin(x * .09 + Math.sin(y * .07) * 3) * Math.cos(y * .11 + Math.sin(x * .05) * 2); v += (ex ? .3 : .003) * n; v = Math.max(0, Math.min(1, v)); const i = (y * w + x) * 4; img.data[i] = 60 + 195 * v; img.data[i + 1] = 80 + 100 * (1 - Math.abs(v - .5) * 2); img.data[i + 2] = 255 - 195 * v; img.data[i + 3] = 255; } c.putImageData(img, 0, 0); c.restore(); });
       return [`${clean ? 'Cleaned map' : 'Raw map: one side warmer (our own motion) and a stripe (our galaxy\'s glow)'}; ${ex ? 'colours hugely exaggerated' : 'true contrast: differences of about 1 part in 100,000 are invisible'}.`, now ? 'Today this light is about 2.7 K, stretched into microwaves by expanding space.' : 'When released, it was about as hot as a star\'s surface (about 3,000 K).']; },
@@ -642,7 +643,8 @@ window.SQC_BENCHES = function (K) {
   B['o6-redshift'] = {
     name: 'Hubble Law Plotter',
     ctrls: [{ n: 'Galaxy distance', v: ['50 Mpc', '100 Mpc', '200 Mpc'] }, { n: 'Hubble constant H₀', v: ['67 (early-universe method)', '70 (round value)', '73 (Cepheid method)'] }],
-    build(K, g) { const plot = K.screen(g, 2.6, 1.6, 0, .1, .2, 520); return { plot }; },
+    build(K, g) { const plot = K.screen(g, 2.6, 1.3, 0, .35, .2, 520); K.box(g, 3.4, .04, .12, 0x8f80d6, 0, -.85, .5); const mw = K.glow(g, 0xcfe0ff, .5, .9, -1.6, -.7, .5); const gal = K.glow(g, 0xff9a5c, .6, .95, 0, -.7, .5); const tag = K.label(g, 'you', -1.6, -.4, .5, .2); return { plot, gal }; },
+    anim(R, t, Bn) { const x = -1.6 + [.8, 1.6, 3.2][Bn.st[0]]; R.gal.position.x += (x - R.gal.position.x) * .05; R.gal.material.opacity = .7 + .25 * Math.sin(t * 3); },
     view(s, R) { const d = [50, 100, 200][s[0]], H = [67, 70, 73][s[1]], v = H * d;
       R.plot.draw((c, w, h) => { c.fillStyle = '#0d0828'; c.fillRect(0, 0, w, h); c.strokeStyle = '#8f80d6'; c.lineWidth = 3; c.strokeRect(40, 10, w - 50, h - 45); const X = (x) => 40 + x / 220 * (w - 50), Y = (y) => h - 35 - y / 16000 * (h - 45); [67, 70, 73].forEach((Hh, i) => { c.strokeStyle = ['#ff7fbf', '#ffd76a', '#45d6a6'][i]; c.lineWidth = i === s[1] ? 5 : 1.5; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(220), Y(Hh * 220)); c.stroke(); }); c.fillStyle = '#fff'; c.beginPath(); c.arc(X(d), Y(v), 9, 0, TAU); c.fill(); c.font = '700 20px system-ui'; c.fillText('speed vs distance', 50, 34); });
       return [`v = H₀ × d = ${H} × ${d} = ${v.toLocaleString('en-US')} km/s.`, `Twice as far, twice as fast. The light's redshift comes from space stretching while it travels. ${s[1] !== 1 ? 'Early-universe (~67) and Cepheid (~73) methods disagree: the Hubble tension, still debated.' : ''}`]; },
@@ -741,8 +743,9 @@ window.SQC_BENCHES = function (K) {
   B['o7-redshift'] = {
     name: 'Redshift Ruler',
     ctrls: [{ n: 'Hydrogen line measured at', v: ['656.3 nm (rest)', '649.7 nm', '662.9 nm', '669.4 nm'] }],
-    build(K, g) { const scr = K.screen(g, 3.4, .7, 0, .3, .2, 680); return { scr }; },
+    build(K, g) { const scr = K.screen(g, 3.4, .7, 0, .55, .2, 680); const prism = K.cone(g, .35, .6, 0xbadfff, 0, -.6, .3, { op: .7 }); prism.rotation.z = PI / 2; const gal = K.glow(g, 0xffffff, .7, .95, -1.4, -.6, .3); const beam = K.line(g, [[-1.2, -.6, .3], [-.3, -.6, .3]], 0xffffff, .8); const fan = [0, 1, 2].map((i) => K.line(g, [[.3, -.6, .3], [1.6, -.9 + i * .3, .3]], [0xff4d4d, 0x45d6a6, 0x5aaeff][i], .9)); return { scr, gal }; },
     view(s, R) { const L = [656.3, 649.7, 662.9, 669.4][s[0]], z = (L - 656.3) / 656.3, v = 299792 * z, d = v / 70;
+      R.gal.material.color.setHex([0xffffff, 0xb8d0ff, 0xffd0b0, 0xffa080][s[0]]);
       R.scr.draw((c, w, h) => { for (let x = 0; x < w; x++) { c.fillStyle = K.hex(K.wcol(600 + 100 * x / w)); c.fillRect(x, 0, 1, h); } const X = (nm) => (nm - 600) / 100 * w; c.fillStyle = '#000'; c.fillRect(X(L) - 3, 0, 6, h); c.fillStyle = '#fff'; c.fillRect(X(656.3) - 1, 0, 2, h * .3); c.font = '700 22px system-ui'; c.fillText('rest 656.3 nm', X(656.3) + 6, 24); });
       return [`z = Δλ ÷ λ = (${L} − 656.3) ÷ 656.3 = ${z.toFixed(3)} → v ≈ c × z ≈ ${Math.round(v).toLocaleString('en-US')} km/s${z < 0 ? ' (toward us: blueshift)' : ''}.`, z > 0 ? `Hubble's law with H₀ = 70: d = v ÷ H₀ ≈ ${Math.round(d)} Mpc. (Low-redshift shortcut only.)` : 'At rest: no shift.']; },
     goals: [
@@ -849,8 +852,8 @@ window.SQC_BENCHES = function (K) {
   B['o8-research'] = {
     name: 'Error Bar Lab',
     ctrls: [{ n: 'Claim', v: ['"Invisible fairies push galaxies, but no test could detect them"', '"Outer stars orbit faster than the visible mass predicts"'] }, { n: 'Error bars', v: ['large (±10)', 'small (±2)'] }, { n: 'Result B', v: ['close to A', 'far from A'] }, { n: 'Status', v: ['draft', 'peer reviewed'] }],
-    build(K, g) { const plot = K.screen(g, 2.4, 1.5, 0, .1, .2, 480); return { plot }; },
-    view(s, R) { const e = s[1] ? 2 : 10, A = 50, Bv = s[2] ? 64 : 54, diff = Math.abs(Bv - A), comb = Math.sqrt(2) * e, sig = diff / comb;
+    build(K, g) { const plot = K.screen(g, 2.4, 1.3, 0, .35, .2, 480); const scopes = [-1.5, 1.5].map((x, i) => { const t = K.cyl(g, .12, .16, .7, i ? 0xff7fbf : 0x45d6a6, x, -.6, .3); t.rotation.z = i ? -.5 : .5; return t; }); const stamp = K.cyl(g, .25, .25, .12, 0x666688, 0, -.95, .6); return { plot, scopes, stamp }; },
+    view(s, R) { R.stamp.material.color.setHex(s[3] ? 0x45d6a6 : 0x666688); R.scopes[1].rotation.z = s[2] ? -.9 : -.5; const e = s[1] ? 2 : 10, A = 50, Bv = s[2] ? 64 : 54, diff = Math.abs(Bv - A), comb = Math.sqrt(2) * e, sig = diff / comb;
       R.plot.draw((c, w, h) => { c.fillStyle = '#0d0828'; c.fillRect(0, 0, w, h); const Y = (v) => h - 20 - (v - 30) / 50 * (h - 40); [[A, '#45d6a6', w * .35], [Bv, '#ff7fbf', w * .65]].forEach(([v, col, x]) => { c.strokeStyle = col; c.lineWidth = 5; c.beginPath(); c.moveTo(x, Y(v - e)); c.lineTo(x, Y(v + e)); c.stroke(); c.fillStyle = col; c.beginPath(); c.arc(x, Y(v), 9, 0, TAU); c.fill(); }); c.fillStyle = '#fff'; c.font = '700 20px system-ui'; c.fillText(s[3] ? 'peer reviewed ✓' : 'draft', 12, 26); });
       return [`${s[0] ? 'Testable: it says what we would measure, and what would show it wrong.' : 'Untestable: no observation could ever show it wrong.'}`, `A = 50 ± ${e}, B = ${Bv} ± ${e}: difference ${diff} vs combined uncertainty ${comb.toFixed(1)} → ${sig > 3 ? 'they disagree (more than 3×)' : 'consistent within uncertainty'}. Error bars must say what they show.`]; },
     goals: [

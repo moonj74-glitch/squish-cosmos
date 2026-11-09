@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .hud{position:fixed;z-index:5;display:flex;gap:8px;align-items:center}
 #hudL{top:calc(10px + var(--sat));left:calc(10px + var(--sal))}
 #hudR{top:calc(10px + var(--sat));right:calc(10px + var(--sar))}
-#hudLoc{top:calc(60px + var(--sat));left:calc(10px + var(--sal))}
+#hudLoc{top:calc(60px + var(--sat));left:calc(10px + var(--sal));flex-direction:column;align-items:flex-start}#needChip{font-size:.85rem;max-width:min(60vw,320px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 #loc{font-size:.85rem;min-height:32px;padding:4px 10px}
 .chip{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;display:flex;gap:6px;align-items:center;min-height:40px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .chip.btn{min-width:44px;min-height:44px;justify-content:center}
@@ -75,7 +75,7 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
 #lx .ans .key{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:800;font-size:13px}#lx .ans.right{border-color:var(--mint)}#lx .ans.right .key::after{content:'✓'}#lx .ans.wrong{border-color:var(--pink)}#lx .ans.wrong .key::after{content:'✗'}#lx .ans.right .key,#lx .ans.wrong .key{font-size:0}#lx .ans.right .key::after,#lx .ans.wrong .key::after{font-size:14px}#lx .ans.dim{opacity:.55}
 #lx .lxfb{margin-top:10px;padding:10px 12px;border-radius:12px;border:2px solid var(--line)}#lx .lxfb.ok{border-color:var(--mint)}#lx .lxfb.no{border-color:var(--pink)}#lx .rightans{font-weight:800}
 #lx details{border-top:1px solid var(--line);padding:6px 0}#lx summary{font-weight:800;min-height:40px;display:flex;align-items:center;gap:6px;cursor:pointer}#lx .lxrow{display:flex;gap:10px;width:100%;text-align:left;min-height:44px;align-items:center;padding:6px 8px;border:0;border-radius:10px;background:transparent;color:inherit;font-size:15px}#lx .lxrow:hover,#lx .lxrow:focus{background:rgba(255,255,255,.07)}#lx .here{font-size:12px;color:var(--sky)}
-#lx .lxsrc a{color:var(--sky)}#lx textarea.code{width:100%;min-height:70px;font-size:16px;font-family:ui-monospace,monospace;background:#120b33;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:6px;box-sizing:border-box}#lx .no{color:#ff9cc5;font-weight:700}#lx .hpbar{height:12px;border-radius:6px;background:#3a2f6a;overflow:hidden;margin:4px 0}#lx .hpbar span{display:block;height:100%;background:linear-gradient(90deg,#ff4d6d,#ff9a5c)}#lx .lum{margin:6px 0}#lx .lum.locked{color:var(--muted)}#lx .diploma{border:3px double var(--gold);border-radius:14px;padding:12px;text-align:center}.sq{position:relative;display:inline-block;width:var(--s,96px);aspect-ratio:1;max-width:100%}.sq svg{width:100%;height:100%;display:block;overflow:visible}
+#lx .lxsrc a{color:var(--sky)}#lx .tabs{display:flex;gap:6px;margin:0 34px 8px 0;flex-wrap:wrap}#lx .tabs button{min-height:44px;border-radius:999px;border:2px solid var(--line);background:transparent;color:inherit;font-weight:800;padding:4px 12px}#lx .tabs button.on{border-color:var(--mint);background:rgba(69,214,166,.15)}#lx .stk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:4px 0}#lx .stk span{padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}#lx .stk span.on{border-color:#ff9a5c;color:#ffd2a0}#lx .stk .h{border-color:var(--sky);color:var(--ink)}#lx .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}#lx .mrow .bar{flex-basis:100%;height:6px;border-radius:3px;background:#3a2f6a;overflow:hidden}#lx .mrow .bar span{display:block;height:100%;background:var(--mint)}#lx textarea.code{width:100%;min-height:70px;font-size:16px;font-family:ui-monospace,monospace;background:#120b33;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:6px;box-sizing:border-box}#lx .no{color:#ff9cc5;font-weight:700}#lx .hpbar{height:12px;border-radius:6px;background:#3a2f6a;overflow:hidden;margin:4px 0}#lx .hpbar span{display:block;height:100%;background:linear-gradient(90deg,#ff4d6d,#ff9a5c)}#lx .lum{margin:6px 0}#lx .lum.locked{color:var(--muted)}#lx .diploma{border:3px double var(--gold);border-radius:14px;padding:12px;text-align:center}.sq{position:relative;display:inline-block;width:var(--s,96px);aspect-ratio:1;max-width:100%}.sq svg{width:100%;height:100%;display:block;overflow:visible}
 #lx .eggart{display:grid;place-items:center;margin:6px 0}#lx .eggart>svg,#lx .eggart .sq{width:140px;height:140px}#lx .eggart.hatch .sq{width:180px;height:180px}#lx .bk .sq{width:64px;height:64px}#lx .eggart.big{filter:drop-shadow(0 0 18px #ffd76a)}#lx .eggart.hatch{animation:pop .7s ease-out}@keyframes pop{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.15)}100%{transform:none}}
 #lx .odds{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}#lx .odds th,#lx .odds td{padding:3px 2px;text-align:center;border-bottom:1px solid var(--line)}
 #lx .book{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}#lx .bk{display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:12px;border:2px solid var(--rc,var(--line));background:rgba(255,255,255,.05);color:inherit;font-size:11px;min-height:44px}#lx .bk.sil svg{filter:brightness(0);opacity:.35}#lx .bk.sil{border-style:dashed;opacity:.8}.sronly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -97,7 +97,7 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
  <span class="chip" title="Star types made in the Star Forge"><span class="ic">★</span><span id="stars">0/5</span></span>
  <span class="proto">World prototype</span>
 </div>
-<div class="hud" id="hudLoc"><span class="chip" id="loc" aria-live="polite">Neighbourhood</span></div>
+<div class="hud" id="hudLoc"><span class="chip" id="loc" aria-live="polite">Neighbourhood</span><button class="chip btn" id="needChip" style="display:none" aria-label="Your pet needs something">🐾</button></div>
 <div class="hud" id="hudR">
  <button class="chip btn" id="bPets" title="Pet Book (B)" aria-label="Pet Book">🐾</button>
  <button class="chip btn" id="bAtlas" title="Learning Atlas: all 55 lessons (L)" aria-label="Learning Atlas">📘</button>
@@ -148,7 +148,7 @@ if(TOUCH)document.body.classList.add('touch');
 
 /* ---------- prototype-only save (its own key; never reads or writes the game's sqc2.* or squishCosmos.* keys) ---------- */
 const SKEY='sqcw1.proto';
-let SAVE={dust:0,stars:{},hatched:false,starlingColor:null,sound:true,cam:'high',moon:{got:[],drops:0,rocks:[],clues:[]},learn:{},xq:{},att:[],bench:{},pets:[],cr:{},nu:1,active:null,free:{solar:1},beaten:[],lum:[],grad:null,music:null};
+let SAVE={dust:0,stars:{},hatched:false,starlingColor:null,sound:true,cam:'high',moon:{got:[],drops:0,rocks:[],clues:[]},learn:{},xq:{},att:[],bench:{},pets:[],cr:{},nu:1,active:null,free:{solar:1},beaten:[],lum:[],grad:null,music:null,q:{},el:{H:0},elSeen:{},recipes:[],stats:{}};
 if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKEY)||'null');if(r&&typeof r==='object'){
  SAVE.dust=Math.max(0,Math.min(1e6,+r.dust||0));SAVE.hatched=!!r.hatched;SAVE.sound=r.sound!==false;if(r.cam==='close')SAVE.cam='close'; // camera view (WORLDv6; older saves have none and start High)
  if(typeof r.starlingColor==='string'&&/^#[0-9a-f]{6}$/i.test(r.starlingColor))SAVE.starlingColor=r.starlingColor;
@@ -166,11 +166,17 @@ if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKE
  if(r.bench&&typeof r.bench==='object')for(const [id,v] of Object.entries(r.bench))if(LIDS.has(id)&&Number.isInteger(v)&&v>0&&v<=20)SAVE.bench[id]=v;
  // WORLDv6 pets: only creatures and eggs that exist in the original game's data; whole numbers only
  const L0=window.SQC_LEGACY||{creatures:[],eggs:{}},CIDS=new Set(L0.creatures.map(c=>c.id)),EIDS=new Set(Object.keys(L0.eggs)),int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
- if(Array.isArray(r.pets))for(const p of r.pets.slice(0,5000))if(p&&int(p.u,1,1e7)&&CIDS.has(p.id)&&!SAVE.pets.some(q=>q.u===p.u))SAVE.pets.push({u:p.u,id:p.id,sh:p.sh?1:0,at:+p.at||0});
+ const NK=new Set(Object.keys(L0.needs||{}));if(Array.isArray(r.pets))for(const p of r.pets.slice(0,5000))if(p&&int(p.u,1,1e7)&&CIDS.has(p.id)&&!SAVE.pets.some(q=>q.u===p.u))SAVE.pets.push({u:p.u,id:p.id,sh:p.sh?1:0,at:+p.at||0,age:int(p.age,0,5)?p.age:0,xp:int(p.xp,0,1e5)?p.xp:0,nova:int(p.nova,0,2)?p.nova:0,needs:Array.isArray(p.needs)?[...new Set(p.needs.filter(n=>NK.has(n)))].slice(0,2):[]});
  if(r.cr&&typeof r.cr==='object')for(const [id,v] of Object.entries(r.cr))if(CIDS.has(id)&&v&&int(v.n,1,1e5))SAVE.cr[id]={n:v.n,s:int(v.s,0,v.n)?v.s:0};
  SAVE.nu=Math.max(1,...SAVE.pets.map(p=>p.u+1),int(r.nu,1,1e7)?r.nu:1);if(SAVE.pets.some(p=>p.u===r.active))SAVE.active=r.active;
  if(r.free&&typeof r.free==='object'){SAVE.free={};for(const [k,v] of Object.entries(r.free))if(EIDS.has(k)&&int(v,0,5))SAVE.free[k]=v;}
  if(r.pendEgg&&EIDS.has(r.pendEgg.egg))SAVE.pendEgg={egg:r.pendEgg.egg,free:!!r.pendEgg.free};if(r.eggTip)SAVE.eggTip=1;const MK=Object.keys((L0.music)||{});if(MK.includes(r.music))SAVE.music=r.music;
+ // WORLDv7: question boxes (original spaced repetition), elements, recipes found, stats
+ const QIDS=new Set(C0.bank?C0.bank.map(q=>q.id):[]);if(r.q&&typeof r.q==='object')for(const [id,v] of Object.entries(r.q))if(QIDS.has(id)&&v&&int(v.b,0,5))SAVE.q[id]={b:v.b,r:int(v.r,0,1e6)?v.r:0,w:int(v.w,0,1e6)?v.w:0};
+ const ELKS=new Set((L0.elements||[]).map(e=>e.k));if(r.el&&typeof r.el==='object')for(const [k,v] of Object.entries(r.el))if(ELKS.has(k)&&int(v,0,1e6))SAVE.el[k]=v;
+ if(r.elSeen&&typeof r.elSeen==='object')for(const k of Object.keys(r.elSeen))if(ELKS.has(k)&&r.elSeen[k])SAVE.elSeen[k]=1;
+ if(Array.isArray(r.recipes))SAVE.recipes=[...new Set(r.recipes.filter(i=>int(i,0,(L0.recipes||[]).length-1)))];
+ if(r.stats&&typeof r.stats==='object')for(const k of ['rounds','answered','correct','bestStreak','fusions','tasks'])if(int(r.stats[k],0,1e7))SAVE.stats[k]=r.stats[k];
  if(Array.isArray(r.beaten))SAVE.beaten=[...new Set(r.beaten.filter(o=>int(o,1,8)))].sort();const LMS=new Set((L0.lums||[]).map(l=>l.id));if(Array.isArray(r.lum))SAVE.lum=[...new Set(r.lum.filter(id=>LMS.has(id)))];if(int(r.grad,1,4e12)&&SAVE.beaten.length===8)SAVE.grad=r.grad;}}catch(e){}}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
 
@@ -1198,7 +1204,8 @@ function buildZone(name){const Z=ZONES[name],W=newWorld(name),s=W.scene;sky(W,Z.
  W.items.push({id:'zone-home',x:0,z:24.5,size:1.2,reach:1.5,cue:true,top:2.4,label:()=>'Back to the Cosmic Gateway',ok:()=>true,act:()=>goWorld('hub')});
  const tl=label(`Orbit ${Z.o} · ${Z.name}`,{h:.8,border:hexs(Z.accent)});tl.position.set(0,7.5,-28);s.add(tl);
  for(const st of CUR.stations.filter(q=>q.world===name&&q.slot!=null)){const [bx,bz]=SLOTS[st.slot];buildBench(W,st.lesson,bx,bz,Z.accent);}
- buildBossPod(W,Z.o,0,-27);
+ buildBossPod(W,Z.o,0,-27);buildMissionTerminal(W,Z.o,-5.5,22);
+ if(name==='stars'){buildFusionCore(W,6,-21);buildNovaLab(W,-21,2);}
  return W;}
 // the Cosmic Gateway: eight arches, one per orbit; each shows how many of its benches are done
 const ARCH=[];
@@ -1261,14 +1268,14 @@ function bossIntroPanel(){const o=LX.o,Bd=LEG.bosses[o],p=orbitProgress(o),open=
  <p class="model">Battle with Orbit ${o}'s mission questions. Each right answer is a hit (it has ${7+o} HP); each miss costs a shield (you have 4). Losing costs nothing: train and come back.</p>
  ${won?'<p class="reward">Beaten! Battle again any time for practice.</p>':''}${!orbitOpen(o)?`<p class="try">Opens after you beat the Orbit ${o-1} boss.</p>`:!open?`<p class="try">Finish ${p.need-p.done} more of this orbit's experiments or lessons first (${p.done} of ${p.need} needed).</p>`:''}
  <div class="lxbtns"><button class="act" data-lx="bossgo" ${open||won?'':'disabled'}>⚔ Battle!</button><button class="act alt" data-lx="atlas">📘 This orbit's lessons</button></div>`;}
-function startBossBattle(o){const qs=shuf(CUR.bank.filter(q=>q.id.split('-')[0]===String(o)).slice());LX.view='boss';LX.o=o;LX.boss={hp:7+o,max:7+o,sh:4,maxSh:4};
+function startBossBattle(o){const qs=shuf(CUR.bank.filter(q=>q.id.split('-')[0]===String(o)).slice());LX.view='boss';LX.o=o;LX.boss={hp:7+o,max:7+o,sh:4,maxSh:4,hq:0,hBonus:0,streak:0,best:0,correct:0,learnedNow:0,msg:'',paid:false};
  LX.q={mode:'boss',qs,i:0,res:[],pick:null,opts:shuf([qs[0].a,...qs[0].w]),shownAt:performance.now()};lxRender();}
 function bossAnswer(ok){const Bt=LX.boss;if(ok){Bt.hp--;const st=BOSS3D[LX.o];if(st)st.hit=1;}else Bt.sh--;}
-function finishBossBattle(){const o=LX.o,Bt=LX.boss,Bd=LEG.bosses[o],win=Bt.hp<=0,first=win&&!SAVE.beaten.includes(o),res={win,first,rewards:[]};
+function finishBossBattle(){const o=LX.o,Bt=LX.boss,Bd=LEG.bosses[o],win=Bt.hp<=0,first=win&&!SAVE.beaten.includes(o),res={win,first,rewards:[]};LX.m=Bt;const hb=bankMission();if(hb)res.rewards.push(`⚛ +${hb} Hydrogen`);if(win&&!first){SAVE.dust+=150;$('#dust').textContent=SAVE.dust;persist();res.rewards.push('+150 ✦ rematch bonus');}
  if(first){SAVE.beaten.push(o);SAVE.dust+=300;res.rewards.push('+300 ✦ victory bonus');const nx=EGG_KEYS.find(k=>LEG.eggs[k].orbit===o+1);
   if(nx){SAVE.free[nx]=(SAVE.free[nx]||0)+1;res.rewards.push(`Orbit ${o+1} is open, and you got a free ${LEG.eggs[nx].name}!`);}
   else{SAVE.free.phd=(SAVE.free.phd||0)+2;res.rewards.push('2 free PhD Eggs!');}
-  if(Bd.prize&&CRE[Bd.prize]){const r=SAVE.cr[Bd.prize]||{n:0,s:0};r.n++;SAVE.cr[Bd.prize]=r;SAVE.pets.push({u:SAVE.nu++,id:Bd.prize,sh:0,at:Date.now()});res.rewards.push(`The ${CRE[Bd.prize].name} joined your pets!`);}
+  if(Bd.prize&&CRE[Bd.prize]){const r=SAVE.cr[Bd.prize]||{n:0,s:0};r.n++;SAVE.cr[Bd.prize]=r;SAVE.pets.push({u:SAVE.nu++,id:Bd.prize,sh:0,at:Date.now(),age:0,xp:0,nova:0,needs:[]});res.rewards.push(`The ${CRE[Bd.prize].name} joined your pets!`);}
   const lid=LUM_BOSS[o];if(lumUnlock(lid))res.rewards.push(`New scientist card: ${LUMC[lid].name}`);
   if(SAVE.beaten.length>=8&&!SAVE.grad){SAVE.grad=Date.now();res.grad=true;}
   $('#dust').textContent=SAVE.dust;persist();SFX.crystal();zoneRefresh();}
@@ -1287,10 +1294,126 @@ function diplomaPanel(){const benches=Object.keys(BDEF).filter(id=>(SAVE.bench[i
  <p>${new Date(SAVE.grad).toLocaleDateString()}</p><ul><li>${cleared} of 55 lessons cleared</li><li>${benches} of ${Object.keys(BDEF).length} experiment benches solved</li><li>${Object.keys(SAVE.cr).length} of ${LEG.creatures.length} creatures found</li><li>${SAVE.lum.length} of ${LEG.lums.length} scientist cards</li></ul>
  <p class="model">Still to collect: ${55-cleared} lessons, ${LEG.creatures.length-Object.keys(SAVE.cr).length} creatures, ${LEG.lums.length-SAVE.lum.length} cards.</p></div><button class="act alt" data-lx="close">Keep exploring</button>`;}
 
+/* ---------- WORLDv7 E1: missions, spaced repetition, Hydrogen, the Fusion Core, the Nova Lab, pet care and ages ----------
+   All numbers are the original game's (legacy.js): question weights by box 0–5 (6, 3, 1.6, 0.8, 0.4, 0.25), a right answer
+   moves a question up one box and earns 1 Hydrogen, a miss sends it back to box 0; streak tiers Spark 1, Hot streak 3 (+1 H),
+   Blazing 5 (+2 H), Supernova 8 (+3 H), then +3 H every 4 more; the 7 fusion recipes; Nova from 4 Full Grown pets of one kind;
+   pet needs at their places pay 25 ✦ and 1 growth point, with ages at 0/2/5/9/14/20 points. */
+const ELS=LEG.elements||[],ELK=Object.fromEntries(ELS.map(e=>[e.k,e])),RECIPES=LEG.recipes||[],NEEDS=LEG.needs||{},AGES=LEG.ages||[],AGE_AT=LEG.ageAt||[0,2,5,9,14,20];
+const STK=LEG.stk||[],STK_AGAIN=LEG.stkAgain||4;
+const QW=[6,3,1.6,.8,.4,.25],qWeight=q=>{const r=SAVE.q[q.id];return r?QW[Math.min(5,r.b)]:3;};
+function pickQs(o,n){const pool=CUR.bank.filter(q=>q.id.split('-')[0]===String(o)),out=[];while(out.length<n&&pool.length){let tot=0;const ws=pool.map(q=>{const w=qWeight(q);tot+=w;return w;});let r=Math.random()*tot,k=pool.length-1;for(let i=0;i<pool.length;i++){r-=ws[i];if(r<0){k=i;break;}}out.push(pool[k]);pool.splice(k,1);}return out;}
+function stkReward(n){const i=STK.findIndex(x=>x.at===n&&x.bonus);if(i>=0)return {t:i,b:STK[i].bonus};const top=STK[STK.length-1];if(top&&n>top.at&&(n-top.at)%STK_AGAIN===0)return {t:STK.length-1,b:top.bonus,again:true};return null;}
+const stkName=n=>{let t=STK[0];for(const s of STK)if(n>=s.at)t=s;return t?t.name:'Streak';};
+// a question's box moves exactly as in the original (right: +1 up to 5; wrong: back to 0)
+function qRecord(id,ok){const r=SAVE.q[id]||{b:0,r:0,w:0},before=r.b;if(ok){r.b=Math.min(5,r.b+1);r.r++;}else{r.b=0;r.w++;}SAVE.q[id]=r;return before<2&&r.b>=2;}
+const QOWNER={};for(const l of CUR.lessons)for(const q of l.qs)QOWNER[q]=l.id;
+function orbitMastery(o){const ids=CUR.bank.filter(q=>q.id.split('-')[0]===String(o)).map(q=>q.id);let learned=0,mastered=0,due=0;for(const id of ids){const r=SAVE.q[id];if(r&&r.b>=2)learned++;if(r&&r.b>=3)mastered++;if(r&&r.b<2)due++;}return {n:ids.length,learned,mastered,due};}
+// ---- Mission Control: a terminal in every orbit zone ----
+function buildMissionTerminal(W,o,x,z){const g=new T.Group();g.position.set(x,0,z);W.scene.add(g);mesh(rboxGeo(1.4,1.1,.8),mat(0x2a1f66),0,.55,0,g);
+ const scr=mesh(new T.PlaneGeometry(1.2,.75),new T.MeshBasicMaterial({color:0x45d6a6}),0,1.55,.1,g);scr.rotation.x=-.35;mesh(rboxGeo(1.3,.9,.12),mat(0x3a2f7a),0,1.5,0,g).rotation.x=-.35;
+ const lb=label(`🚀 Mission Control · Orbit ${o}`,{h:.4,border:'#45d6a6'});lb.position.set(0,2.6,0);g.add(lb);W.circles.push({x,z,r:.85,top:9});
+ W.anim.push(t=>{scr.material.color.setHSL(.45,.7,.45+.08*Math.sin(t*2));});
+ W.items.push({id:'mission-'+o,x,z,size:.8,reach:1.2,cue:true,top:2.2,label:()=>orbitOpen(o)?`Mission Control: a 10-question Orbit ${o} mission (Hydrogen for each right answer)`:`Mission Control: Orbit ${o} missions open after the Orbit ${o-1} boss`,ok:()=>true,act:()=>{LX={id:CUR.lessons.find(l=>l.o===o).id,view:'missionintro',i:0,o};hideCard();$('#lx').classList.add('on');lxRender();}});}
+function missionIntroPanel(){const o=LX.o,m=orbitMastery(o),open=orbitOpen(o);
+ return `<div class="eyebrow" style="color:${ORB_COL[o]}">Orbit ${o} · Mission Control</div><h2 id="lxT">Orbit ${o} mission</h2><p>10 questions from Orbit ${o}. Each right answer earns 1 Hydrogen (fuel for the Fusion Core); streaks earn bonus Hydrogen. Questions you miss come back more often until you know them.</p>
+ <div class="lxpips"><span class="pip on">Learned ${m.learned}/${m.n}</span><span class="pip gold">Mastered ${m.mastered}/${m.n}</span>${m.due?`<span class="pip">${m.due} to review</span>`:''}<span class="pip">⚛ ${SAVE.el.H||0} Hydrogen</span></div>
+ ${open?'':`<p class="try">Opens after you beat the Orbit ${o-1} boss.</p>`}<div class="lxbtns"><button class="act" data-lx="missiongo" ${open?'':'disabled'}>🚀 Start the mission</button><button class="act alt" data-lx="journal" data-tab="missions">📘 Mission journal</button></div>`;}
+function startMission(o){if(!orbitOpen(o))return false;const qs=pickQs(o,10);LX.view='mission';LX.o=o;LX.m={hq:0,hBonus:0,streak:0,best:0,correct:0,learnedNow:0,msg:'',paid:false};
+ LX.q={mode:'mission',qs,i:0,res:[],pick:null,opts:shuf([qs[0].a,...qs[0].w]),shownAt:performance.now()};lxRender();return true;}
+// every answered question (missions and boss battles) updates its box, Hydrogen and the streak, like the original answer()
+function questionAnswered(M,q,ok){const learned=qRecord(q.id,ok);if(learned)M.learnedNow++;SAVE.stats.answered=(SAVE.stats.answered||0)+1;M.msg='';
+ if(ok){M.correct++;M.streak++;M.hq++;SAVE.stats.correct=(SAVE.stats.correct||0)+1;const pb=SAVE.stats.bestStreak||0;SAVE.stats.bestStreak=Math.max(pb,M.streak);M.best=Math.max(M.best,M.streak);
+  const t=stkReward(M.streak);if(t){M.hBonus+=t.b;M.msg=`${STK[t.t].name}${t.again?' again':''}! ${M.streak} in a row: +${t.b} bonus Hydrogen`;}needDone('curious');}
+ else M.streak=0;persist();}
+function streakHTML(M){const tiers=STK.filter(s=>s.at>0);return `<div class="stk"><b>🔥 ${esc(stkName(M.streak))} ${M.streak}</b>${tiers.map(s=>`<span class="${M.streak>=s.at?'on':''}">${esc(s.name)}</span>`).join('')}<span class="h">⚛ +${M.hq+M.hBonus} H</span></div>${M.msg?`<p class="reward">${esc(M.msg)}</p>`:''}`;}
+function practiceLine(q){const lid=QOWNER[q.id],st=lid&&STN[lid];return lid?`<p class="try">📍 This is from "${esc(LES[lid].title)}"${st?`: practise it at ${esc(st.place)}`:''}.</p>`:'';}
+function bankMission(){const M=LX&&LX.m;if(!M||M.paid)return 0;M.paid=true;const h=M.hq+M.hBonus;if(h>0){SAVE.el.H=(SAVE.el.H||0)+h;SAVE.elSeen.H=1;}persist();return h;}
+function finishMission(){const M=LX.m,h=bankMission();SAVE.stats.rounds=(SAVE.stats.rounds||0)+1;persist();SFX.coin();LX.view='missiondone';LX.mres={h,correct:M.correct,n:LX.q.qs.length,learnedNow:M.learnedNow,best:M.best};lxRender();}
+function missionDonePanel(){const r=LX.mres,o=LX.o,m=orbitMastery(o);
+ return `<div class="eyebrow" style="color:${ORB_COL[o]}">Orbit ${o} mission complete</div><h2 id="lxT">${r.correct} of ${r.n} right</h2><p class="reward">⚛ +${r.h} Hydrogen (you have ${SAVE.el.H||0})</p>
+ <ul><li>Best streak this mission: ${r.best}</li><li>Newly learned questions: ${r.learnedNow}</li><li>Orbit ${o}: ${m.learned}/${m.n} learned, ${m.mastered} mastered</li></ul>
+ <p class="model">Spend Hydrogen at the Fusion Core in the Orbit 2 Stellar Garden. Missed questions will come back more often.</p>
+ <div class="lxbtns"><button class="act" data-lx="missiongo">🚀 Another mission</button><button class="act alt" data-lx="close">Keep exploring</button></div>`;}
+// ---- the journal tabs: lessons (Atlas), missions, elements ----
+function journalTabs(cur){return `<div class="tabs" role="tablist">${[['atlas','📘 Lessons'],['missions','🚀 Missions'],['elements','⚛ Elements']].map(([k,n])=>`<button role="tab" aria-selected="${cur===k}" class="${cur===k?'on':''}" data-lx="journal" data-tab="${k}">${n}</button>`).join('')}</div>`;}
+function missionsJournal(){let h=`<h2 id="lxT">🚀 Mission journal</h2><p class="model">Each orbit zone has a Mission Control terminal near its entrance. ⚛ ${SAVE.el.H||0} Hydrogen · ${SAVE.stats.rounds||0} missions flown · best streak ${SAVE.stats.bestStreak||0}.</p>`;
+ for(let o=1;o<=8;o++){const m=orbitMastery(o),open=orbitOpen(o);h+=`<div class="mrow"><b style="color:${ORB_COL[o]}">Orbit ${o}</b> ${open?`<span>${m.learned}/${m.n} learned · ${m.mastered} mastered${m.due?` · ${m.due} to review`:''}</span>`:'<span class="model">opens after the previous boss</span>'}<div class="bar"><span style="width:${100*m.learned/m.n}%"></span></div></div>`;}
+ return h;}
+function elementsJournal(){let h=`<h2 id="lxT">⚛ Elements</h2><p class="model">Hydrogen comes from missions and boss battles. Fuse it at the Fusion Core (Orbit 2 Stellar Garden) to discover heavier elements, the way stars do.</p><div class="book">`;
+ for(const e of ELS){const n=SAVE.el[e.k]||0,seen=SAVE.elSeen[e.k];h+=seen?`<div class="bk" style="--rc:${rarCol(e.rar)}">${e.svg}<span>${esc(e.name)} (${esc(e.k)}) ×${n}</span></div>`:`<div class="bk sil">${e.svg}<span>???</span></div>`;}
+ h+=`</div><h3>Recipes found</h3><ul>${RECIPES.map((r,i)=>SAVE.recipes.includes(i)?`<li><b>${esc(r.title)}:</b> ${Object.entries(r.from).map(([k,n])=>`${n} ${esc(ELK[k].name)}`).join(' + ')} → ${esc(ELK[r.to].name)}</li>`:`<li class="model">??? → ${SAVE.elSeen[r.to]?esc(ELK[r.to].name):'???'}</li>`).join('')}</ul>`;
+ return h;}
+// ---- the Fusion Core (a physical machine in the Stellar Garden) ----
+const FC={chamber:{},sel:0,orbs:[],W:null,x:0,z:0,core:null,glowS:null,flash:0};
+function buildFusionCore(W,x,z){FC.W=W;FC.x=x;FC.z=z;const g=new T.Group();g.position.set(x,0,z);W.scene.add(g);
+ mesh(new T.CylinderGeometry(2.15,2.3,.28,28),mat(0x4a3f80),0,.14,0,g);W.circles.push({x,z,r:2.3,top:9});
+ for(const a of [0,2.1,4.2]){const c=mesh(new T.CylinderGeometry(.09,.09,2.6,8),mat(0xcfc3ff),Math.cos(a)*1.25,1.5,Math.sin(a)*1.25,g);}
+ const glass=mesh(new T.SphereGeometry(1.1,24,16),new T.MeshBasicMaterial({color:0x9fd0ff,transparent:true,opacity:.18,depthWrite:false}),0,1.9,0,g);
+ FC.core=g;FC.glowS=glow(0xffd76a,2.4,.15);FC.glowS.position.set(0,1.9,0);g.add(FC.glowS);
+ FC.orbs=Array.from({length:12},()=>{const m=mesh(new T.SphereGeometry(.13,10,8),TM({color:0xffffff,emissive:0xffffff,emissiveIntensity:.3}),0,1.9,0,g);m.visible=false;return m;});
+ const hd=label('⚛ Fusion Core',{h:.5,border:'#ffd76a'});hd.position.set(0,4.2,0);g.add(hd);
+ const ctl=[['Element',()=>`Element to load: ${ELS[FC.sel].name} (${ELS[FC.sel].k}) · you have ${SAVE.el[ELS[FC.sel].k]||0} (USE to change)`,()=>{FC.sel=(FC.sel+1)%ELS.length;SFX.lever();}],
+  ['Load',()=>`Load 1 ${ELS[FC.sel].name} into the chamber (have ${SAVE.el[ELS[FC.sel].k]||0})`,()=>fcLoad()],
+  ['Empty',()=>`Empty the chamber (${fcCount()} inside go back to you)`,()=>fcEmpty(true)],
+  ['FUSE',()=>`FUSE! (chamber: ${fcText()||'empty'})`,()=>fcFuse()]];
+ ctl.forEach(([n,lab,act],i)=>{const ox=(i-1.5)*1.3;mesh(new T.CylinderGeometry(.12,.18,1.35,10),mat(0x2a1f66),ox,.68,2.75,g);
+  mesh(n==='FUSE'?new T.CylinderGeometry(.3,.26,.2,18):new T.SphereGeometry(.24,14,10),TM({color:n==='FUSE'?0xff4d6d:0xffd76a,emissive:n==='FUSE'?0xff2040:0xffaa33,emissiveIntensity:.4}),ox,1.48,2.75,g);
+  const l=label(n,{h:.27,border:n==='FUSE'?'#ff4d6d':'#ffd76a'});l.position.set(ox,2.05,2.75);g.add(l);
+  W.items.push({id:'fusion-'+n.toLowerCase(),x:x+ox,z:z+2.75,size:.3,reach:1.1,cue:true,top:2.1,label:lab,ok:()=>true,act});});
+ W.anim.push(t=>{let k=0;for(const [el,n] of Object.entries(FC.chamber))for(let j=0;j<n&&k<12;j++,k++){const o=FC.orbs[k],a=t*(1.5+k*.1)+k*2.1,r=.25+.45*((k*.37)%1);o.visible=true;o.position.set(Math.cos(a)*r,1.9+Math.sin(a*1.3)*.3,Math.sin(a)*r);}
+  for(;k<12;k++)FC.orbs[k].visible=false;if(FC.flash>0){FC.flash-=.016;FC.glowS.material.opacity=.15+FC.flash*1.2;FC.glowS.scale.setScalar(2.4+FC.flash*6);}else{FC.glowS.material.opacity=.15;FC.glowS.scale.setScalar(2.4);}});}
+const fcCount=()=>Object.values(FC.chamber).reduce((a,b)=>a+b,0);
+const fcText=()=>Object.entries(FC.chamber).filter(([k,n])=>n).map(([k,n])=>`${n} ${ELK[k].name}`).join(' + ');
+function fcPaint(){let k=0;for(const [el,n] of Object.entries(FC.chamber)){const c=new T.Color(ELK[el].body[0]);for(let j=0;j<n&&k<12;j++,k++){FC.orbs[k].material=FC.orbs[k].material.clone();FC.orbs[k].material.color.copy(c);FC.orbs[k].material.emissive.copy(c);}}}
+function fcLoad(){const e=ELS[FC.sel];if((SAVE.el[e.k]||0)<1){toast(`You have no ${e.name}. ${e.k==='H'?'Fly a mission at any Mission Control to earn Hydrogen.':'Fuse lighter elements to make it.'}`,5200);SFX.fizzle();return;}
+ if(fcCount()>=12){toast('The chamber is full.',3000);return;}SAVE.el[e.k]--;FC.chamber[e.k]=(FC.chamber[e.k]||0)+1;persist();fcPaint();SFX.gas();}
+function fcEmpty(say){let n=0;for(const [k,c] of Object.entries(FC.chamber)){SAVE.el[k]=(SAVE.el[k]||0)+c;n+=c;}FC.chamber={};persist();fcPaint();if(say&&n)toast(`${n} nuclei went back to your elements.`,3000);}
+function fcFuse(){const ch=Object.fromEntries(Object.entries(FC.chamber).filter(([k,n])=>n));const key=o=>Object.entries(o).sort().map(([k,n])=>k+n).join(',');
+ const ri=RECIPES.findIndex(r=>key(r.from)===key(ch));
+ if(ri<0){const n=fcCount();fcEmpty(false);SFX.fizzle();toast(n?`Nothing fused, so everything went back to you. ${fcHint(ch)}`:'Load some nuclei first: pick an element, then Load.',6500);return false;}
+ const r=RECIPES[ri],isNew=!SAVE.elSeen[r.to],first=!SAVE.recipes.includes(ri);FC.chamber={};fcPaint();SAVE.el[r.to]=(SAVE.el[r.to]||0)+1;SAVE.elSeen[r.to]=1;if(first)SAVE.recipes.push(ri);SAVE.stats.fusions=(SAVE.stats.fusions||0)+1;persist();
+ FC.flash=1;SFX.ignite();if(r.to==='NS'||r.to==='Au')SFX.hatch();LX={id:CUR.lessons.find(l=>l.id==='o2-shine').id,view:'fused',i:0,fused:{ri,isNew,first}};hideCard();$('#lx').classList.add('on');lxRender();return true;}
+function fcHint(ch){const ks=Object.keys(ch);if(ks.length===1){const k=ks[0],r=RECIPES.find(x=>Object.keys(x.from).length===1&&x.from[k]);if(r)return `Stars fuse ${ELK[k].name} in exact groups: try a different number.`;const r2=RECIPES.find(x=>x.from[k]);return r2?`${ELK[k].name} needs a partner nucleus.`:`${ELK[k].name} doesn't fuse into anything here.`;}
+ return 'Real fusion steps join one or two kinds of nuclei in exact numbers. Try one kind at a time.';}
+function fusedPanel(){const F=LX.fused,r=RECIPES[F.ri],e=ELK[r.to];return `<div class="eyebrow" style="color:${rarCol(e.rar)}">${F.first?'Recipe discovered!':'Fusion'}</div><h2 id="lxT">${esc(r.title)}</h2><div class="eggart hatch${['NS','Au'].includes(r.to)?' big':''}">${e.svg}</div>
+ <p><b>${Object.entries(r.from).map(([k,n])=>`${n} ${esc(ELK[k].name)}`).join(' + ')} → ${esc(e.name)} (${esc(e.k)})</b>${F.isNew?' · New element!':''}</p><p>${esc(r.note)}</p><p class="model">${esc(e.fact||'')}</p>
+ <div class="lxbtns"><button class="act" data-lx="journal" data-tab="elements">⚛ Elements</button><button class="act alt" data-lx="close">Keep fusing</button></div>`;}
+// ---- the Nova Lab: four Full Grown pets of one kind become one Nova (and four Novas one Mega Nova) ----
+const petLabel=p=>(p.nova===2?'Mega Nova ':p.nova===1?'Nova ':'')+(CRE[p.id]?CRE[p.id].name:p.id);
+function novaGroups(){const g={};for(const p of SAVE.pets){if(p.age!==5||p.nova>1)continue;const k=p.id+'|'+p.nova;(g[k]=g[k]||[]).push(p);}return g;}
+function makeNova(k){const [id,l]=k.split('|'),lvl=+l,grp=SAVE.pets.filter(p=>p.id===id&&p.nova===lvl&&p.age===5);if(grp.length<4||lvl>1)return null;
+ const use=grp.sort((a,b)=>((a.u===SAVE.active)-(b.u===SAVE.active))||((a.sh?1:0)-(b.sh?1:0))).slice(0,4),ids=new Set(use.map(p=>p.u)),allSh=use.every(p=>p.sh),wasActive=ids.has(SAVE.active);
+ SAVE.pets=SAVE.pets.filter(p=>!ids.has(p.u));const np={u:SAVE.nu++,id,sh:allSh?1:0,at:Date.now(),age:0,xp:0,nova:lvl+1,needs:[]};SAVE.pets.push(np);if(wasActive||SAVE.active==null||!SAVE.pets.some(p=>p.u===SAVE.active))SAVE.active=np.u;
+ persist();petsRefresh();NL.show=np;NL.t=4;SFX.hatch();return np;}
+const NL={show:null,t:0,obj:null,W:null,x:0,z:0};
+function buildNovaLab(W,x,z){NL.W=W;NL.x=x;NL.z=z;const g=new T.Group();g.position.set(x,0,z);W.scene.add(g);mesh(new T.CylinderGeometry(2,2.2,.25,28),mat(0x3a2f7a),0,.12,0,g);W.circles.push({x,z,r:2.2,top:9});
+ for(let i=0;i<4;i++){const a=i*PI/2+PI/4;mesh(new T.CylinderGeometry(.42,.45,.3,18),TM({color:0x7af0ff,emissive:0x2aa8ff,emissiveIntensity:.4}),Math.cos(a)*1.3,.4,Math.sin(a)*1.3,g);}
+ const ring=mesh(new T.TorusGeometry(.7,.06,8,32),TM({color:0xff7ad9,emissive:0xff7ad9,emissiveIntensity:.6}),0,2.2,0,g);ring.rotation.x=PI/2;const hd=label('🌟 Nova Lab',{h:.5,border:'#7af0ff'});hd.position.set(0,4,0);g.add(hd);
+ W.anim.push(t=>{ring.rotation.z=t;ring.position.y=2.2+Math.sin(t*1.5)*.1;});
+ W.items.push({id:'nova-lab',x,z,size:2.2,reach:1.3,cue:true,top:3,label:()=>{const ready=Object.values(novaGroups()).filter(v=>v.length>=4).length;return ready?`Nova Lab: ${ready} group${ready>1?'s':''} of 4 Full Grown pets ready!`:'Nova Lab: four Full Grown pets of one kind make a Nova';},ok:()=>true,act:()=>{LX={id:CUR.lessons[0].id,view:'nova',i:0};hideCard();$('#lx').classList.add('on');lxRender();}});}
+function novaPanel(){const G=novaGroups(),keys=Object.keys(G);let h=`<h2 id="lxT">🌟 Nova Lab</h2><p>Raise four pets of the same kind to <b>Full Grown</b> (care for their needs), then combine them into one glowing <b>Nova</b>. Four Full Grown Novas make a <b>Mega Nova</b>.</p>`;
+ if(LX.novaNew)h+=`<p class="reward">✨ ${esc(petLabel(LX.novaNew))} is born! It starts as a Newborn.</p>`;
+ if(!keys.length)h+='<p class="model">No Full Grown pets yet. Pets grow by having their needs met around the world (see 🐾).</p>';
+ else h+=keys.map(k=>{const [id,l]=k.split('|'),n=G[k].length,c=CRE[id];return `<div class="mrow"><b>${esc((+l?'Nova ':'')+(c?c.name:id))}</b> <span>${Math.min(n,4)}/4 Full Grown</span>${n>=4?` <button class="act" data-lx="makenova" data-k="${k}">Combine 4 → ${+l?'Mega Nova':'Nova'}</button>`:''}</div>`;}).join('');
+ return h+'<div class="lxbtns"><button class="act alt" data-lx="book">🐾 Pet Book</button></div>';}
+// ---- pet needs: the active pet sometimes needs something; walking it to the right place meets the need ----
+const NEED_PLACE={hungry:{w:'solar',x:0,z:4,r:5,where:'the Sun in the Solar Walk'},thirsty:{w:'solar',x:12,z:-4,r:4.5,where:'the Small Worlds comet model (Solar Walk)'},
+ sleepy:{w:'moon',x:0,z:13.5,r:7,where:'the Moon Base'},dirty:{w:'nursery',x:0,z:-1,r:4.5,where:'the gas cloud in the Star Nursery'},bored:{w:'solar',x:12,z:12,r:4.5,where:"the Giant Planets model's rings (Solar Walk)"},
+ sick:{w:'research',x:0,z:20,r:6,where:'the Research Station (Orbit 8)'},stargaze:{w:'stars',x:12,z:-6,r:4.5,where:'the Night Sky Dome bench (Orbit 2)'},curious:{w:null,where:'answer a mission question right, at any Mission Control'}};
+const activePet=()=>SAVE.pets.find(p=>p.u===SAVE.active);
+let needClock=0;
+function stepNeeds(dt){const p=activePet();if(!p)return;needClock+=dt;if(p.needs.length<2&&needClock>(p.needs.length?180:90)){needClock=0;const opts=Object.keys(NEEDS).filter(n=>!p.needs.includes(n)&&(NEED_PLACE[n].w===null||WORLDS[NEED_PLACE[n].w]));const n=opts[Math.floor(Math.random()*opts.length)];if(n){p.needs.push(n);persist();needChip();softToast(`🐾 ${petLabel(p)}: ${NEEDS[n].label}! Go to ${NEED_PLACE[n].where}.`,6000);}}
+ for(const n of p.needs){const pl=NEED_PLACE[n];if(pl.w&&pl.w===W.name&&Math.hypot(P.x-pl.x,P.z-pl.z)<pl.r){needDone(n);break;}}}
+function needDone(n){const p=activePet();if(!p||!p.needs.includes(n))return false;p.needs=p.needs.filter(x=>x!==n);p.xp=(p.xp||0)+1;SAVE.dust+=25;$('#dust').textContent=SAVE.dust;SAVE.stats.tasks=(SAVE.stats.tasks||0)+1;
+ let na=p.age||0;while(na<5&&p.xp>=AGE_AT[na+1])na++;const aged=na>(p.age||0);p.age=na;persist();needChip();if(petFollower)petFollower.o.g.scale.setScalar(.8+.08*p.age);SFX.coin();
+ toast(`🐾 ${petLabel(p)}: ${NEEDS[n].doing||'Feeling great'}! +25 ✦${aged?` · Now ${AGES[na]}!`:''}`,5200);return true;}
+function needChip(){const el=$('#needChip'),p=activePet();if(!el)return;if(!p||!p.needs.length){el.style.display='none';return;}el.style.display='';el.textContent=`🐾 ${NEEDS[p.needs[0]].label}${p.needs.length>1?` (+${p.needs.length-1})`:''}`;el.title=`Go to ${NEED_PLACE[p.needs[0]].where}`;}
+
 /* ---------- player, pets, worlds ---------- */
 const WORLDS={outdoor:buildOutdoor(),nursery:buildNursery(),moon:buildMoon(),solar:buildSolarWalk(),hub:buildHub()};
 for(const z of Object.keys(ZONES))if(CUR.stations.some(q=>q.world===z&&q.slot!=null))WORLDS[z]=buildZone(z);
-WORLDS.solar.entries.hub=WORLDS.solar.spawn;buildBossPod(WORLDS.solar,1,0,-16);zoneRefresh();
+WORLDS.solar.entries.hub=WORLDS.solar.spawn;buildBossPod(WORLDS.solar,1,0,-16);buildMissionTerminal(WORLDS.solar,1,-5,21);zoneRefresh();
 let W=WORLDS.outdoor;
 /* ---------- WORLDv5 curriculum bridge: the original v7 lessons, unchanged, met at 3D stations ----------
    Text, checks and questions come only from curriculum.js, which tools/build-world-curriculum.js copies from
@@ -1320,14 +1443,14 @@ function stepPosts(t){for(const p of POSTS)if(p.W===W){p.gem.rotation.y=t*1.2;p.
 /* the lesson panel: home, read (slides), check (3 transfer checks), test (2 mission questions), done, about, atlas */
 let LX=null;const lxOn=()=>!!LX;
 function lxOpen(id,view){if(!LES[id])return;if(cardBench)benchCardShow(null);hideCard();speakStop();LX={id,view:view||'home',i:0,atlasO:LES[id].o};$('#lx').classList.add('on');lxRender();}
-function lxClose(){speakStop();if(LX&&LX.view==='exam'&&SAVE.pendEgg)refundEgg();LX=null;$("#lx").classList.remove("on");usePressed=false;useBuf=0;P.jbuf=0;postRefresh();}
+function lxClose(){speakStop();if(LX&&LX.view==='exam'&&SAVE.pendEgg)refundEgg();if(LX&&(LX.view==='mission'||LX.view==='boss')){if(LX.view==='boss')LX.m=LX.boss;const h=bankMission();if(h)toast(`+${h} Hydrogen from this round was saved.`,4000);}LX=null;$("#lx").classList.remove("on");usePressed=false;useBuf=0;P.jbuf=0;postRefresh();}
 function speakStop(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
 function speak(t){try{if(!window.speechSynthesis)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u);return true;}catch(e){return false;}}
 function lxPages(L){const r=L.refresher,txt=typeof r==='string'?r:(r&&r.text)||'',ttl=(r&&typeof r==='object'&&r.title)||'Quick refresher';return (txt?[{refresher:true,cap:txt,title:ttl}]:[]).concat(L.slides);}  // Orbits 1-3 and 5-8 store the refresher as text, Orbit 4 as {title,text}
 function lxStatus(id){const r=SAVE.learn[id]||{},st=STN[id];return `<div class="lxpips">${st?`<span class="pip ${r.act?'on':''}">🧪 ${r.act?'Tried it':'Try it in the world'}</span>`:''}<span class="pip ${r.read?'on':''}">📖 ${r.read?'Read':'Not read yet'}</span><span class="pip ${learnClear(id)?'gold':''}">${r.s==='tested'?'⚡ Tested out':r.s==='learned'?'✓ Cleared':r.s==='needs'?'↻ Try the check again':'✓ Not cleared yet'}</span></div>`;}
 function lxRender(){if(!LX)return;const L=LES[LX.id],st=STN[LX.id],box=$('#lxBox');let h=`<button class="x" aria-label="Close" data-lx="close">✕</button>`;
  const eb=`<div class="eyebrow" style="color:${ORB_COL[L.o]}">Orbit ${L.o} · Lesson ${L.n}${st?' · 📍 '+esc(st.place):''}</div>`;
- if(LX.view==='atlas')h+=lxAtlas();
+ if(LX.view==='atlas')h+=journalTabs('atlas')+lxAtlas();
  else if(LX.view==='egg')h+=eggPanel(LX.egg);
  else if(LX.view==='book')h+=bookPanel(LX.sel);
  else if(LX.view==='hatch')h+=hatchPanel();
@@ -1336,6 +1459,12 @@ function lxRender(){if(!LX)return;const L=LES[LX.id],st=STN[LX.id],box=$('#lxBox
  else if(LX.view==='cards')h+=cardsPanel();
  else if(LX.view==='diploma')h+=diplomaPanel();
  else if(LX.view==='settings')h+=settingsPanel();
+ else if(LX.view==='missionintro')h+=missionIntroPanel();
+ else if(LX.view==='missiondone')h+=missionDonePanel();
+ else if(LX.view==='missions')h+=journalTabs('missions')+missionsJournal();
+ else if(LX.view==='elements')h+=journalTabs('elements')+elementsJournal();
+ else if(LX.view==='fused')h+=fusedPanel();
+ else if(LX.view==='nova')h+=novaPanel();
  else if(LX.view==='home'){h+=eb+`<h2 id="lxT">${esc(L.title)}</h2><p>${esc(L.objective)}</p>${lxStatus(LX.id)}`;
   if(st&&!(SAVE.learn[LX.id]||{}).act)h+=`<p class="try">Try it (optional): ${esc(st.try)}</p>`;else if(st)h+=`<p class="try">${esc(st.why)}</p>`;
   h+=`<div class="lxbtns"><button class="act" data-lx="read">▶ Read the lesson</button><button class="act alt" data-lx="check">✓ Quick check (3)</button><button class="act alt" data-lx="test">⚡ Test out (2)</button><button class="act alt" data-lx="about">Sources and limits</button><button class="act alt" data-lx="atlas">📘 Learning Atlas</button></div>`;}
@@ -1344,12 +1473,12 @@ function lxRender(){if(!LX)return;const L=LES[LX.id],st=STN[LX.id],box=$('#lxBox
   if(s.scene==='lab')h+=`<p class="try">${st?'In the 3D world, the hands-on part is here: '+esc(st.try):'This lesson\'s interactive lab is in the original game; it is not in the 3D world yet.'}</p>`;
   if(!s.refresher&&s.scene&&!['title','lab'].includes(s.scene))h+=`<p class="model">The original picture for this slide ("${esc(s.scene)}") is in the original game; the 3D world shows this idea at the station instead.</p>`;
   h+=`<div class="lxbtns"><button class="act alt" data-lx="prev" ${i===0?'disabled':''}>◀ Back</button><button class="act alt" data-lx="say">🔊 Read aloud</button>${i<pg.length-1?'<button class="act" data-lx="next">Next ▶</button>':'<button class="act" data-lx="check">✓ Quick check</button>'}</div><button class="act alt sm" data-lx="home">Lesson home</button>`;}
- else if(LX.view==='check'||LX.view==='test'||LX.view==='exam'||LX.view==='boss'){const Q=LX.q,q=Q.qs[Q.i],ans=Q.pick!=null,ok=ans&&Q.opts[Q.pick]===q.a,last=LX.view==='boss'?(LX.boss.hp<=0||LX.boss.sh<=0):Q.i===Q.qs.length-1;
-  h+=LX.view==='boss'?`<div class="eyebrow" style="color:#ff4d6d">Orbit ${LX.o} boss battle</div><h2 id="lxT">${esc(LEG.bosses[LX.o].name)}</h2><div class="hpbar"><span style="width:${100*Math.max(0,LX.boss.hp)/LX.boss.max}%"></span></div><div class="lxprog">Boss HP ${Math.max(0,LX.boss.hp)}/${LX.boss.max} · Your shields ${'🛡'.repeat(Math.max(0,LX.boss.sh))}${'·'.repeat(LX.boss.maxSh-Math.max(0,LX.boss.sh))}</div>`:LX.view==='exam'?`<div class="eyebrow" style="color:${LEG.eggs[LX.egg].c[0]}">Orbit ${LEG.eggs[LX.egg].orbit} · Egg Exam</div><h2 id="lxT">${esc(LEG.eggs[LX.egg].name)}</h2><div class="lxprog">Question ${Q.i+1} of ${Q.qs.length} · ${Q.res.filter(Boolean).length} right so far${Q.i===0?' · a better score means better odds for a rare pet':''}</div>`:eb+`<h2 id="lxT">${LX.view==='check'?'Quick check':'Test out'}: ${esc(L.title)}</h2><div class="lxprog">Question ${Q.i+1} of ${Q.qs.length}${LX.view==='check'?' · 2 of 3 clears the lesson':' · both right to test out'}</div>`;
+ else if(LX.view==='check'||LX.view==='test'||LX.view==='exam'||LX.view==='boss'||LX.view==='mission'){const Q=LX.q,q=Q.qs[Q.i],ans=Q.pick!=null,ok=ans&&Q.opts[Q.pick]===q.a,last=LX.view==='boss'?(LX.boss.hp<=0||LX.boss.sh<=0):Q.i===Q.qs.length-1;
+  h+=LX.view==='mission'?`<div class="eyebrow" style="color:${ORB_COL[LX.o]}">Orbit ${LX.o} · Mission Control</div><h2 id="lxT">Orbit ${LX.o} mission</h2><div class="lxprog">Question ${Q.i+1} of ${Q.qs.length}</div>${streakHTML(LX.m)}`:LX.view==='boss'?`<div class="eyebrow" style="color:#ff4d6d">Orbit ${LX.o} boss battle</div><h2 id="lxT">${esc(LEG.bosses[LX.o].name)}</h2><div class="hpbar"><span style="width:${100*Math.max(0,LX.boss.hp)/LX.boss.max}%"></span></div><div class="lxprog">Boss HP ${Math.max(0,LX.boss.hp)}/${LX.boss.max} · Your shields ${'🛡'.repeat(Math.max(0,LX.boss.sh))}${'·'.repeat(LX.boss.maxSh-Math.max(0,LX.boss.sh))}</div>${streakHTML(LX.boss)}`:LX.view==='exam'?`<div class="eyebrow" style="color:${LEG.eggs[LX.egg].c[0]}">Orbit ${LEG.eggs[LX.egg].orbit} · Egg Exam</div><h2 id="lxT">${esc(LEG.eggs[LX.egg].name)}</h2><div class="lxprog">Question ${Q.i+1} of ${Q.qs.length} · ${Q.res.filter(Boolean).length} right so far${Q.i===0?' · a better score means better odds for a rare pet':''}</div>`:eb+`<h2 id="lxT">${LX.view==='check'?'Quick check':'Test out'}: ${esc(L.title)}</h2><div class="lxprog">Question ${Q.i+1} of ${Q.qs.length}${LX.view==='check'?' · 2 of 3 clears the lesson':' · both right to test out'}</div>`;
   h+=`<p class="lxq">${q.t?`<b>${esc(q.t)}.</b> `:''}${esc(q.q)}</p><div class="lxans">${Q.opts.map((t,k)=>{let c='ans';if(ans){if(t===q.a)c+=' right';else if(k===Q.pick)c+=' wrong';else c+=' dim';}
    return `<button class="${c}" data-lx="ans" data-i="${k}" ${ans?'disabled':''}><span class="key">${'ABCD'[k]}</span><span>${esc(t)}${ans&&t===q.a?'<span class="sronly"> (right answer)</span>':ans&&k===Q.pick?'<span class="sronly"> (your answer, wrong)</span>':''}</span></button>`;}).join('')}</div>`;
   if(ans){const why=!ok&&q.fb&&q.fb[Q.opts[Q.pick]];const tch=(q.teaches||[])[0];
-   h+=`<section class="lxfb ${ok?'ok':'no'}"><b>${ok?'Nice!':'Not quite.'}</b>${ok?'':`<p class="rightans">The right answer: ${esc(q.a)}</p>`}${why?`<p>Why not "${esc(Q.opts[Q.pick])}"? ${esc(why)}</p>`:''}<p>${esc(q.ex||'')}</p>
+   h+=`<section class="lxfb ${ok?'ok':'no'}"><b>${ok?'Nice!':'Not quite.'}</b>${ok?'':`<p class="rightans">The right answer: ${esc(q.a)}</p>`}${why?`<p>Why not "${esc(Q.opts[Q.pick])}"? ${esc(why)}</p>`:''}<p>${esc(q.ex||'')}</p>${!ok&&(LX.view==='mission'||LX.view==='boss')?practiceLine(q):''}
    ${!ok&&tch&&LX.view==='check'?`<button class="act alt sm" data-lx="review" data-n="${tch}">Review this (slide ${tch})</button>`:''}<button class="act" data-lx="qnext">${last?(LX.view==='exam'?'Hatch the egg!':LX.view==='boss'?'See the result':'See results'):'Next question'}</button></section>`;}}
  else if(LX.view==='done'){const D=LX.done;h+=eb+`<h2 id="lxT">${D.pass?(D.mode==='test'?'Tested out!':'Lesson cleared!'):'Not cleared yet'}</h2><p>${D.good} of ${D.n} right.</p>${D.lumNew?`<p class="reward">🃏 New scientist card: ${esc(LUMC[D.lumNew].name)}</p>`:''}<p class="reward">${D.dust?`+${D.dust} ✦ stardust`:D.pass?(D.mode==='test'?'Already cleared, so no stardust this time.':''):'No stardust lost. Try again any time.'}</p>`;
   if(!D.pass)h+=`<ul>${D.miss.map(m=>`<li>${esc(m.q)} <i>${esc(m.ex||'')}</i>${m.n?` <button class="act alt sm" data-lx="review" data-n="${m.n}">Review this (slide ${m.n})</button>`:''}</li>`).join('')}</ul>`;
@@ -1380,6 +1509,9 @@ $('#lx').addEventListener('click',e=>{if(!LX)return;const b=e.target.closest('[d
  else if(a==='check'||a==='test')return lxStartQuiz(a);
  else if(a==='exam'){startExam(b.dataset.egg);return;}
  else if(a==='bossgo'){startBossBattle(LX.o);return;}
+ else if(a==='missiongo'){startMission(LX.o);return;}
+ else if(a==='journal'){LX.view=b.dataset.tab;if(LX.view==='atlas')LX.atlasO=LES[LX.id].o;}
+ else if(a==='makenova'){const np=makeNova(b.dataset.k);if(np)LX.novaNew=np;}
  else if(a==='cards'||a==='diploma'){LX.view=a;}
  else if(a==='music'){musicSet(b.dataset.k);}
  else if(a==='mkcode'){LX.set=Object.assign(LX.set||{},{code:makeSaveCode()});}
@@ -1392,8 +1524,8 @@ $('#lx').addEventListener('click',e=>{if(!LX)return;const b=e.target.closest('[d
  else if(a==='equip'){const mine=SAVE.pets.filter(p=>p.id===b.dataset.id);if(mine.length){SAVE.active=mine[mine.length-1].u;persist();petsRefresh();toast(`${CRE[b.dataset.id].name} is following you now!`,4000);}LX.view='book';LX.sel=b.dataset.id;}
  else if(a==='unequip'){SAVE.active=null;persist();petsRefresh();LX.view='book';}
  else if(a==='ans'){const Q=LX.q;if(Q.pick!=null||performance.now()-Q.shownAt<400)return;Q.pick=+b.dataset.i;const q=Q.qs[Q.i],ok=Q.opts[Q.pick]===q.a;Q.res[Q.i]=ok;
-  if(Q.mode==='check'){SAVE.xq[q.id]={ok,at:Date.now()};persist();}if(Q.mode==='boss')bossAnswer(ok);(ok?SFX.coin:SFX.fizzle)();}
- else if(a==='qnext'){const Q=LX.q;if(Q.pick==null)return;if(Q.mode==='boss'&&(LX.boss.hp<=0||LX.boss.sh<=0))return finishBossBattle();if(Q.mode==='boss'&&Q.i===Q.qs.length-1){Q.qs=shuf(Q.qs.slice());Q.i=-1;}if(Q.mode!=='boss'&&Q.i===Q.qs.length-1)return Q.mode==='exam'?finishExam():lxFinish();Q.i++;Q.pick=null;Q.opts=shuf([Q.qs[Q.i].a,...Q.qs[Q.i].w]);Q.shownAt=performance.now();}
+  if(Q.mode==='check'){SAVE.xq[q.id]={ok,at:Date.now()};persist();}if(Q.mode==='boss'){bossAnswer(ok);questionAnswered(LX.boss,q,ok);}if(Q.mode==='mission')questionAnswered(LX.m,q,ok);(ok?SFX.coin:SFX.fizzle)();}
+ else if(a==='qnext'){const Q=LX.q;if(Q.pick==null)return;if(Q.mode==='boss'&&(LX.boss.hp<=0||LX.boss.sh<=0))return finishBossBattle();if(Q.mode==='mission'&&Q.i===Q.qs.length-1)return finishMission();if(Q.mode==='boss'&&Q.i===Q.qs.length-1){Q.qs=shuf(Q.qs.slice());Q.i=-1;}if(Q.mode!=='boss'&&Q.mode!=='mission'&&Q.i===Q.qs.length-1)return Q.mode==='exam'?finishExam():lxFinish();Q.i++;Q.pick=null;Q.opts=shuf([Q.qs[Q.i].a,...Q.qs[Q.i].w]);Q.shownAt=performance.now();}
  lxRender();});
 
 /* ---------- WORLDv6 D1: the original eggs, Egg Exam, hatching, Pet Book and pets (data from legacy.js) ----------
@@ -1411,7 +1543,7 @@ function startExam(egg){const E=LEG.eggs[egg];if(!E||SAVE.pendEgg)return false;i
  hideCard();$('#lx').classList.add('on');lxRender();return true;}
 function finishExam(){const Q=LX.q;if(!Q||Q.finished)return;Q.finished=true;const score=Q.res.filter(Boolean).length,egg=LX.egg;
  const res=rollHatch(egg,score);const r=SAVE.cr[res.c.id]||{n:0,s:0};r.n++;if(res.shiny)r.s++;SAVE.cr[res.c.id]=r;
- const pet={u:SAVE.nu++,id:res.c.id,sh:res.shiny?1:0,at:Date.now()};SAVE.pets.push(pet);if(SAVE.active==null)SAVE.active=pet.u;delete SAVE.pendEgg;persist();petsRefresh();
+ const pet={u:SAVE.nu++,id:res.c.id,sh:res.shiny?1:0,at:Date.now(),age:0,xp:0,nova:0,needs:[]};SAVE.pets.push(pet);if(SAVE.active==null)SAVE.active=pet.u;delete SAVE.pendEgg;persist();petsRefresh();
  LX.view='hatch';LX.hatch={res,score,pet,taps:0};lxRender();SFX.hatch();}
 function refundEgg(){const pe=SAVE.pendEgg;if(!pe)return;const E=LEG.eggs[pe.egg];if(E){if(pe.free)SAVE.free[pe.egg]=(SAVE.free[pe.egg]||0)+1;else SAVE.dust+=E.cost;}delete SAVE.pendEgg;persist();
  setTimeout(()=>toast(`Your ${E?E.name:'egg'} exam was left part-way, so the egg was refunded.`,5600),1200);}
@@ -1424,7 +1556,7 @@ function eggPanel(egg){const E=LEG.eggs[egg],free=(SAVE.free[egg]||0)>0,row5=LEG
  ${orbitOpen(E.orbit)?'':`<p class="try">Opens after you beat the Orbit ${E.orbit-1} boss (in the Orbit ${E.orbit-1} zone).</p>`}<div class="lxbtns"><button class="act" data-lx="exam" data-egg="${egg}" ${(!free&&SAVE.dust<E.cost)||!orbitOpen(E.orbit)?'disabled':''}>🥚 ${free?'Take the Egg Exam (free)':`Take the Egg Exam (${E.cost} ✦)`}</button><button class="act alt" data-lx="book">🐾 Pet Book</button></div>${!free&&SAVE.dust<E.cost?`<p class="model">You have ${SAVE.dust} ✦. Solve experiment-bench goals (+5 each) and clear lessons (+60) to earn more.</p>`:''}`;}
 function bookPanel(sel){let h=`<h2 id="lxT">🐾 Pet Book</h2><p class="model">${Object.keys(SAVE.cr).length} of ${LEG.creatures.length} creatures found. Tap one you own to see it, or make it your follower.</p>`;
  if(sel&&CRE[sel]){const c=CRE[sel],r=SAVE.cr[sel]||{},mine=SAVE.pets.filter(p=>p.id===sel),act=SAVE.pets.find(p=>p.u===SAVE.active);
-  h=`<div class="eyebrow" style="color:${rarCol(c.rar)}">${esc(rarLbl(c.rar))}${r.s?' · ✨ shiny':''}</div><h2 id="lxT">${esc(c.name)}</h2><div class="eggart">${c.svg}</div><p>${esc(c.fact||'')}</p>${c.about?`<p class="model">${esc(c.about)}</p>`:''}<p>You have ${mine.length}.</p>
+  h=`<div class="eyebrow" style="color:${rarCol(c.rar)}">${esc(rarLbl(c.rar))}${r.s?' · ✨ shiny':''}</div><h2 id="lxT">${esc(c.name)}</h2><div class="eggart">${c.svg}</div><p>${esc(c.fact||'')}</p>${c.about?`<p class="model">${esc(c.about)}</p>`:''}<p>You have ${mine.length}.</p>${mine.map(p=>`<p class="model">${esc(petLabel(p))}: ${esc(AGES[p.age||0]||'')}${(p.age||0)<5?` (growth ${p.xp||0}/${AGE_AT[(p.age||0)+1]})`:''}${p.needs&&p.needs.length?` · needs: ${p.needs.map(n=>esc(NEEDS[n].label)+' → '+esc(NEED_PLACE[n].where)).join('; ')}`:''}${p.u===SAVE.active?' · following you':''}</p>`).join('')}
    <div class="lxbtns">${act&&act.id===sel?'<button class="act alt" data-lx="unequip">Send it home</button>':`<button class="act" data-lx="equip" data-id="${sel}">Make it my follower</button>`}<button class="act alt" data-lx="book">Back to the book</button></div>`;return h;}
  for(const k of EGG_KEYS.concat(['any'])){const list=LEG.creatures.filter(c=>c.egg===k);if(!list.length)continue;
   h+=`<h3>${k==='any'?'Rarest of all':esc(LEG.eggs[k].name)}</h3><div class="book">${list.map(c=>{const r=SAVE.cr[c.id];return r&&r.n?`<button class="bk" data-lx="pet" data-id="${c.id}" style="--rc:${rarCol(c.rar)}">${c.svg}<span>${esc(c.name)}${r.n>1?` ×${r.n}`:''}</span></button>`:`<div class="bk sil" aria-label="not found yet">${c.svg}<span>???</span></div>`;}).join('')}</div>`;}
@@ -1454,10 +1586,11 @@ function makeCreature3D(c){const g=new T.Group(),sh={round:[1,1,1],wide:[1.25,.8
  return {g,shadow,body,name:c.name};}
 let petFollower=null;
 function petsRefresh(){const act=SAVE.pets.find(p=>p.u===SAVE.active),want=act?act.id:null;
- if(petFollower&&petFollower.cid===want)return;
+ if(petFollower&&petFollower.cid===want&&petFollower.u===(act&&act.u))return;
  if(petFollower){const i=pets.indexOf(petFollower);if(i>=0)pets.splice(i,1);W.scene.remove(petFollower.o.g,petFollower.o.shadow);petFollower=null;}
  if(!want||!CRE[want])return;const o=makeCreature3D(CRE[want]);if(act.sh){o.g.traverse(m=>{if(m.material&&m.material.emissive){m.material=m.material.clone();m.material.emissive=new T.Color(0xffe680);m.material.emissiveIntensity=.25;}});}
- const pt={o,cid:want,x:P.x+.6,z:P.z+2.2,y:0,f:P.f,hop:0,side:0,dist:2.6,cheer:1,hearts:[],follow:true};pets.push(pt);W.scene.add(o.g,o.shadow);petFollower=pt;}
+ o.g.scale.setScalar(.8+.08*(act.age||0));if(act.nova){o.g.traverse(m=>{if(m.material&&m.material.emissive){m.material=m.material.clone();m.material.emissive=new T.Color(act.nova===2?0xff7ad9:0x7af0ff);m.material.emissiveIntensity=.35;}});const gl=glow(act.nova===2?0xff7ad9:0x7af0ff,2.2,.45);gl.position.y=.4;o.g.add(gl);}
+ const pt={o,cid:want,x:P.x+.6,z:P.z+2.2,y:0,f:P.f,hop:0,side:0,dist:2.6,cheer:1,hearts:[],follow:true};pt.u=act.u;pets.push(pt);W.scene.add(o.g,o.shadow);petFollower=pt;needChip();}
 
 /* ---------- WORLDv6 D3: settings: the original music, Save Codes (with a backup), offline ---------- */
 // the original public-domain tracks (legacy.js), played by a small scheduler; off unless the player picks one
@@ -1491,6 +1624,7 @@ function settingsPanel(){const S2=LX.set||{};let bak=false;try{bak=!!localStorag
 if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))&&(!/wtest/.test(location.hash)||/wtest-sw/.test(location.hash))){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 
 $('#bSet').addEventListener('click',()=>{audio();if(LX&&LX.view==='settings')return lxClose();lxOpen(CUR.lessons[0].id,'settings');});
+$('#needChip').addEventListener('click',()=>{audio();const p=activePet();if(p){LX={id:CUR.lessons[0].id,view:'book',i:0,sel:p.id};hideCard();$('#lx').classList.add('on');lxRender();}});
 $('#bPets').addEventListener('click',()=>{audio();if(LX&&LX.view==='book')return lxClose();lxOpen(CUR.lessons[0].id,'book');});
 $('#bAtlas').addEventListener('click',()=>{audio();if(LX&&LX.view==='atlas')return lxClose();lxOpen((STN['o1-gravity']?'o1-gravity':CUR.lessons[0].id),'atlas');});
 buildPosts();
@@ -1619,6 +1753,7 @@ function tick(dt){TICKS++;if(busy||LX)return;
    toast(n===3?'All three Moon crystals! +40 ✦. You are a Moon Hopper.':`Moon crystal ${n} of 3! +10 ✦`,4200);setLoc();}
   else{SAVE.dust+=1;SFX.coin();}$('#dust').textContent=SAVE.dust;persist();}}
  // nearest usable thing
+ stepNeeds(dt);
  near=pickNear(); // reach from each object's edge; the one you face wins; machines always beat pets
  // at a bench, the camera turns to face it once and lifts to show the model and readout (dragging still wins)
  if(near&&near.bench){if(cardBench!==near.bench&&!LX)benchCardShow(BENCH[near.bench]);}else if(cardBench)benchCardShow(null);
@@ -1684,7 +1819,7 @@ if(TEST)window.__w={P,cam,pets,SAVE,WORLDS,get world(){return W.name;},get near(
  teleport(x,z,f){P.x=x;P.z=z;P.vx=P.vz=0;P.y=groundAt(W,x,z,99);if(f!=null)P.f=f;cam.yaw=P.f+PI;cam.tx=x;cam.tz=z;pets.forEach((p,i)=>{p.x=x+(i?-1:1);p.z=z+1;p.follow=false;});near=pickNear();},
  setMode,perf(){const i=renderer.info.render;return {fps:+PF.fps.toFixed(1),avgMs:+PF.avg.toFixed(2),calls:i.calls,triangles:i.triangles,ratio:renderer.getPixelRatio(),frames};},
  camDist(){return Math.hypot(camera.position.x-cam.tx,camera.position.y-cam.ty,camera.position.z-cam.tz);},camPos(){return camera.position.toArray();},
- lightColor(){const l=WORLDS.nursery.forge.light;return {r:l.color.r,g:l.color.g,b:l.color.b,i:l.intensity};},starling:()=>!!starling,typeOf,travel,go:goWorld,get drop(){return WORLDS.moon.drop;},get grav(){return W.grav||GRAV;},GRAV_HOME,GRAV_MOON,get busy(){return busy;},get held(){return HELD;},get ticks(){return TICKS;},get nearItem(){return near;},setGravityMode,gravAt,ROCK_SPOTS,inField,CUR,lxOpen,lxClose,LEG,startExam,makeSaveCode,readSaveCode,get MUS(){return MUS;},bossOpen,orbitProgress,orbitOpen,BOSS3D,rollHatchProbe:(e,sc)=>rollHatch(e,sc).c.rar,get petFollower(){return petFollower;},BENCH,BDEF,ZONES,benchCtrl,benchTest,
+ lightColor(){const l=WORLDS.nursery.forge.light;return {r:l.color.r,g:l.color.g,b:l.color.b,i:l.intensity};},starling:()=>!!starling,typeOf,travel,go:goWorld,get drop(){return WORLDS.moon.drop;},get grav(){return W.grav||GRAV;},GRAV_HOME,GRAV_MOON,get busy(){return busy;},get held(){return HELD;},get ticks(){return TICKS;},get nearItem(){return near;},setGravityMode,gravAt,ROCK_SPOTS,inField,CUR,lxOpen,lxClose,LEG,startExam,startMission,pickQs,qWeight,FC,fcLoad,fcFuse,makeNova,needDone,NEED_PLACE,orbitMastery,QOWNER,makeSaveCode,readSaveCode,get MUS(){return MUS;},bossOpen,orbitProgress,orbitOpen,BOSS3D,rollHatchProbe:(e,sc)=>rollHatch(e,sc).c.rar,get petFollower(){return petFollower;},BENCH,BDEF,ZONES,benchCtrl,benchTest,
  // test helper: reach the current goal through the bench's own controls (a search over dial settings), then press TEST
  benchSolve(id){const B=BENCH[id];if(!B||B.goal>=B.D.goals.length)return null;const D=B.D,G=D.goals[B.goal],press=i=>benchCtrl(B,i);
   if(D.solve&&D.solve(B,press))return benchTest(B);const idx=D.ctrls.map((c,i)=>c.v?i:-1).filter(i=>i>=0);let found=null;

@@ -336,13 +336,16 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
   - **Narrow phones:** the top-right buttons wrap into two rows of three, and a long place name gets an ellipsis.
   - **Save fields added:** `bench`, `pets`, `cr`, `nu`, `active`, `free`, `pendEgg`, `eggTip`, `beaten`, `lum`, `grad`, `music`. All are validated in the loader; old saves load.
   - **Tests:** `test-world-settings.js` and `test-world-bosses.js`.
+- **WORLDv7 BUILDv1 E1 (Nov 9):** missions, spaced repetition, Hydrogen, Fusion Core, Nova Lab, pet needs and ages, all with the original rules. Details are in `prototype/world/INTEGRATION.md` §8.
+  - `legacy.js` now also carries `elements` (with art), `recipes`, `needs`, `ages`, `ageAt`, `stk` and `stkAgain`.
+  - Review fixes:
+    - `test-world-solar-static.js` now expects 55 stations (7/8/8/6/6/6/7/7) and 46 benches.
+    - The docs and labels describe 55 stations and 8 zones.
+    - The four screen-only benches got real 3D models, and all 46 models are distinct builds.
+  - Tests: `test-world-missions.js`, and `test-world-iphone.js` (a full iPhone journey: Gateway → egg → Solar Walk → boss → a bench per zone → Save Code → offline → restore on a second phone).
   - **Still missing from the original game (resumption point):**
-    - missions with spaced repetition (`S.q` boxes) and the Hydrogen economy;
-    - fusion elements (8 `ELEMENTS`) and `RECIPES`;
-    - Nova Lab;
     - outfits/wardrobe (the original outfit art is SVG on the 2D pets);
-    - pet needs and ages;
-    - streak meter and egg reveal phases;
+    - the three-phase egg reveal (the streak meter is done, in missions and boss battles);
     - the first-person 3D arena (bosses here are quiz battles in the 3D world);
     - the family boss cast (`BOSS_CAST`, waiting on Jason);
     - the original per-slide pictures (`V7SLIDES`/SCN SVG) and 2D labs (`V7LAB`);

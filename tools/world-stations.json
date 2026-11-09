@@ -1,5 +1,5 @@
 {
-  "about": "WORLDv5 bridge: where each original v7 lesson lives in the 3D world. Lesson text, checks and questions are NOT here; they come verbatim from tools/v7-content.json via tools/build-world-curriculum.js. Bench stations (activity bench-<lesson>) sit at slot positions in their orbit's zone; the apparatus lives in prototype/world/benches.js.",
+  "about": "WORLDv6: where each original v7 lesson lives in the 3D world: 55 stations (46 experiment benches at slot positions in their orbit's zone, plus 9 earlier physical stations). Lesson text, checks and questions are NOT here; they come verbatim from tools/v7-content.json via tools/build-world-curriculum.js. Bench apparatus lives in prototype/world/benches.js.",
   "zones": {
     "1": "Solar Walk",
     "2": "Star Nursery",
