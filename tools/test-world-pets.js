@@ -45,6 +45,9 @@ const click = (pg, sel) => pg.evaluate((s) => { const b = document.querySelector
     const ex = await pg.evaluate(() => ({ ids: __w.lx.q.ids, pend: __w.SAVE.pendEgg, free: __w.SAVE.free.solar }));
     check('D1: the exam asks 5 different original Orbit 1 mission questions (by id); the free egg is used and marked pending', ex.ids.length === 5 && new Set(ex.ids).size === 5 && ex.ids.every((id) => id.startsWith('1-') && QB[id]) && ex.pend && ex.pend.egg === 'solar' && ex.free === 0, ex);
     for (let i = 0; i < 5; i++) { await answer(pg, true); await click(pg, '[data-lx=qnext]'); await sleep(60); }
+    // the original three-phase reveal: two taps, a third that starts the charge, then the pet
+    check('D1: the exam ends in the egg reveal (tap the egg), not straight away', await pg.evaluate(() => __w.lx.view === 'reveal' && /Tap the egg/.test(document.querySelector('#lxBox').innerText)));
+    for (let i = 0; i < 3; i++) await click(pg, '[data-lx=eggtap]'); await waitFor(pg, () => __w.lx.view === 'hatch', undefined, 6000);
     const h = await pg.evaluate(() => ({ view: __w.lx.view, pets: __w.SAVE.pets, cr: __w.SAVE.cr, active: __w.SAVE.active, pend: __w.SAVE.pendEgg, fol: __w.petFollower && __w.petFollower.cid, t: document.querySelector('#lxBox').innerText }));
     const hid = h.pets[0] && h.pets[0].id, hc = await pg.evaluate((id) => __w.LEG.creatures.find((c) => c.id === id), hid);
     check('D1: 5/5 hatches a Solar Egg creature (or the cosmic Cuddle Fox), shown with its original art, rarity and fact; saved; it follows you', h.view === 'hatch' && h.pets.length === 1 && hc && (hc.egg === 'solar' || hc.egg === 'any') && h.cr[hid].n === 1 && !h.pend && h.active === h.pets[0].u && h.fol === hid && h.t.includes(hc.name) && h.t.includes(hc.fact), { h: Object.assign({}, h, { t: h.t.slice(0, 120) }), hc: hc && hc.id });
@@ -85,6 +88,7 @@ const click = (pg, sel) => pg.evaluate((s) => { const b = document.querySelector
     await pg.screenshot({ path: path.join(SHOTS, 'v6-iphone-pet-book.png') });
     check('iPhone: the 🐾 button opens the Pet Book, which fits the screen with no sideways scrolling', lay.inside && !lay.hs, lay);
     await pg.tap('#lxBox .x'); await pg.evaluate(() => __w.startExam('solar')); for (let i = 0; i < 5; i++) { await answer(pg, i < 3, true); await pg.tap('#lxBox [data-lx=qnext]'); await sleep(80); }
+    for (let i = 0; i < 3; i++) { await pg.tap('#lxBox [data-lx=eggtap]'); await sleep(60); } await waitFor(pg, () => __w.lx.view === 'hatch', undefined, 6000);
     const r = await pg.evaluate(() => ({ view: __w.lx.view, pets: __w.SAVE.pets.length }));
     check('iPhone: the Egg Exam works by tap (3/5) and hatches a pet', r.view === 'hatch' && r.pets === 1, r);
     check('iPhone: no page errors', errs.length === 0, errs);

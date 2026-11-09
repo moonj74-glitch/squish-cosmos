@@ -24,11 +24,12 @@ function serve() { return new Promise((res) => { const s = http.createServer((q,
     const X = window.__sc, CR = X.D_CR, HUMANS = X.HUMANS, ABOUT = X.D_ABOUT, EGGS = X.D_EGGS, squish = X.squish, eggSVG = X.eggSVG, MUSIC_TRACKS = X.D_MUSIC, TIERS = X.D_TIERS, RAR = X.D_RAR, ODDS_BY_SCORE = X.D_ODDS, BOSSES = X.D_BOSSES, ORBITS = X.D_ORBITS, LUMS = X.LUMS, shinyOdds = X.D_SHINY, LUM_BOSS = X.D_LUMBOSS, ELEMENTS = X.D_ELEMENTS, RECIPES = X.D_RECIPES;
     const strip = (o) => JSON.parse(JSON.stringify(o));
     const creatures = CR.filter((c) => c.cat !== 'crew' && !HUMANS[c.id]).map((c) => Object.assign(strip(c), { about: ABOUT[c.id] || null, svg: squish(c, { size: 120 }) }));
-    const eggs = Object.fromEntries(Object.entries(EGGS).map(([k, e]) => [k, Object.assign(strip(e), { svg: eggSVG(k) })]));
+    const eggs = Object.fromEntries(Object.entries(EGGS).map(([k, e]) => [k, Object.assign(strip(e), { svg: eggSVG(k), svgs: [0, 1, 2].map((c) => eggSVG(k, c)) })]));
     const music = Object.fromEntries(Object.entries(MUSIC_TRACKS).map(([k, t]) => { const r = t.build(); return [k, { name: t.name, by: t.by, len: r.len, ev: r.ev.map((e) => [+e.t.toFixed(3), +e.f.toFixed(2), +e.d.toFixed(3), e.w, e.v, e.a]) }]; }));
     return { creatures, eggs, tiers: TIERS, rar: strip(RAR), odds: ODDS_BY_SCORE, shinyOdds: typeof shinyOdds === 'function' ? shinyOdds() : null,
       bosses: strip(BOSSES), orbits: strip(ORBITS), lums: strip(LUMS), lumBoss: strip(LUM_BOSS), music,
-      elements: ELEMENTS.map((e) => Object.assign(strip(e), { svg: squish(e, { size: 120 }) })), recipes: strip(RECIPES), needs: strip(X.D_NEEDS), ages: strip(X.D_AGES), ageAt: strip(X.D_AGE_AT), stk: strip(X.D_STK), stkAgain: X.D_STK_AGAIN };
+      elements: ELEMENTS.map((e) => Object.assign(strip(e), { svg: squish(e, { size: 120 }) })), recipes: strip(RECIPES), needs: strip(X.D_NEEDS), ages: strip(X.D_AGES), ageAt: strip(X.D_AGE_AT), stk: strip(X.D_STK), stkAgain: X.D_STK_AGAIN,
+      fits: X.FITS.map((f) => Object.assign(strip(f), { svg: squish(CR.find((c) => c.id === 'moon'), { size: 120, fit: { [f.slot]: f.id } }) })) };
   });
   await b.close(); srv.close();
   // the contract: what the original game has, all of it
@@ -40,6 +41,7 @@ function serve() { return new Promise((res) => { const s = http.createServer((q,
   if (Object.keys(D.bosses).length !== 8) fail('bosses ' + Object.keys(D.bosses).length);
   if (D.elements.map((e) => e.k).join() !== 'H,He,C,O,Si,Fe,NS,Au') fail('elements ' + D.elements.map((e) => e.k));
   if (D.recipes.length !== 7 || D.recipes.some((r) => !D.elements.find((e) => e.k === r.to))) fail('recipes');
+  if (D.fits.length !== 12 || D.fits.some((f) => !['head', 'face', 'neck'].includes(f.slot) || !(f.cost > 0))) fail('outfits');
   if (D.ages.length !== 6 || D.ageAt.length !== 6 || Object.keys(D.needs).length !== 8) fail('ages/needs');
   // privacy: no family or child names, no crew art
   const txt = JSON.stringify(D);

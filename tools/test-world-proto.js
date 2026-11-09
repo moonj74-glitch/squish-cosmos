@@ -188,7 +188,8 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
       await waitFor(pg, () => __w.P.ground, undefined, 8000); const y0 = await pg.evaluate(() => __w.P.y); let m = y0, left = false, t0 = Date.now(), air = 0;
       await pg.keyboard.down('Space');
       for (let i = 0; i < 300; i++) { await sleep(30); const s = await pg.evaluate(() => ({ y: __w.P.y, g: __w.P.ground })); m = Math.max(m, s.y); if (s.y > y0 + .05) left = true; if (left && s.g) { air = (Date.now() - t0) / 1000; break; } }
-      await pg.keyboard.up('Space'); return { peak: +(m - y0).toFixed(2), air: +air.toFixed(2) };
+      // the game records each jump's highest point every update (P.peak), which polling every 30 ms can miss
+      await pg.keyboard.up('Space'); const gp = await pg.evaluate(() => __w.P.peak); return { peak: +gp.toFixed(2), sampled: +(m - y0).toFixed(2), air: +air.toFixed(2) };
     };
     await pg.evaluate(() => __w.teleport(0, 5, Math.PI)); await sleep(300);
     const home1 = await jumpPeak();
@@ -284,8 +285,8 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     const d3 = await pg.evaluate(() => ({ drops: __w.SAVE.moon.drops, dust: __w.SAVE.dust, t: __w.drop.landT }));
     check('drop: repeated drops give the same result every time and cost nothing', d3.drops === 3 && d3.dust === dustD && d3.t[0] === d3.t[1], d3);
     // the optional "why"
-    await pg.evaluate(() => __w.teleport(-1.6, 8.5, Math.PI)); await sleep(300);
-    const wn = await pg.evaluate(() => __w.near); await pg.keyboard.press('KeyE'); await sleep(300);
+    await pg.evaluate(() => __w.teleport(-1.6, 8.5, Math.PI)); await waitFor(pg, () => __w.near === 'why', undefined, 3000);
+    const wn = await pg.evaluate(() => __w.near); await pg.keyboard.press('KeyE'); await waitFor(pg, () => document.querySelector('#card').classList.contains('on'), undefined, 3000);
     const why = await pg.evaluate(() => document.querySelector('#card').innerHTML);
     check('drop: the "Why? (optional)" sign opens the explanation only when asked (Apollo 15, 1/6, model vs reality)', wn === 'why' && /Apollo 15/.test(why) && /1\/6/.test(why) && /Model vs reality/.test(why));
     await pg.evaluate(() => document.querySelector('#card [data-c=close]').click());

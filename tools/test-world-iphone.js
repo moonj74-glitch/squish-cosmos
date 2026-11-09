@@ -47,6 +47,7 @@ const fits = (pg, sel) => pg.evaluate((s) => { const e = document.querySelector(
   // Solar Egg by taps
   await tapAt(pg, 'egg-solar'); await waitFor(pg, () => __w.lx && __w.lx.view === 'egg'); await pg.tap('#lxBox [data-lx=exam]');
   for (let i = 0; i < 5; i++) { await answerTap(pg, i !== 2); await pg.tap('#lxBox [data-lx=qnext]'); await sleep(60); }
+  for (let i = 0; i < 3; i++) { await pg.tap('#lxBox [data-lx=eggtap]'); await sleep(60); } await waitFor(pg, () => __w.lx.view === 'hatch', undefined, 6000);
   const hatch = await pg.evaluate(() => ({ v: __w.lx.view, pets: __w.SAVE.pets.length })); const hfit = await fits(pg, '#lxBox');
   await pg.screenshot({ path: path.join(SHOTS, 'v7-iphone-hatch.png') });
   check('iPhone: the Solar Egg exam by tap (4/5) hatches a pet; the panel fits', hatch.v === 'hatch' && hatch.pets === 1 && hfit, hatch);

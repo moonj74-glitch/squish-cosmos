@@ -39,9 +39,9 @@ Line numbers are in `squish-cosmos-site/play/index.html` at main 97b9fc7.
 | Reward rules (13.3) | `v7Award` (4256), `lqFinish` (3189) | Same rules in `learnAward()`:<br>• first clear by checks: +60<br>• first clear by test-out: +40<br>• later re-check: +10<br>• later test-out: 0<br>• fail: 0<br>Each attempt pays once (`SAVE.att`). |
 | Luminary cards on a clear | `LUM` (3065), `lumUnlock` | Done (WORLDv6): lesson clears and boss wins unlock the original 22 cards. |
 | Narration | `speakChunks` (3074), `speakClean` (3972) | A plain "Read aloud" button using the device voice. `speakClean` (spoken formulas) is **not ported yet**. |
-| Eggs, odds, hatch reveal | `EGGS` (670), `ODDS_BY_SCORE` (669), `renderHatch` (1914) | Eggs, Egg Exam and odds done (WORLDv6). The three-phase hatch reveal is not yet ported. |
+| Eggs, odds, hatch reveal | `EGGS` (670), `ODDS_BY_SCORE` (669), `renderHatch` (1914) | Done: eggs, Egg Exam, odds (WORLDv6) and the original three-phase reveal (WORLDv7 E2). |
 | Creatures (111) | `const CR=` (677) | Done: 99 creatures with original art + 8 elements; the 4 crew (family) entries left out for privacy. |
-| Outfits, Nova Lab, needs | v2 block (353), Nova Lab (2005), `RECIPES` (989) | Nova Lab, needs and ages done (WORLDv7, original rules); outfits not yet. |
+| Outfits, Nova Lab, needs | v2 block (353), Nova Lab (2005), `RECIPES` (989), `FITS` (3214) | Done (WORLDv7): Nova Lab, needs and ages (E1); the 12 original outfits at the Boutique, worn in 3D (E2). |
 | Station modules, galaxy places | `MODS` (998), `LOCS` (1017) | Not yet. |
 | Bosses and 3D arena | `BOSSES` (647), `arenaStart` (8201), `BOSS_CAST` (8138, still empty pending Jason) | Bosses done as question battles at 3D boss pods (original HP, shields, rewards). First-person arena not yet. |
 | Boss gates and migrations | `bossOpen` (1219), `gateMigrate` (1224) | Done: orbit progression (previous boss) + 60% of the orbit. |

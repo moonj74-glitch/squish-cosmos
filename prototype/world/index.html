@@ -75,7 +75,11 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
 #lx .ans .key{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:800;font-size:13px}#lx .ans.right{border-color:var(--mint)}#lx .ans.right .key::after{content:'✓'}#lx .ans.wrong{border-color:var(--pink)}#lx .ans.wrong .key::after{content:'✗'}#lx .ans.right .key,#lx .ans.wrong .key{font-size:0}#lx .ans.right .key::after,#lx .ans.wrong .key::after{font-size:14px}#lx .ans.dim{opacity:.55}
 #lx .lxfb{margin-top:10px;padding:10px 12px;border-radius:12px;border:2px solid var(--line)}#lx .lxfb.ok{border-color:var(--mint)}#lx .lxfb.no{border-color:var(--pink)}#lx .rightans{font-weight:800}
 #lx details{border-top:1px solid var(--line);padding:6px 0}#lx summary{font-weight:800;min-height:40px;display:flex;align-items:center;gap:6px;cursor:pointer}#lx .lxrow{display:flex;gap:10px;width:100%;text-align:left;min-height:44px;align-items:center;padding:6px 8px;border:0;border-radius:10px;background:transparent;color:inherit;font-size:15px}#lx .lxrow:hover,#lx .lxrow:focus{background:rgba(255,255,255,.07)}#lx .here{font-size:12px;color:var(--sky)}
-#lx .lxsrc a{color:var(--sky)}#lx .tabs{display:flex;gap:6px;margin:0 34px 8px 0;flex-wrap:wrap}#lx .tabs button{min-height:44px;border-radius:999px;border:2px solid var(--line);background:transparent;color:inherit;font-weight:800;padding:4px 12px}#lx .tabs button.on{border-color:var(--mint);background:rgba(69,214,166,.15)}#lx .stk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:4px 0}#lx .stk span{padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}#lx .stk span.on{border-color:#ff9a5c;color:#ffd2a0}#lx .stk .h{border-color:var(--sky);color:var(--ink)}#lx .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}#lx .mrow .bar{flex-basis:100%;height:6px;border-radius:3px;background:#3a2f6a;overflow:hidden}#lx .mrow .bar span{display:block;height:100%;background:var(--mint)}#lx textarea.code{width:100%;min-height:70px;font-size:16px;font-family:ui-monospace,monospace;background:#120b33;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:6px;box-sizing:border-box}#lx .no{color:#ff9cc5;font-weight:700}#lx .hpbar{height:12px;border-radius:6px;background:#3a2f6a;overflow:hidden;margin:4px 0}#lx .hpbar span{display:block;height:100%;background:linear-gradient(90deg,#ff4d6d,#ff9a5c)}#lx .lum{margin:6px 0}#lx .lum.locked{color:var(--muted)}#lx .diploma{border:3px double var(--gold);border-radius:14px;padding:12px;text-align:center}.sq{position:relative;display:inline-block;width:var(--s,96px);aspect-ratio:1;max-width:100%}.sq svg{width:100%;height:100%;display:block;overflow:visible}
+#lx .lxsrc a{color:var(--sky)}#flash{position:fixed;inset:0;z-index:20;pointer-events:none;background:#fff;opacity:0}#flash.on{animation:flash .9s ease-out}@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+#lx .eggstage{display:grid;place-items:center;margin:8px auto;width:190px;height:190px;border:0;border-radius:50%;background:radial-gradient(circle,var(--gc) 0%,transparent 65%);color:inherit;position:relative}#lx .eggstage svg{width:150px;height:150px}
+#lx .eggstage.hl1{animation:wob .5s ease-in-out 2}#lx .eggstage.hl2{animation:wob .3s ease-in-out infinite;filter:drop-shadow(0 0 16px var(--gc))}#lx .eggstage.rainbow{filter:drop-shadow(0 0 16px #ff7ad9) hue-rotate(40deg)}@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+#lx .eggstage.charge{animation:wob .12s linear infinite}#lx .eggstage .rays{position:absolute;inset:-20px;border-radius:50%;background:repeating-conic-gradient(var(--gc) 0 10deg,transparent 10deg 30deg);opacity:.55;animation:spin 1.2s linear infinite;z-index:-1}@keyframes spin{to{transform:rotate(360deg)}}
+#lx .fitgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}#lx .fitcard{display:grid;gap:4px;justify-items:center;text-align:center;padding:8px;border:2px solid var(--line);border-radius:12px}#lx .fitcard.on{border-color:var(--mint)}#lx .fitcard .sq{width:80px;height:80px}#lx .tabs{display:flex;gap:6px;margin:0 34px 8px 0;flex-wrap:wrap}#lx .tabs button{min-height:44px;border-radius:999px;border:2px solid var(--line);background:transparent;color:inherit;font-weight:800;padding:4px 12px}#lx .tabs button.on{border-color:var(--mint);background:rgba(69,214,166,.15)}#lx .stk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:4px 0}#lx .stk span{padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}#lx .stk span.on{border-color:#ff9a5c;color:#ffd2a0}#lx .stk .h{border-color:var(--sky);color:var(--ink)}#lx .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}#lx .mrow .bar{flex-basis:100%;height:6px;border-radius:3px;background:#3a2f6a;overflow:hidden}#lx .mrow .bar span{display:block;height:100%;background:var(--mint)}#lx textarea.code{width:100%;min-height:70px;font-size:16px;font-family:ui-monospace,monospace;background:#120b33;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:6px;box-sizing:border-box}#lx .no{color:#ff9cc5;font-weight:700}#lx .hpbar{height:12px;border-radius:6px;background:#3a2f6a;overflow:hidden;margin:4px 0}#lx .hpbar span{display:block;height:100%;background:linear-gradient(90deg,#ff4d6d,#ff9a5c)}#lx .lum{margin:6px 0}#lx .lum.locked{color:var(--muted)}#lx .diploma{border:3px double var(--gold);border-radius:14px;padding:12px;text-align:center}.sq{position:relative;display:inline-block;width:var(--s,96px);aspect-ratio:1;max-width:100%}.sq svg{width:100%;height:100%;display:block;overflow:visible}
 #lx .eggart{display:grid;place-items:center;margin:6px 0}#lx .eggart>svg,#lx .eggart .sq{width:140px;height:140px}#lx .eggart.hatch .sq{width:180px;height:180px}#lx .bk .sq{width:64px;height:64px}#lx .eggart.big{filter:drop-shadow(0 0 18px #ffd76a)}#lx .eggart.hatch{animation:pop .7s ease-out}@keyframes pop{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.15)}100%{transform:none}}
 #lx .odds{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}#lx .odds th,#lx .odds td{padding:3px 2px;text-align:center;border-bottom:1px solid var(--line)}
 #lx .book{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}#lx .bk{display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:12px;border:2px solid var(--rc,var(--line));background:rgba(255,255,255,.05);color:inherit;font-size:11px;min-height:44px}#lx .bk.sil svg{filter:brightness(0);opacity:.35}#lx .bk.sil{border-style:dashed;opacity:.8}.sronly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -109,6 +113,7 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="prompt" aria-live="polite"></div>
 <div id="benchCard" role="status" aria-live="polite"></div>
+<div id="flash" aria-hidden="true"></div>
 <div id="card" role="dialog" aria-live="polite"></div>
 <div id="tc">
  <div id="joyHint">drag here<br>to move</div>
@@ -148,7 +153,7 @@ if(TOUCH)document.body.classList.add('touch');
 
 /* ---------- prototype-only save (its own key; never reads or writes the game's sqc2.* or squishCosmos.* keys) ---------- */
 const SKEY='sqcw1.proto';
-let SAVE={dust:0,stars:{},hatched:false,starlingColor:null,sound:true,cam:'high',moon:{got:[],drops:0,rocks:[],clues:[]},learn:{},xq:{},att:[],bench:{},pets:[],cr:{},nu:1,active:null,free:{solar:1},beaten:[],lum:[],grad:null,music:null,q:{},el:{H:0},elSeen:{},recipes:[],stats:{}};
+let SAVE={dust:0,stars:{},hatched:false,starlingColor:null,sound:true,cam:'high',moon:{got:[],drops:0,rocks:[],clues:[]},learn:{},xq:{},att:[],bench:{},pets:[],cr:{},nu:1,active:null,free:{solar:1},beaten:[],lum:[],grad:null,music:null,q:{},el:{H:0},elSeen:{},recipes:[],stats:{},fits:{}};
 if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKEY)||'null');if(r&&typeof r==='object'){
  SAVE.dust=Math.max(0,Math.min(1e6,+r.dust||0));SAVE.hatched=!!r.hatched;SAVE.sound=r.sound!==false;if(r.cam==='close')SAVE.cam='close'; // camera view (WORLDv6; older saves have none and start High)
  if(typeof r.starlingColor==='string'&&/^#[0-9a-f]{6}$/i.test(r.starlingColor))SAVE.starlingColor=r.starlingColor;
@@ -166,7 +171,7 @@ if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKE
  if(r.bench&&typeof r.bench==='object')for(const [id,v] of Object.entries(r.bench))if(LIDS.has(id)&&Number.isInteger(v)&&v>0&&v<=20)SAVE.bench[id]=v;
  // WORLDv6 pets: only creatures and eggs that exist in the original game's data; whole numbers only
  const L0=window.SQC_LEGACY||{creatures:[],eggs:{}},CIDS=new Set(L0.creatures.map(c=>c.id)),EIDS=new Set(Object.keys(L0.eggs)),int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
- const NK=new Set(Object.keys(L0.needs||{}));if(Array.isArray(r.pets))for(const p of r.pets.slice(0,5000))if(p&&int(p.u,1,1e7)&&CIDS.has(p.id)&&!SAVE.pets.some(q=>q.u===p.u))SAVE.pets.push({u:p.u,id:p.id,sh:p.sh?1:0,at:+p.at||0,age:int(p.age,0,5)?p.age:0,xp:int(p.xp,0,1e5)?p.xp:0,nova:int(p.nova,0,2)?p.nova:0,needs:Array.isArray(p.needs)?[...new Set(p.needs.filter(n=>NK.has(n)))].slice(0,2):[]});
+ const NK=new Set(Object.keys(L0.needs||{}));if(Array.isArray(r.pets))for(const p of r.pets.slice(0,5000))if(p&&int(p.u,1,1e7)&&CIDS.has(p.id)&&!SAVE.pets.some(q=>q.u===p.u))SAVE.pets.push({u:p.u,id:p.id,sh:p.sh?1:0,at:+p.at||0,age:int(p.age,0,5)?p.age:0,xp:int(p.xp,0,1e5)?p.xp:0,nova:int(p.nova,0,2)?p.nova:0,needs:Array.isArray(p.needs)?[...new Set(p.needs.filter(n=>NK.has(n)))].slice(0,2):[],fit:(()=>{const f={},FK=Object.fromEntries((L0.fits||[]).map(x=>[x.id,x]));if(p.fit&&typeof p.fit==='object')for(const sl of ['head','face','neck'])if(FK[p.fit[sl]]&&FK[p.fit[sl]].slot===sl)f[sl]=p.fit[sl];return f;})()});
  if(r.cr&&typeof r.cr==='object')for(const [id,v] of Object.entries(r.cr))if(CIDS.has(id)&&v&&int(v.n,1,1e5))SAVE.cr[id]={n:v.n,s:int(v.s,0,v.n)?v.s:0};
  SAVE.nu=Math.max(1,...SAVE.pets.map(p=>p.u+1),int(r.nu,1,1e7)?r.nu:1);if(SAVE.pets.some(p=>p.u===r.active))SAVE.active=r.active;
  if(r.free&&typeof r.free==='object'){SAVE.free={};for(const [k,v] of Object.entries(r.free))if(EIDS.has(k)&&int(v,0,5))SAVE.free[k]=v;}
@@ -176,6 +181,7 @@ if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKE
  const ELKS=new Set((L0.elements||[]).map(e=>e.k));if(r.el&&typeof r.el==='object')for(const [k,v] of Object.entries(r.el))if(ELKS.has(k)&&int(v,0,1e6))SAVE.el[k]=v;
  if(r.elSeen&&typeof r.elSeen==='object')for(const k of Object.keys(r.elSeen))if(ELKS.has(k)&&r.elSeen[k])SAVE.elSeen[k]=1;
  if(Array.isArray(r.recipes))SAVE.recipes=[...new Set(r.recipes.filter(i=>int(i,0,(L0.recipes||[]).length-1)))];
+ {const FK=new Set((L0.fits||[]).map(x=>x.id));if(r.fits&&typeof r.fits==='object')for(const k of Object.keys(r.fits))if(FK.has(k)&&r.fits[k])SAVE.fits[k]=1;}
  if(r.stats&&typeof r.stats==='object')for(const k of ['rounds','answered','correct','bestStreak','fusions','tasks'])if(int(r.stats[k],0,1e7))SAVE.stats[k]=r.stats[k];
  if(Array.isArray(r.beaten))SAVE.beaten=[...new Set(r.beaten.filter(o=>int(o,1,8)))].sort();const LMS=new Set((L0.lums||[]).map(l=>l.id));if(Array.isArray(r.lum))SAVE.lum=[...new Set(r.lum.filter(id=>LMS.has(id)))];if(int(r.grad,1,4e12)&&SAVE.beaten.length===8)SAVE.grad=r.grad;}}catch(e){}}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
@@ -390,6 +396,7 @@ function buildOutdoor(){const W=newWorld('outdoor'),s=W.scene;
  const cgL=label('🌌 Cosmic Gateway: all 8 orbits',{border:'#b58cff',h:.5});cgL.position.set(0,4,0);cg.add(cgL);
  W.items.push({id:'hub-gate',x:-11,z:-13,size:1.35,reach:1.7,cue:true,top:3.6,label:()=>'Enter the Cosmic Gateway: experiments for all 8 orbits',ok:()=>true,act:()=>goWorld('hub')});
  W.entries.hub={x:-11,z:-9.4,f:PI};path(0,-8,-11,-13,2.6);
+ buildBoutique(W,-7,6);
  // stardust sparkles
  const sp=[[0,16],[0,10],[0,4],[0,-2],[0,-8],[-7,22],[7,22],[13.6,4.6,2.4],[11.8,6.6,1.8],[-10,4],[-4,26],[15,14]];
  sp.forEach(([x,z,y=0],i)=>{const g=new T.Group();g.position.set(x,y+.9,z);s.add(g);const st=mesh(new T.OctahedronGeometry(.28,0),new T.MeshBasicMaterial({color:0xffd76a}),0,0,0,g);g.add(glow(0xffd76a,1.3,.8));W.sparkles.push({g,st,x,z,y:y+.9,got:false,id:i});});
@@ -1410,6 +1417,49 @@ function needDone(n){const p=activePet();if(!p||!p.needs.includes(n))return fals
  toast(`🐾 ${petLabel(p)}: ${NEEDS[n].doing||'Feeling great'}! +25 ✦${aged?` · Now ${AGES[na]}!`:''}`,5200);return true;}
 function needChip(){const el=$('#needChip'),p=activePet();if(!el)return;if(!p||!p.needs.length){el.style.display='none';return;}el.style.display='';el.textContent=`🐾 ${NEEDS[p.needs[0]].label}${p.needs.length>1?` (+${p.needs.length-1})`:''}`;el.title=`Go to ${NEED_PLACE[p.needs[0]].where}`;}
 
+/* ---------- WORLDv7 E2: the original outfits (Boutique) and the three-phase egg reveal ----------
+   Outfits are the original 12 (legacy.js `fits`, with the original art on a Moon Mochi preview): each is bought once with
+   stardust, then any pet can wear it (head, face and neck slots), exactly as in the original. The 3D follower wears a 3D
+   version. Hatching uses the original reveal: two taps (the second glows in the hidden pet's rarity colour), a charge
+   (0.9 s, 1.8 s for ultra/legendary/shiny, 2.6 s for the Cuddle Fox; tap to skip), then the reveal. */
+const FITS=LEG.fits||[],FITK=Object.fromEntries(FITS.map(f=>[f.id,f])),FIT_SLOTS=['head','face','neck'];
+function fitAccessory(fit,sh){const g=new T.Group();if(!fit)return g;const top=.84*sh[1],ey=.5*sh[1],ez=.36*sh[2],M=c=>TM({color:c});
+ const put=(geo,c,x,y,z,rx=0,rz=0)=>{const m=mesh(geo,M(c),x,y,z,g);m.rotation.x=rx;m.rotation.z=rz;return m;};
+ switch(fit.head){case 'sweatband':put(new T.TorusGeometry(.36*sh[0],.05,8,24),0xff2fd0,0,top-.12,0,PI/2);break;
+  case 'clips':put(new T.SphereGeometry(.06,8,6),0x9ad7ff,-.2,top-.05,.15);put(new T.SphereGeometry(.06,8,6),0xffb3e6,.18,top-.03,.15);break;
+  case 'bucket':put(new T.CylinderGeometry(.25,.32,.2,16),0xb7f5c9,0,top+.05,0);put(new T.CylinderGeometry(.45,.45,.03,20),0x7ad79a,0,top-.04,0);break;
+  case 'bunny':for(const k of [-1,1])put(new T.CapsuleGeometry?new T.CapsuleGeometry(.06,.3,4,8):new T.CylinderGeometry(.06,.06,.35,8),0xffe6f4,k*.14,top+.2,0,0,-k*.25);break;
+  case 'bow':put(new T.ConeGeometry(.1,.2,8),0xff8fc8,.12,top,.05,0,PI/2);put(new T.ConeGeometry(.1,.2,8),0xff8fc8,.34,top,.05,0,-PI/2);break;
+  case 'flowers':for(let i=0;i<7;i++){const a=-PI*.45+i*PI*.15;put(new T.SphereGeometry(.05,8,6),[0xffd76a,0xff8fc8,0xffffff,0xb58cff][i%4],Math.sin(a)*.34*sh[0],top-.04+Math.cos(a)*.05,Math.cos(a)*.12);}break;
+  case 'antenna':for(const k of [-1,1]){put(new T.CylinderGeometry(.012,.012,.3,6),0xc9c2ff,k*.15,top+.12,0,0,-k*.3);put(new T.SphereGeometry(.05,8,6),0xff7ad9,k*.2,top+.27,0);}break;
+  case 'beanie':put(new T.SphereGeometry(.33*sh[0],16,8,0,TAU,0,PI/2),0x5b8cff,0,top-.15,0);put(new T.SphereGeometry(.06,8,6),0xffffff,0,top+.18,0);break;
+  case 'tiara':put(new T.ConeGeometry(.16,.18,5,1,true),0xffd76a,0,top+.04,.05);put(new T.SphereGeometry(.04,8,6),0xff4d6d,0,top+.06,.18);break;}
+ if(fit.face==='shades')for(const k of [-1,1])put(new T.BoxGeometry(.13,.08,.02),0x221133,k*.14*sh[0],ey,ez+.06);
+ if(fit.face==='hearts')for(const k of [-1,1])put(new T.SphereGeometry(.07,8,6),0xff5aaa,k*.14*sh[0],ey,ez+.05);
+ if(fit.neck==='scarf')put(new T.TorusGeometry(.33*sh[0],.06,8,24),0xff6b8a,0,.2*sh[1],0,PI/2);
+ return g;}
+function boutiquePanel(){const p=activePet(),fit=(p&&p.fit)||{};let h=`<h2 id="lxT">👗 Boutique</h2><p class="model">Buy an outfit once and any pet can wear it. ${p?`Dressing: <b>${esc(petLabel(p))}</b>.`:'Hatch a pet and make it your follower to dress it.'} You have ${SAVE.dust} ✦.</p><div class="fitgrid">`;
+ for(const f of FITS){const own=!!SAVE.fits[f.id],on=fit[f.slot]===f.id;h+=`<div class="fitcard${on?' on':''}"><span class="fprev">${f.svg||''}</span><b>${esc(f.name)}</b><span class="model">${esc(f.style)} · ${esc(f.slot)}</span>
+  ${!p?'':on?`<button class="act alt" data-lx="fitoff" data-f="${f.id}">Take off</button>`:own?`<button class="act" data-lx="fitwear" data-f="${f.id}">Wear</button>`:`<button class="act" data-lx="fitbuy" data-f="${f.id}" ${SAVE.dust<f.cost?'disabled':''}>${f.cost} ✦</button>`}</div>`;}
+ return h+'</div>';}
+function fitAct(a,fid){const p=activePet(),f=FITK[fid];if(!p||!f)return;p.fit=p.fit||{};
+ if(a==='fitbuy'){if(SAVE.fits[fid]||SAVE.dust<f.cost)return;SAVE.dust-=f.cost;$('#dust').textContent=SAVE.dust;SAVE.fits[fid]=1;p.fit[f.slot]=fid;SFX.coin();toast(`${f.name} unlocked! Any pet can wear it now.`,4000);}
+ else if(a==='fitwear'){if(!SAVE.fits[fid])return;p.fit[f.slot]=fid;}
+ else if(a==='fitoff'){if(p.fit[f.slot]===fid)delete p.fit[f.slot];}
+ persist();if(petFollower){petFollower.u=-1;}petsRefresh();}
+function buildBoutique(W,x,z){const g=new T.Group();g.position.set(x,0,z);W.scene.add(g);mesh(rboxGeo(2.6,1.1,1.2),mat(0xff8fc8),0,.55,0,g);
+ const roof=mesh(new T.ConeGeometry(1.9,1,4),TM({color:0xffd76a}),0,2.6,0,g);roof.rotation.y=PI/4;for(const sx of [-1.1,1.1])mesh(new T.CylinderGeometry(.08,.08,1.6,8),mat(0xffffff),sx,1.9,.45,g);
+ const lb=label('👗 Boutique',{h:.5,border:'#ff8fc8'});lb.position.set(0,3.6,0);g.add(lb);W.circles.push({x,z,r:1.5,top:9});
+ W.items.push({id:'boutique',x,z,size:1.4,reach:1.3,cue:true,top:3,label:()=>'Boutique: outfits for your pet',ok:()=>true,act:()=>{LX={id:CUR.lessons[0].id,view:'boutique',i:0};hideCard();$('#lx').classList.add('on');lxRender();}});}
+// the original three-phase reveal
+const hatchBig=res=>['ultra','legendary','cosmic'].includes(res.c.rar)||res.shiny;
+function revealPanel(){const H=LX.hatch,E=LEG.eggs[LX.egg],res=H.res,gc=rarCol(res.c.rar),big=hatchBig(res);
+ if(H.taps<3){const head=['Tap the egg!','Something is moving...',big?'Whoa, it is glowing like crazy!':'It is about to hatch!'][H.taps];
+  return `<div class="eyebrow">${esc(E.name)}</div><h2 id="lxT">${head}</h2><button class="eggstage hl${H.taps}${H.taps===2&&res.shiny?' rainbow':''}" data-lx="eggtap" aria-label="Tap the egg to crack it" style="--gc:${H.taps===1?'#ffffff':gc}">${(E.svgs&&E.svgs[H.taps])||E.svg}</button><p class="model">${3-H.taps} more tap${3-H.taps===1?'':'s'}</p>`;}
+ return `<div class="eyebrow">${esc(E.name)}</div><h2 id="lxT">${big?'Here it comes!':'Hatching!'}</h2><button class="eggstage charge" data-lx="eggskip" aria-label="Skip" style="--gc:${gc}">${(E.svgs&&E.svgs[2])||E.svg}<span class="rays"></span></button><p class="model">Tap to skip</p>`;}
+function hatchShow(){const H=LX&&LX.hatch;if(!H||LX.view!=='reveal')return;clearTimeout(H.timer);LX.view='hatch';lxRender();SFX.hatch();if(hatchBig(H.res)){const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');}}
+function chargeMs(res){return res.c.id==='cuddlefox'?2600:hatchBig(res)?1800:900;}
+
 /* ---------- player, pets, worlds ---------- */
 const WORLDS={outdoor:buildOutdoor(),nursery:buildNursery(),moon:buildMoon(),solar:buildSolarWalk(),hub:buildHub()};
 for(const z of Object.keys(ZONES))if(CUR.stations.some(q=>q.world===z&&q.slot!=null))WORLDS[z]=buildZone(z);
@@ -1465,6 +1515,8 @@ function lxRender(){if(!LX)return;const L=LES[LX.id],st=STN[LX.id],box=$('#lxBox
  else if(LX.view==='elements')h+=journalTabs('elements')+elementsJournal();
  else if(LX.view==='fused')h+=fusedPanel();
  else if(LX.view==='nova')h+=novaPanel();
+ else if(LX.view==='reveal')h+=revealPanel();
+ else if(LX.view==='boutique')h+=boutiquePanel();
  else if(LX.view==='home'){h+=eb+`<h2 id="lxT">${esc(L.title)}</h2><p>${esc(L.objective)}</p>${lxStatus(LX.id)}`;
   if(st&&!(SAVE.learn[LX.id]||{}).act)h+=`<p class="try">Try it (optional): ${esc(st.try)}</p>`;else if(st)h+=`<p class="try">${esc(st.why)}</p>`;
   h+=`<div class="lxbtns"><button class="act" data-lx="read">▶ Read the lesson</button><button class="act alt" data-lx="check">✓ Quick check (3)</button><button class="act alt" data-lx="test">⚡ Test out (2)</button><button class="act alt" data-lx="about">Sources and limits</button><button class="act alt" data-lx="atlas">📘 Learning Atlas</button></div>`;}
@@ -1511,6 +1563,9 @@ $('#lx').addEventListener('click',e=>{if(!LX)return;const b=e.target.closest('[d
  else if(a==='bossgo'){startBossBattle(LX.o);return;}
  else if(a==='missiongo'){startMission(LX.o);return;}
  else if(a==='journal'){LX.view=b.dataset.tab;if(LX.view==='atlas')LX.atlasO=LES[LX.id].o;}
+ else if(a==='eggtap'){const H=LX.hatch;if(!H||H.taps>=3)return;H.taps++;SFX.crack?SFX.crack():SFX.thunk();if(H.taps===3){H.chargeAt=performance.now();H.timer=setTimeout(()=>hatchShow(),chargeMs(H.res));}}
+ else if(a==='eggskip'){const H=LX.hatch;if(!H||performance.now()-H.chargeAt<500)return;hatchShow();return;}
+ else if(a==='fitbuy'||a==='fitwear'||a==='fitoff'){fitAct(a,b.dataset.f);}
  else if(a==='makenova'){const np=makeNova(b.dataset.k);if(np)LX.novaNew=np;}
  else if(a==='cards'||a==='diploma'){LX.view=a;}
  else if(a==='music'){musicSet(b.dataset.k);}
@@ -1544,7 +1599,7 @@ function startExam(egg){const E=LEG.eggs[egg];if(!E||SAVE.pendEgg)return false;i
 function finishExam(){const Q=LX.q;if(!Q||Q.finished)return;Q.finished=true;const score=Q.res.filter(Boolean).length,egg=LX.egg;
  const res=rollHatch(egg,score);const r=SAVE.cr[res.c.id]||{n:0,s:0};r.n++;if(res.shiny)r.s++;SAVE.cr[res.c.id]=r;
  const pet={u:SAVE.nu++,id:res.c.id,sh:res.shiny?1:0,at:Date.now(),age:0,xp:0,nova:0,needs:[]};SAVE.pets.push(pet);if(SAVE.active==null)SAVE.active=pet.u;delete SAVE.pendEgg;persist();petsRefresh();
- LX.view='hatch';LX.hatch={res,score,pet,taps:0};lxRender();SFX.hatch();}
+ LX.view='reveal';LX.hatch={res,score,pet,taps:0};lxRender();}
 function refundEgg(){const pe=SAVE.pendEgg;if(!pe)return;const E=LEG.eggs[pe.egg];if(E){if(pe.free)SAVE.free[pe.egg]=(SAVE.free[pe.egg]||0)+1;else SAVE.dust+=E.cost;}delete SAVE.pendEgg;persist();
  setTimeout(()=>toast(`Your ${E?E.name:'egg'} exam was left part-way, so the egg was refunded.`,5600),1200);}
 const rarCol=k=>(LEG.rar[k]||{}).col||'#ffffff',rarLbl=k=>(LEG.rar[k]||{}).label||k;
@@ -1583,13 +1638,13 @@ function makeCreature3D(c){const g=new T.Group(),sh={round:[1,1,1],wide:[1.25,.8
  if(F.includes('panels')){for(const sx of [-1,1])mesh(new T.BoxGeometry(.32,.03,.18),mat(0x3a5fbf),sx*.62*sh[0],.45*sh[1],0,g);}
  if(F.includes('sparkle')){const sp=glow(0xffffff,.5,.9);sp.position.set(.32,.86*sh[1],0);g.add(sp);}
  const shadow=new T.Mesh(new T.CircleGeometry(.4*sh[0],20),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.25,depthWrite:false}));shadow.rotation.x=-PI/2;
- return {g,shadow,body,name:c.name};}
+ return {g,shadow,body,name:c.name,sh};}
 let petFollower=null;
 function petsRefresh(){const act=SAVE.pets.find(p=>p.u===SAVE.active),want=act?act.id:null;
  if(petFollower&&petFollower.cid===want&&petFollower.u===(act&&act.u))return;
  if(petFollower){const i=pets.indexOf(petFollower);if(i>=0)pets.splice(i,1);W.scene.remove(petFollower.o.g,petFollower.o.shadow);petFollower=null;}
  if(!want||!CRE[want])return;const o=makeCreature3D(CRE[want]);if(act.sh){o.g.traverse(m=>{if(m.material&&m.material.emissive){m.material=m.material.clone();m.material.emissive=new T.Color(0xffe680);m.material.emissiveIntensity=.25;}});}
- o.g.scale.setScalar(.8+.08*(act.age||0));if(act.nova){o.g.traverse(m=>{if(m.material&&m.material.emissive){m.material=m.material.clone();m.material.emissive=new T.Color(act.nova===2?0xff7ad9:0x7af0ff);m.material.emissiveIntensity=.35;}});const gl=glow(act.nova===2?0xff7ad9:0x7af0ff,2.2,.45);gl.position.y=.4;o.g.add(gl);}
+ if(act.fit)o.g.add(fitAccessory(act.fit,o.sh));o.g.scale.setScalar(.8+.08*(act.age||0));if(act.nova){o.g.traverse(m=>{if(m.material&&m.material.emissive){m.material=m.material.clone();m.material.emissive=new T.Color(act.nova===2?0xff7ad9:0x7af0ff);m.material.emissiveIntensity=.35;}});const gl=glow(act.nova===2?0xff7ad9:0x7af0ff,2.2,.45);gl.position.y=.4;o.g.add(gl);}
  const pt={o,cid:want,x:P.x+.6,z:P.z+2.2,y:0,f:P.f,hop:0,side:0,dist:2.6,cheer:1,hearts:[],follow:true};pt.u=act.u;pets.push(pt);W.scene.add(o.g,o.shadow);petFollower=pt;needChip();}
 
 /* ---------- WORLDv6 D3: settings: the original music, Save Codes (with a backup), offline ---------- */
@@ -1819,7 +1874,7 @@ if(TEST)window.__w={P,cam,pets,SAVE,WORLDS,get world(){return W.name;},get near(
  teleport(x,z,f){P.x=x;P.z=z;P.vx=P.vz=0;P.y=groundAt(W,x,z,99);if(f!=null)P.f=f;cam.yaw=P.f+PI;cam.tx=x;cam.tz=z;pets.forEach((p,i)=>{p.x=x+(i?-1:1);p.z=z+1;p.follow=false;});near=pickNear();},
  setMode,perf(){const i=renderer.info.render;return {fps:+PF.fps.toFixed(1),avgMs:+PF.avg.toFixed(2),calls:i.calls,triangles:i.triangles,ratio:renderer.getPixelRatio(),frames};},
  camDist(){return Math.hypot(camera.position.x-cam.tx,camera.position.y-cam.ty,camera.position.z-cam.tz);},camPos(){return camera.position.toArray();},
- lightColor(){const l=WORLDS.nursery.forge.light;return {r:l.color.r,g:l.color.g,b:l.color.b,i:l.intensity};},starling:()=>!!starling,typeOf,travel,go:goWorld,get drop(){return WORLDS.moon.drop;},get grav(){return W.grav||GRAV;},GRAV_HOME,GRAV_MOON,get busy(){return busy;},get held(){return HELD;},get ticks(){return TICKS;},get nearItem(){return near;},setGravityMode,gravAt,ROCK_SPOTS,inField,CUR,lxOpen,lxClose,LEG,startExam,startMission,pickQs,qWeight,FC,fcLoad,fcFuse,makeNova,needDone,NEED_PLACE,orbitMastery,QOWNER,makeSaveCode,readSaveCode,get MUS(){return MUS;},bossOpen,orbitProgress,orbitOpen,BOSS3D,rollHatchProbe:(e,sc)=>rollHatch(e,sc).c.rar,get petFollower(){return petFollower;},BENCH,BDEF,ZONES,benchCtrl,benchTest,
+ lightColor(){const l=WORLDS.nursery.forge.light;return {r:l.color.r,g:l.color.g,b:l.color.b,i:l.intensity};},starling:()=>!!starling,typeOf,travel,go:goWorld,get drop(){return WORLDS.moon.drop;},get grav(){return W.grav||GRAV;},GRAV_HOME,GRAV_MOON,get busy(){return busy;},get held(){return HELD;},get ticks(){return TICKS;},get nearItem(){return near;},setGravityMode,gravAt,ROCK_SPOTS,inField,CUR,lxOpen,lxClose,LEG,startExam,fitAct,chargeMs,startMission,pickQs,qWeight,FC,fcLoad,fcFuse,makeNova,needDone,NEED_PLACE,orbitMastery,QOWNER,makeSaveCode,readSaveCode,get MUS(){return MUS;},bossOpen,orbitProgress,orbitOpen,BOSS3D,rollHatchProbe:(e,sc)=>rollHatch(e,sc).c.rar,get petFollower(){return petFollower;},BENCH,BDEF,ZONES,benchCtrl,benchTest,
  // test helper: reach the current goal through the bench's own controls (a search over dial settings), then press TEST
  benchSolve(id){const B=BENCH[id];if(!B||B.goal>=B.D.goals.length)return null;const D=B.D,G=D.goals[B.goal],press=i=>benchCtrl(B,i);
   if(D.solve&&D.solve(B,press))return benchTest(B);const idx=D.ctrls.map((c,i)=>c.v?i:-1).filter(i=>i>=0);let found=null;

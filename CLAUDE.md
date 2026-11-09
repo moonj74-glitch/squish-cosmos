@@ -343,15 +343,36 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
     - The docs and labels describe 55 stations and 8 zones.
     - The four screen-only benches got real 3D models, and all 46 models are distinct builds.
   - Tests: `test-world-missions.js`, and `test-world-iphone.js` (a full iPhone journey: Gateway → egg → Solar Walk → boss → a bench per zone → Save Code → offline → restore on a second phone).
+- **WORLDv7 BUILDv1 E2 (Nov 9):** outfits and the egg reveal, with the original rules.
+  - `legacy.js` adds `fits`: the 12 originals, each with art pre-rendered by `squish()` on a Moon Mochi. Eggs gain `svgs` (cracked-egg art, frames 0–2).
+  - **Boutique** (`buildBoutique`, neighbourhood at (-7,6)):
+    - Buy an outfit once (original prices); it goes on the active pet at once. Any pet can then wear it. Slots are head, face and neck. "Take off" removes one outfit.
+    - Save: `fits` and pet `fit`, validated on load.
+  - **3D outfits:** `fitAccessory(fit,sh)` dresses the follower.
+  - **Egg reveal** (LX view `reveal`):
+    - Taps 1–2 glow; the 2nd glows in the hidden pet's rarity colour.
+    - Tap 3 starts the charge (`chargeMs`: 900 / 1800 for ultra, legendary or shiny / 2600 for the Cuddle Fox). A skip within 500 ms is ignored.
+    - Then `hatchShow`, with a screen flash (`#flash`) for big pulls.
+  - Test: `test-world-outfits.js`.
   - **Still missing from the original game (resumption point):**
-    - outfits/wardrobe (the original outfit art is SVG on the 2D pets);
-    - the three-phase egg reveal (the streak meter is done, in missions and boss battles);
     - the first-person 3D arena (bosses here are quiz battles in the 3D world);
     - the family boss cast (`BOSS_CAST`, waiting on Jason);
     - the original per-slide pictures (`V7SLIDES`/SCN SVG) and 2D labs (`V7LAB`);
     - `speakClean` formula narration;
     - a tested migration plan between `sqcw1.proto` and the game's `sqc2.*` saves (not started; needs Jason's approval).
   - **Performance:** start-up builds every zone, about 2 s in this container's software renderer. Building zones only when first visited is a later performance step.
+  - **Next milestone, E3: a first-person boss arena (exact continuation point).** Port the original arena; don't invent a new one.
+    - **Original code** (`squish-cosmos-site/play/index.html`):
+      - `AR_OBS` (8140), `AR_DIFF` (8143), `bossModel(T,kind)` (8161), `arenaStart` (8201), `arenaTeardown` (8209), `arenaBuild` (8215), `arFire` (8333), `arOpenPanel` (8354; chest and knowledge nodes), `arStep` (8395), `arRender` (8423).
+      - It runs in its own `#arena` element with its own renderer, AbortController teardown, joystick and look on touch, and Pointer Lock on desktop.
+    - **Plan:**
+      1. Copy those functions into `prototype/world/arena.js`, using the build-script pattern of `build-world-legacy.js` (extract the source text between the markers, with a sha256 check) or a careful port.
+      2. Replace the game globals with a small adapter: `R`/`S` questions come from `CUR.bank` filtered by orbit; answers go through `questionAnswered` (boxes and Hydrogen); the chest refills shields after 3 right answers.
+      3. At the end, call `finishBossBattle` (win/loss rewards already match the original).
+      4. Keep the current question battle as the fallback "Classic battle" (the original falls back to `bossclassic` without WebGL). Offer both on the boss intro panel ("Battle in 3D!" / "Classic battle").
+      5. The family cast (`BOSS_CAST`) stays empty: use the original kid-friendly villain models (`bossModel`) only.
+      6. Tests: start the arena on desktop and emulated iPhone, fire, take a hit, open the chest and answer 3, win by driving boss HP to 0, then teardown back to the world.
+    - **After E3:** building zones only when first visited; the original per-slide pictures and 2D labs (`V7SLIDES`/`V7LAB`) in the lesson reader; `speakClean`. Save migration needs Jason's approval.
 
 **Save Code:** base64 JSON of one player's state. It moves a save between devices or hosts (and between Safari and the iOS Home Screen app, which have separate storage). Any save-format change must stay backward compatible: old Save Codes must import cleanly (`decodeSave`, then `save('create')` as a new player).
 

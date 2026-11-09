@@ -245,6 +245,10 @@ The prototype lowers its render size by itself if frames average over 34 ms.
   - After a miss, it tells you where in the world to practise.
 - **Fusion Core** (Orbit 2 Stellar Garden): load Hydrogen and press FUSE to make Helium, then Carbon, Oxygen, Silicon and Iron, then a Supernova (neutron star) and a Kilonova (gold). Wrong mixes give everything back.
 - **Pet needs:** your following pet sometimes needs something; the 🐾 chip says where to take it. Each need met pays 25 ✦ and helps the pet grow up.
+- **Boutique** (neighbourhood, near the purple portal): the 12 original outfits.
+  - Buy one once, and any pet can wear it.
+  - Your following pet shows it in 3D.
+- **Hatching:** tap the egg three times. The second tap glows in the colour of the pet's rarity. Rare pulls charge longer and flash.
 - **Nova Lab** (Stellar Garden): four Full Grown pets of one kind make a glowing Nova; four Novas make a Mega Nova.
 - **Scientist cards:** clearing lessons and beating bosses unlocks real scientists (🐾 Pet Book → 🃏).
 - **Diploma:** beat all eight bosses.
