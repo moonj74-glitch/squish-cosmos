@@ -156,7 +156,7 @@ async function nextQ(pg, tap) { if (tap) await pg.tap('#lxBox [data-lx=qnext]');
     // ---- 5. the Learning Atlas: every lesson, every check, compared with the fixture ----
     await pg.keyboard.press('KeyL'); await waitFor(pg, () => __w.lx && __w.lx.view === 'atlas', undefined, 3000);
     const at = await pg.evaluate(() => ({ orbits: document.querySelectorAll('#lxBox details').length, rows: [...document.querySelectorAll('#lxBox .lxrow')].map((r) => r.dataset.id), here: document.querySelectorAll('#lxBox .here').length }));
-    check('B Atlas: L opens all 8 orbits and all 55 lessons in the original order; 3 marked as in the 3D world', at.orbits === 8 && at.rows.join() === FIX.lessons.map((l) => l.id).join() && at.here === 3, { orbits: at.orbits, rows: at.rows.length, here: at.here });
+    check('B+C Atlas: L opens all 8 orbits and all 55 original lessons; exactly the current 9 physical stations are marked', at.orbits === 8 && at.rows.join() === FIX.lessons.map((l) => l.id).join() && at.here === 9, { orbits: at.orbits, rows: at.rows.length, here: at.here });
     await pg.screenshot({ path: path.join(SHOTS, 'v5-atlas-desktop.png') });
     const sweep = await pg.evaluate((fix) => { const bad = [];
       for (const L of fix) { __w.lxOpen(L.id, 'read'); const box = document.querySelector('#lxBox'); const got = [];
@@ -179,7 +179,11 @@ async function nextQ(pg, tap) { if (tap) await pg.tap('#lxBox [data-lx=qnext]');
     const rl = await pg.evaluate(() => ({ L: __w.SAVE.learn, xq: Object.keys(__w.SAVE.xq).length, att: __w.SAVE.att.length, dust: __w.SAVE.dust, keys: Object.keys(localStorage), gems: __w.POSTS.map((p) => p.s.lesson + ':' + p.gem.material.color.getHexString()) }));
     check('B save: lesson states, check results and attempts come back after a reload; stardust unchanged',
       rl.L['o1-gravity'].s === 'learned' && rl.L['o2-birth'].s === 'learned' && rl.L['o2-birth'].first === 't' && rl.L['o4-gravity'].s === 'needs' && rl.xq === 9 && rl.att === 6 && rl.dust === dustSweep, rl);
-    check('B save: the posts show the state (gold when cleared, blue when only tried)', rl.gems.join() === 'o1-gravity:ffd76a,o2-birth:ffd76a,o4-gravity:45d6a6' || rl.gems.join() === 'o1-gravity:ffd76a,o2-birth:ffd76a,o4-gravity:5aaeff', rl.gems);
+    const gemColors=Object.fromEntries(rl.gems.map(g=>g.split(':')));
+    check('B+C save: original completed posts stay gold, original failed/review post stays non-gold, six tried Solar Walk posts stay blue',
+      rl.gems.length===9 && gemColors['o1-gravity']==='ffd76a' && gemColors['o2-birth']==='ffd76a' &&
+      ['45d6a6','5aaeff'].includes(gemColors['o4-gravity']) &&
+      ['sun','rocky','giants','spin','moon','small'].every(x=>gemColors['o1-'+x]==='5aaeff'),rl.gems);
     check('B save: still only the prototype\'s own key (sqcw1.proto)', rl.keys.length === 1 && rl.keys[0] === 'sqcw1.proto', rl.keys);
     // a save with unknown lesson ids or values is cleaned on load
     await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('sqcw1.proto')); s.learn['zz-fake'] = { s: 'learned' }; s.learn['o1-sun'] = { s: 'hacked', act: 'yes' }; s.xq['x-fake'] = { ok: true }; localStorage.setItem('sqcw1.proto', JSON.stringify(s)); });
