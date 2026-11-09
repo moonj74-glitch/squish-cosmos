@@ -1,4 +1,4 @@
-# WORLDv5 integration: inventory and architecture (checkpoints A and B)
+# WORLDv5 integration: inventory and architecture (checkpoints A–C1)
 
 This file covers how the original Squish Cosmos v7 game becomes part of the 3D world without being rewritten.
 
@@ -34,7 +34,7 @@ Line numbers are in `squish-cosmos-site/play/index.html` at main 97b9fc7.
 |---|---|---|
 | Mission questions | `const Q=` (519) | All 244 are in the world's data. Used for lesson test-out. Missions themselves are not in the world yet. |
 | Orbits | `const ORBITS=` (641) | Orbit numbers and lesson order are used in the Atlas. Orbit unlocking is not used yet. |
-| Lessons (v7) | `const V7DATA` (3946), `v7Build` (4232) | All 55 can be read, checked and tested out in the Atlas. 3 have physical stations. |
+| Lessons (v7) | `const V7DATA` (3946), `v7Build` (4232) | All 55 can be read, checked and tested out in the Atlas. Nine have physical stations (all seven Orbit 1, one each in Orbits 2 and 4). |
 | Lesson pictures and labs | `V7-O1:BEGIN` (4265) … `V7-O8:END` (8130), `LABS` (3383), `PILOT` (3313) | **Not ported.** A slide that has a picture says the original picture is in the game. The lab slide points to the 3D activity, where one exists. |
 | Reward rules (13.3) | `v7Award` (4256), `lqFinish` (3189) | Same rules in `learnAward()`:<br>• first clear by checks: +60<br>• first clear by test-out: +40<br>• later re-check: +10<br>• later test-out: 0<br>• fail: 0<br>Each attempt pays once (`SAVE.att`). |
 | Luminary cards on a clear | `LUM` (3065), `lumUnlock` | **Not yet.** |
@@ -55,14 +55,14 @@ Line numbers are in `squish-cosmos-site/play/index.html` at main 97b9fc7.
 ## 3. Missing or unavailable research assets (logged, not invented)
 
 - **The design packet is not on GitHub.** `docs/v7-design-packet.md` and the receipts are left out on purpose (see CLAUDE.md). The fixture keeps the packet's provenance (`provenance`, `about`, `packet`). The world uses the fixture as built, and nothing was reconstructed.
-- **The playtest Site's source is missing.** The public playtest Site (v4) was published from commit `5c038b55…`. That commit is not in this repository, so its four-mission journal and solar-panel-tilt experiment could not be reviewed or ported. To port them, the commit has to be pushed (or its files shared).
+- **The Site v4 source patch has been recovered:** `prototype/world/references/site-v4-mission-solar.patch` contains the optional four-mission journal and Moon solar-panel tilt experiment from commit `5c038b55…`. It targets the separate Site source's `dist/index.html`. Review and adapt it; never apply the patch blindly to this prototype.
 - **Source pages could not be opened.** The build container cannot open openstax.org or nasa.gov (as in v6/v7). The world shows the lesson sources and links exactly as the fixture has them.
 
 ## 4. Orbit → world plan (presentation only; lessons and ids unchanged)
 
 | Orbit | Planned zone | Lessons | Stations now |
 |---|---|---|---|
-| 1 | Solar Walk | 7 | `o1-gravity`, at the Moon Base Drop Tower (Earth vs Moon gravity) |
+| 1 | Solar Walk | 7 | Six interactive models in the connected Solar Walk; `o1-gravity` remains at the Moon Drop Tower |
 | 2 | Star Nursery | 8 | `o2-birth`, at the Star Forge (gravity squeezes gas into a star) |
 | 3 | Light Observatory | 8 | none yet |
 | 4 | Orbital and Moon Lab | 6 | `o4-gravity`, at the Gravity Playground scale (mass vs weight) |
@@ -72,8 +72,8 @@ Line numbers are in `squish-cosmos-site/play/index.html` at main 97b9fc7.
 | 8 | Research Station | 7 | none yet |
 
 **How this fits the places the world already has:**
-- Two zones already exist: the Star Nursery (Orbit 2) and the Moon Base (Orbit 4 and the gravity parts of Orbit 1).
-- The other zones are new, small, connected places. Following Jason's rule, each one is added only with his go-ahead.
+- Three destination zones now exist: Solar Walk (Orbit 1), Star Nursery (Orbit 2), and Moon Base (Orbits 4/1 gravity), all accessible from the neighbourhood.
+- Build the remaining Orbit 2–8 zones as small connected places under Jason's authorization to complete the full game; hands-on interaction, not a forest of book posts.
 - A lesson may sit in a zone of another orbit when the physical activity fits better. `o1-gravity` at the Moon Base is the example. Its id, text and rewards stay those of Orbit 1.
 
 ## 5. The bridge (reusable for all 55)
@@ -115,11 +115,11 @@ No lesson text is touched.
 
 ## 7. Tests (actually run)
 
-- **`node tools/test-world-curriculum.js` (new): 35 checks.**
+- **Claude checkpoint B:** `node tools/test-world-curriculum.js` reported 35/35 at commit `c037ae6`. The suite now has added Solar Walk C1 checks that have NOT been run in a browser.
   - Desktop (keyboard) and emulated iPhone 13 (touch).
-  - Covers the bridge's `--check`, the verbatim data, the 55/244/165 counts, and all three stations through their real activities.
+  - Covers the bridge's `--check`, 55/244/165 frozen counts, original stations, and newly-added Solar Walk stations after independent browser verification.
   - Covers reading word for word, the check and test-out reward rules, double-tap protection, Review links, and reload and save cleaning.
   - The Atlas sweep opens all 55 lessons and compares every slide, check and test-out with the fixture.
   - Checks iPhone layout: the panel fits the screen, buttons are at least 44 px, and nothing scrolls sideways.
 - **`node tools/test-world-proto.js`:** the 3D world regression suite.
-- **Not tested:** Safari or WebKit, a real iPhone or iPad, a real GPU, and fun. Those still need Jason's and Penny's playtest.
+- **GPT checkpoint C1:** `node tools/test-world-solar-static.js` passes 7/7 and bridge `--check` passes for nine mapped stations; the inline world JavaScript parses. Chromium launch and cloud browser access were blocked in this workspace. The modified browser tests and world regression were NOT executed on C1. Real Safari, iPhone/iPad, GPU performance and fun remain untested.
