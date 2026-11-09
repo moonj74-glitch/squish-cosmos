@@ -236,6 +236,16 @@ The prototype lowers its render size by itself if frames average over 34 ms.
 - **The lesson's own text** is on the 📘 post beside each bench.
 - **Eggs:** walk up to an egg, take its Egg Exam (5 original questions) and hatch an original creature. A better score gives better odds; your first Solar Egg is free.
 - **🐾 Pet Book** (button or B): shows the creatures you have found. Pick one to follow you in 3D.
+- **Bosses:** each orbit's original boss waits in its zone. It opens once about 60% of the orbit is done, after the previous orbit's boss is beaten.
+  - Battle: answer the orbit's questions. Each right answer is a hit; each miss costs a shield.
+  - Losing costs nothing.
+  - A first win pays the original rewards: +300 ✦, the next orbit's free egg, and a scientist card. The Orbit 8 boss also gives the Cuddle Fox.
+- **Scientist cards:** clearing lessons and beating bosses unlocks real scientists (🐾 Pet Book → 🃏).
+- **Diploma:** beat all eight bosses.
+- **⚙ Settings:**
+  - Music: the original public-domain classics.
+  - Save Code: make one to keep a copy or move to another browser; restoring keeps a backup you can undo.
+- **Offline:** after one visit over https, the world opens with no network.
 
 ## WORLDv5: the original lessons in the world (checkpoints A and B)
 

@@ -62,13 +62,13 @@ const click = (pg, sel) => pg.evaluate((s) => { const b = document.querySelector
     const d0 = await pg.evaluate(() => __w.SAVE.dust); const no = await pg.evaluate(() => __w.startExam('phd'));
     check('D1: without enough stardust the PhD Egg (800 ✦) cannot start, and nothing is taken', no === false && (await pg.evaluate(() => __w.SAVE.dust)) === d0);
     // part-way exam: closing refunds; a reload during an exam refunds too
-    await pg.evaluate(() => { __w.SAVE.dust += 300; }); await pg.evaluate(() => __w.startExam('star')); await answer(pg, true); await pg.keyboard.press('Escape'); await sleep(200);
+    await pg.evaluate(() => { __w.SAVE.dust += 300; }); await pg.evaluate(() => __w.startExam('solar')); await answer(pg, true); await pg.keyboard.press('Escape'); await sleep(200);
     const rf = await pg.evaluate(() => ({ dust: __w.SAVE.dust, pend: __w.SAVE.pendEgg, pets: __w.SAVE.pets.length }));
-    check('D1: closing the Star Egg exam part-way refunds the 200 ✦ (nothing lost)', rf.dust === d0 + 300 && !rf.pend && rf.pets === 1, rf);
-    await pg.evaluate(() => __w.startExam('star')); await sleep(200); const mid = await pg.evaluate(() => __w.SAVE.dust);
+    check('D1: closing a paid Solar Egg exam part-way refunds the 100 ✦ (nothing lost)', rf.dust === d0 + 300 && !rf.pend && rf.pets === 1, rf);
+    await pg.evaluate(() => __w.startExam('solar')); await sleep(200); const mid = await pg.evaluate(() => __w.SAVE.dust);
     await pg.goto('about:blank'); await pg.goto(URL + '#wtest'); await ready(pg); await sleep(300);
     const rl = await pg.evaluate(() => ({ dust: __w.SAVE.dust, pend: __w.SAVE.pendEgg, pets: __w.SAVE.pets, active: __w.SAVE.active, fol: __w.petFollower && __w.petFollower.cid, keys: Object.keys(localStorage) }));
-    check('D1: a reload during an exam refunds the egg; the hatched pet and follower come back; only sqcw1.proto is used', mid === d0 + 100 && rl.dust === d0 + 300 && !rl.pend && rl.pets.length === 1 && rl.active === rl.pets[0].u && rl.fol === rl.pets[0].id && rl.keys.join() === 'sqcw1.proto', rl);
+    check('D1: a reload during an exam refunds the egg; the hatched pet and follower come back; only sqcw1.proto is used', mid === d0 + 200 && rl.dust === d0 + 300 && !rl.pend && rl.pets.length === 1 && rl.active === rl.pets[0].u && rl.fol === rl.pets[0].id && rl.keys.join() === 'sqcw1.proto', rl);
     // save cleaning
     await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('sqcw1.proto')); s.pets.push({ u: 99, id: 'notacreature' }, { u: 'x', id: 'moon' }); s.cr.fake = { n: 3 }; s.free = { solar: 99, nope: 1 }; s.active = 12345; localStorage.setItem('sqcw1.proto', JSON.stringify(s)); });
     await pg.goto('about:blank'); await pg.goto(URL + '#wtest'); await ready(pg);

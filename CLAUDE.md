@@ -320,17 +320,34 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
     - Save fields: `pets`, `cr`, `nu`, `active`, `free` (a new player gets one free Solar Egg), `pendEgg`. All are validated on load.
     - An exam closed part-way, or a page closed during one, refunds the egg.
   - **Tests (Chromium emulation, desktop and iPhone 13):** `test-world-benches.js`, `test-world-pets.js`, `test-world-curriculum.js` and `test-world-proto.js`. Results are in the commit messages and the PR.
-  - **Still missing from the original game:**
-    - missions with spaced repetition and the Hydrogen economy;
-    - fusion elements (8) and the Nova Lab;
-    - outfits;
-    - bosses and the 3D arena;
-    - scientist card unlocks;
-    - music playback;
-    - graduation;
-    - offline service worker;
-    - Save Code export/import for the world save;
-    - per-slide original pictures and the 2D labs.
+  - **Bosses and progression (D2, original rules):**
+    - A boss pod in every zone (`buildBossPod`; Orbit 1 is in the Solar Walk at (0,-16), the others at (0,-27)).
+    - `orbitOpen(o)`: Orbit o's egg and boss open when the Orbit o−1 boss is beaten.
+    - `bossOpen(o)` also needs `orbitProgress(o)` ≥ 60%. A lesson counts as done when its bench is fully solved, it is cleared, or (for stations without a bench) it has been tried.
+    - Battle (`startBossBattle`, LX view `boss`): the orbit's mission questions, HP = 7 + orbit, 4 shields. A loss costs nothing.
+    - First win (`finishBossBattle`): +300 ✦, a free egg for the next orbit, `LUM_BOSS` card (Orbits 4–8). Orbit 8 also gives 2 PhD Eggs and the Cuddle Fox (`prize`).
+    - Crew/family joining is left out (privacy).
+  - **Scientist cards:** `LUMC` (22 from legacy.js). A lesson clear unlocks `LES[id].lum`, as in the original. The 🃏 list is reached from the Pet Book.
+  - **Graduation:** all 8 bosses → `SAVE.grad`, and the 🎓 diploma (no player name).
+  - **Settings (⚙):**
+    - Original music: `MUS`, `musicPlay`; off unless chosen; stops when hidden or muted.
+    - Save Code: `SQW1:` + base64 JSON (`makeSaveCode`, `readSaveCode`). Restoring keeps the old save in `sqcw1.proto.bak` (Undo restore), then reloads; the normal loader validates it.
+  - **Offline:** `prototype/world/sw.js` (network first, cache `sqc-world-v6-1`), registered on https or localhost, and not in `#wtest` modes unless `#wtest-sw`. Bump `CACHE` when files are added.
+  - **Narrow phones:** the top-right buttons wrap into two rows of three, and a long place name gets an ellipsis.
+  - **Save fields added:** `bench`, `pets`, `cr`, `nu`, `active`, `free`, `pendEgg`, `eggTip`, `beaten`, `lum`, `grad`, `music`. All are validated in the loader; old saves load.
+  - **Tests:** `test-world-settings.js` and `test-world-bosses.js`.
+  - **Still missing from the original game (resumption point):**
+    - missions with spaced repetition (`S.q` boxes) and the Hydrogen economy;
+    - fusion elements (8 `ELEMENTS`) and `RECIPES`;
+    - Nova Lab;
+    - outfits/wardrobe (the original outfit art is SVG on the 2D pets);
+    - pet needs and ages;
+    - streak meter and egg reveal phases;
+    - the first-person 3D arena (bosses here are quiz battles in the 3D world);
+    - the family boss cast (`BOSS_CAST`, waiting on Jason);
+    - the original per-slide pictures (`V7SLIDES`/SCN SVG) and 2D labs (`V7LAB`);
+    - `speakClean` formula narration;
+    - a tested migration plan between `sqcw1.proto` and the game's `sqc2.*` saves (not started; needs Jason's approval).
   - **Performance:** start-up builds every zone, about 2 s in this container's software renderer. Building zones only when first visited is a later performance step.
 
 **Save Code:** base64 JSON of one player's state. It moves a save between devices or hosts (and between Safari and the iOS Home Screen app, which have separate storage). Any save-format change must stay backward compatible: old Save Codes must import cleanly (`decodeSave`, then `save('create')` as a new player).

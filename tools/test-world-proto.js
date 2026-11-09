@@ -39,7 +39,8 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     await pg.screenshot({ path: path.join(SHOTS, 'desktop-outdoor-high.png') });
 
     // walk forward with W: the captain moves toward the Nursery, the pet follows, a sparkle on the path is collected
-    await pg.keyboard.down('KeyW'); await sleep(2000); await pg.keyboard.up('KeyW'); await sleep(600);
+    // walk until the captain has passed the first sparkle's spot (z 16), bounded, instead of a fixed 2 s
+    await pg.keyboard.down('KeyW'); await waitFor(pg, () => __w.P.z < 15.2, undefined, 12000); await pg.keyboard.up('KeyW'); await settle(pg, 4);
     const s1 = await pg.evaluate(() => ({ z: __w.P.z, f: __w.P.f, petD: Math.hypot(__w.pets[0].x - __w.P.x, __w.pets[0].z - __w.P.z), dust: __w.SAVE.dust }));
     check('desktop: holding W walks the captain forward (toward the Nursery)', s0.z - s1.z > 4, { from: s0.z, to: s1.z });
     check('desktop: the pet follows (stays within 3.5 units)', s1.petD < 3.5, s1.petD);

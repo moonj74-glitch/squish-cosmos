@@ -14,20 +14,20 @@ const fail = (m) => { console.error('FAIL', m); process.exit(1); };
 function serve() { return new Promise((res) => { const s = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); const f = path.join(SITE, path.normalize(u === '/' ? '/index.html' : u));
   if (!f.startsWith(SITE + path.sep)) { r.writeHead(403); return r.end(); } fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); }
     // in this in-memory copy only, the test hook also hands out the game's own data tables (the file on disk is not changed)
-    if (f.endsWith(path.join('play', 'index.html'))) { const t = d.toString('utf8'), k = 'window.__sc={'; if (t.split(k).length !== 2) return fail('test hook not found'); d = Buffer.from(t.replace(k, k + 'D_EGGS:EGGS,D_ODDS:ODDS_BY_SCORE,D_TIERS:TIERS,D_RAR:RAR,D_ABOUT:ABOUT,D_BOSSES:BOSSES,D_ORBITS:ORBITS,D_MUSIC:MUSIC_TRACKS,D_CR:CR,D_SHINY:shinyOdds,')); }
+    if (f.endsWith(path.join('play', 'index.html'))) { const t = d.toString('utf8'), k = 'window.__sc={'; if (t.split(k).length !== 2) return fail('test hook not found'); d = Buffer.from(t.replace(k, k + 'D_EGGS:EGGS,D_ODDS:ODDS_BY_SCORE,D_TIERS:TIERS,D_RAR:RAR,D_ABOUT:ABOUT,D_BOSSES:BOSSES,D_ORBITS:ORBITS,D_MUSIC:MUSIC_TRACKS,D_CR:CR,D_SHINY:shinyOdds,D_LUMBOSS:LUM_BOSS,')); }
     r.writeHead(200, { 'Content-Type': f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }); r.end(d); }); });
   s.listen(0, '127.0.0.1', () => res(s)); }); }
 (async () => {
   const srv = await serve(), b = await chromium.launch(), pg = await b.newPage();
   await pg.goto(`http://127.0.0.1:${srv.address().port}/play/index.html#sctest`); await pg.waitForFunction(() => window.__sc && window.__sc.D_CR, null, { timeout: 30000 });
   const D = await pg.evaluate(() => {
-    const X = window.__sc, CR = X.D_CR, HUMANS = X.HUMANS, ABOUT = X.D_ABOUT, EGGS = X.D_EGGS, squish = X.squish, eggSVG = X.eggSVG, MUSIC_TRACKS = X.D_MUSIC, TIERS = X.D_TIERS, RAR = X.D_RAR, ODDS_BY_SCORE = X.D_ODDS, BOSSES = X.D_BOSSES, ORBITS = X.D_ORBITS, LUMS = X.LUMS, shinyOdds = X.D_SHINY;
+    const X = window.__sc, CR = X.D_CR, HUMANS = X.HUMANS, ABOUT = X.D_ABOUT, EGGS = X.D_EGGS, squish = X.squish, eggSVG = X.eggSVG, MUSIC_TRACKS = X.D_MUSIC, TIERS = X.D_TIERS, RAR = X.D_RAR, ODDS_BY_SCORE = X.D_ODDS, BOSSES = X.D_BOSSES, ORBITS = X.D_ORBITS, LUMS = X.LUMS, shinyOdds = X.D_SHINY, LUM_BOSS = X.D_LUMBOSS;
     const strip = (o) => JSON.parse(JSON.stringify(o));
     const creatures = CR.filter((c) => c.cat !== 'crew' && !HUMANS[c.id]).map((c) => Object.assign(strip(c), { about: ABOUT[c.id] || null, svg: squish(c, { size: 120 }) }));
     const eggs = Object.fromEntries(Object.entries(EGGS).map(([k, e]) => [k, Object.assign(strip(e), { svg: eggSVG(k) })]));
     const music = Object.fromEntries(Object.entries(MUSIC_TRACKS).map(([k, t]) => { const r = t.build(); return [k, { name: t.name, by: t.by, len: r.len, ev: r.ev.map((e) => [+e.t.toFixed(3), +e.f.toFixed(2), +e.d.toFixed(3), e.w, e.v, e.a]) }]; }));
     return { creatures, eggs, tiers: TIERS, rar: strip(RAR), odds: ODDS_BY_SCORE, shinyOdds: typeof shinyOdds === 'function' ? shinyOdds() : null,
-      bosses: strip(BOSSES), orbits: strip(ORBITS), lums: strip(LUMS), music };
+      bosses: strip(BOSSES), orbits: strip(ORBITS), lums: strip(LUMS), lumBoss: strip(LUM_BOSS), music };
   });
   await b.close(); srv.close();
   // the contract: what the original game has, all of it
