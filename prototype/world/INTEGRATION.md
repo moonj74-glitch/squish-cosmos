@@ -43,7 +43,7 @@ Line numbers are in `squish-cosmos-site/play/index.html` at main 97b9fc7.
 | Creatures (111) | `const CR=` (677) | Done: 99 creatures with original art + 8 elements; the 4 crew (family) entries left out for privacy. |
 | Outfits, Nova Lab, needs | v2 block (353), Nova Lab (2005), `RECIPES` (989), `FITS` (3214) | Done (WORLDv7): Nova Lab, needs and ages (E1); the 12 original outfits at the Boutique, worn in 3D (E2). |
 | Station modules, galaxy places | `MODS` (998), `LOCS` (1017) | Not yet. |
-| Bosses and 3D arena | `BOSSES` (647), `arenaStart` (8201), `BOSS_CAST` (8138, still empty pending Jason) | Bosses done as question battles at 3D boss pods (original HP, shields, rewards). First-person arena not yet. |
+| Bosses and 3D arena | `BOSSES` (647), `arenaStart` (8201), `BOSS_CAST` (8138, still empty pending Jason) | Done: the original first-person arena (copied by `tools/build-world-arena.js`), with the question battle kept as the Classic battle. Family likenesses not used. |
 | Boss gates and migrations | `bossOpen` (1219), `gateMigrate` (1224) | Done: orbit progression (previous boss) + 60% of the orbit. |
 | Streak meter | `streakMeter` (1652) | Done in missions and boss battles (original tiers and Hydrogen bonuses). |
 | Music | `MUSIC_TRACKS` (2657) | Done: the 4 original tracks in ⚙. |

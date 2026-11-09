@@ -250,6 +250,7 @@ The prototype lowers its render size by itself if frames average over 34 ms.
   - Your following pet shows it in 3D.
 - **Hatching:** tap the egg three times. The second tap glows in the colour of the pet's rarity. Rare pulls charge longer and flash.
 - **Nova Lab** (Stellar Garden): four Full Grown pets of one kind make a glowing Nova; four Novas make a Mega Nova.
+- **3D boss arena:** each boss offers "⚔ Battle in 3D!", the original first-person arena: move, look, dodge the target rings and shockwaves, fire photon shots, and answer at the treasure chest for an extra shield. The Classic battle is still there too.
 - **Scientist cards:** clearing lessons and beating bosses unlocks real scientists (🐾 Pet Book → 🃏).
 - **Diploma:** beat all eight bosses.
 - **⚙ Settings:**

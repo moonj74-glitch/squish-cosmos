@@ -94,7 +94,7 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
   - Layout: obstacles in `AR_OBS`. Difficulty `AR_DIFF` = chill/normal/challenge.
   - The fight: 3 phases (single shots → triple shots → shockwaves).
   - Pause and settings: pause menu, settings `set.ar={sens,inv,calm}`.
-- **Treasure chest:** answer 3 questions correctly to refill shields (`arInteract`, `arOpenPanel('chest'|'node')`, `arPanelAnswer`, `arPanelClose` → `arResume`). Knowledge nodes use the same panel.
+- **Treasure chest:** answer 3 questions correctly for +1 shield (`arInteract`, `arOpenPanel('chest'|'node')`, `arPanelAnswer`, `arPanelClose` → `arResume`). Knowledge nodes use the same panel.
 - **Family bosses:** `bossModel(T,kind)` and `familyModel(T,who)`. `BOSS_CAST = {}` maps orbit → 'dad'|'mom'|'bro'|'penny'. It's **empty** until Jason picks. `AR.name`/`AR.cast` make the boss text cast-aware.
 - **Pilot lesson O4-L3 "Falling Around a World"** (`PILOT`, id `o4-falling`): a probe simulator using Velocity Verlet with analytic crash/orbit/escape classification (`probeMount`, `probeClassify`, `PROBE={GM:1,R:1,r0:1.6}`). Checkpoint answers go in `S.xq` (ids `x-o4l3-a/b/c`), **not** `S.q`. Orbit 4 also has a launch pad (`arOpenGate`/`arGateLaunch`).
 - **Science repairs:** 54 question repairs and clarifications plus 29 matching edits elsewhere. Term 6-7 is now "CMB temperature".
@@ -355,24 +355,36 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
     - Then `hatchShow`, with a screen flash (`#flash`) for big pulls.
   - Test: `test-world-outfits.js`.
   - **Still missing from the original game (resumption point):**
-    - the first-person 3D arena (bosses here are quiz battles in the 3D world);
     - the family boss cast (`BOSS_CAST`, waiting on Jason);
     - the original per-slide pictures (`V7SLIDES`/SCN SVG) and 2D labs (`V7LAB`);
     - `speakClean` formula narration;
     - a tested migration plan between `sqcw1.proto` and the game's `sqc2.*` saves (not started; needs Jason's approval).
   - **Performance:** start-up builds every zone, about 2 s in this container's software renderer. Building zones only when first visited is a later performance step.
-  - **Next milestone, E3: a first-person boss arena (exact continuation point).** Port the original arena; don't invent a new one.
-    - **Original code** (`squish-cosmos-site/play/index.html`):
-      - `AR_OBS` (8140), `AR_DIFF` (8143), `bossModel(T,kind)` (8161), `arenaStart` (8201), `arenaTeardown` (8209), `arenaBuild` (8215), `arFire` (8333), `arOpenPanel` (8354; chest and knowledge nodes), `arStep` (8395), `arRender` (8423).
-      - It runs in its own `#arena` element with its own renderer, AbortController teardown, joystick and look on touch, and Pointer Lock on desktop.
-    - **Plan:**
-      1. Copy those functions into `prototype/world/arena.js`, using the build-script pattern of `build-world-legacy.js` (extract the source text between the markers, with a sha256 check) or a careful port.
-      2. Replace the game globals with a small adapter: `R`/`S` questions come from `CUR.bank` filtered by orbit; answers go through `questionAnswered` (boxes and Hydrogen); the chest refills shields after 3 right answers.
-      3. At the end, call `finishBossBattle` (win/loss rewards already match the original).
-      4. Keep the current question battle as the fallback "Classic battle" (the original falls back to `bossclassic` without WebGL). Offer both on the boss intro panel ("Battle in 3D!" / "Classic battle").
-      5. The family cast (`BOSS_CAST`) stays empty: use the original kid-friendly villain models (`bossModel`) only.
-      6. Tests: start the arena on desktop and emulated iPhone, fire, take a hit, open the chest and answer 3, win by driving boss HP to 0, then teardown back to the world.
-    - **After E3:** building zones only when first visited; the original per-slide pictures and 2D labs (`V7SLIDES`/`V7LAB`) in the lesson reader; `speakClean`. Save migration needs Jason's approval.
+- **WORLDv8 E3 (Nov 9): the original first-person 3D boss arena in the world.**
+  - **The copy:** `tools/build-world-arena.js` copies the game's arena block, the probe simulator (Orbit 4 launch pad), `ansSR`, `revealFb`, `shieldSVG` and the arena CSS, unchanged, into `prototype/world/arena.js`.
+    - Shared UI rules are scoped under `.arena`. The source sha256 is recorded, and `--check` verifies the copy.
+    - The build fails if `BOSS_CAST` is ever non-empty: family likenesses need Jason's approval.
+    - The wrapper `SQC_ARENA(host)` supplies only `REDUCE` and the host services.
+  - **The adapter (`arenaHost`, `arenaGo`):**
+    - Questions come from `CUR.bank` by orbit. `recordQ` goes through `questionAnswered` (boxes and stats).
+    - `finishBoss` goes through `finishBossBattle` (original rewards, Hydrogen, +150 rematch).
+    - `showQ` is the Classic battle (also the original's no-WebGL fallback).
+    - Arena settings are saved as `SAVE.arSet` (validated).
+  - **Rendering:** while `body.in-arena` is set, `frame()` neither ticks nor draws the world. `arenaTeardown` disposes the arena's renderer, geometry and textures.
+  - **Boss panel:** "⚔ Battle in 3D!" first, then "Classic battle". `sw.js` caches `arena.js` (cache `sqc-world-v8-1`).
+  - **Test:** `test-world-arena.js` (14 checks).
+    - A real win by aiming and firing, then first-win rewards; a rematch +150; the chest gives +1 shield for 3 right answers.
+    - A loss by hits (nothing taken); all 8 bosses open and close (heap flat).
+    - Save/reload; iPhone Fire, pause and leave.
+  - **Continuation point (E4, then E5):**
+    - **E4:** build orbit zones only when first visited. `buildZone` runs at start-up now. Posts, benches, `BOSS3D`, Mission Control, the Fusion Core and the Nova Lab are created inside it.
+      - Make `goWorld`/`go` build on demand.
+      - Make `buildPosts` per world.
+      - Give tests a `__w.buildAllZones()` hook. Several suites expect all 46 benches at start: benches, iPhone signature, settings offline check, bosses `BOSS3D`, missions terminals.
+      - Keep `NEED_PLACE` working (it checks `WORLDS[...]`).
+      - Measure start-up before and after (`test-world-iphone.js` prints it).
+    - **E5:** the original per-slide pictures (`V7SLIDES`/`SCN`/`renderScene`), the 2D labs (`V7LAB`) and `speakClean` in the lesson reader, copied with a build script like arena.js. Mind the K7 scene kit's dependencies.
+    - **Then:** the full regression, Vibe's review, and an isolated playtest copy for Jason. Save migration still needs his approval.
 
 **Save Code:** base64 JSON of one player's state. It moves a save between devices or hosts (and between Safari and the iOS Home Screen app, which have separate storage). Any save-format change must stay backward compatible: old Save Codes must import cleanly (`decodeSave`, then `save('create')` as a new player).
 
