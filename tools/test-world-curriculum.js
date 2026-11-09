@@ -34,7 +34,7 @@ async function nextQ(pg, tap) { if (tap) await pg.tap('#lxBox [data-lx=qnext]');
 
 (async () => {
   const server = await serve(); const URL = `http://127.0.0.1:${server.address().port}/index.html`;
-  const b = await chromium.launch({ args: ARGS });
+  const b = await chromium.launch({ args: ARGS, executablePath: process.env.SQUISH_CHROMIUM || undefined });
   // ---- 1. the bridge itself ----
   let built = true; try { execFileSync(process.execPath, [path.join(__dirname, 'build-world-curriculum.js'), '--check'], { stdio: 'pipe' }); } catch (e) { built = false; }
   check('A: tools/build-world-curriculum.js --check: the world\'s curriculum.js and ledger match tools/v7-content.json', built);
@@ -45,10 +45,31 @@ async function nextQ(pg, tap) { if (tap) await pg.tap('#lxBox [data-lx=qnext]');
     const d = await pg.evaluate(() => ({ counts: __w.CUR.counts, lessons: JSON.stringify(__w.CUR.lessons), bank: JSON.stringify(__w.CUR.bank), n: __w.CUR.lessons.length, nb: __w.CUR.bank.length, nx: __w.CUR.lessons.reduce((a, l) => a + l.checks.length, 0) }));
     check('A: the page carries the original curriculum verbatim (lessons and question bank identical to the fixture)', d.lessons === JSON.stringify(FIX.lessons) && d.bank === JSON.stringify(FIX.bank), { len: [d.lessons.length, JSON.stringify(FIX.lessons).length] });
     check('A: 55 lessons, 244 mission questions, 165 transfer checks', d.n === 55 && d.nb === 244 && d.nx === 165 && d.counts.lessons === 55, d.counts);
-    // stations: three lessons, three orbits, each next to its activity and clear of other things
+    // Worldv5 original three stations plus the Solar Walk Orbit 1 expansion; no station may collide with another use item.
     const ps = await pg.evaluate(() => __w.POSTS.map((p) => ({ id: p.s.lesson, world: p.W.name, x: p.s.x, z: p.s.z, clash: p.W.items.filter((i) => i.id !== 'lesson-' + p.s.lesson && i.id !== 'pet' && !i.dyn && Math.hypot(i.x - p.s.x, i.z - p.s.z) < 1.6).map((i) => i.id) })));
-    check('B: three lesson stations from three orbits (o1-gravity, o2-birth, o4-gravity), each in its world and clear of other objects',
-      ps.map((p) => p.id + '@' + p.world).join() === 'o1-gravity@moon,o2-birth@nursery,o4-gravity@moon' && ps.every((p) => !p.clash.length), ps);
+    const original = ['o1-gravity@moon','o2-birth@nursery','o4-gravity@moon'];
+    const solarIds = ['o1-sun','o1-rocky','o1-giants','o1-spin','o1-moon','o1-small'];
+    check('B+C: original three stations preserved, six Solar Walk stations added, all posts clear of other use items',
+      ps.length === 9 && original.every(x => ps.some(p => p.id+'@'+p.world===x)) &&
+      solarIds.every(id=>ps.some(p=>p.id===id&&p.world==='solar'))&&ps.every(p=>!p.clash.length),ps);
+    // C: actually operate the six 3D models, rather than accepting the book entries alone.
+    await pg.evaluate(() => __w.go('solar'));
+    const solarEntered=await waitFor(pg,()=>__w.world==='solar'&&!__w.busy,undefined,6000);
+    check('C: Solar Walk is a separate reachable 3D zone with six distinct apparatuses',solarEntered&&
+      await pg.evaluate(()=>Object.keys(__w.WORLDS.solar.solarLabs).length===6));
+    for(const [id,x,z] of [['sun',-12,14.8],['rocky',0,14.8],['giants',12,14.8],['spin',-12,-1.2],['moon',0,-1.2],['small',12,-1.2]]){
+      await pg.evaluate(([x,z])=>__w.teleport(x,z,Math.PI),[x,z]);
+      const nearby=await waitFor(pg,(want)=>__w.near===want,'solar-'+id,4000);
+      await pg.keyboard.press('KeyE');
+      const tried=await waitFor(pg,(lesson)=>(__w.SAVE.learn[lesson]||{}).act===1,'o1-'+id,4000);
+      const result=await pg.evaluate(key=>({mode:__w.WORLDS.solar.solarLabs[key].mode,card:document.querySelector('#card').classList.contains('on'),atlas:document.querySelector('#lx').classList.contains('on')}),id);
+      check('C: physically use '+id+' model, observe a state change and mark its original lesson tried without forcing a panel',
+        nearby&&tried&&result.mode===0&&!result.card&&!result.atlas,result);
+    }
+    const solarSaved=await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('sqcw1.proto'));return ['sun','rocky','giants','spin','moon','small'].every(x=>s.learn['o1-'+x].act===1) &&
+      !Object.keys(localStorage).some(k=>k.startsWith('sqc2.')||k.startsWith('squishCosmos.'));});
+    check('C: six experiments save only in the isolated world save; no real game keys touched',solarSaved);
+    await pg.evaluate(()=>__w.go('outdoor'));await waitFor(pg,()=>__w.world==='outdoor'&&!__w.busy,undefined,6000);
 
     // ---- 2. Orbit 1 at the Moon's Drop Tower: do it, then read, then check ----
     await pg.evaluate(() => __w.travel('moon')); await waitFor(pg, () => __w.world === 'moon' && !__w.busy, undefined, 9000);
