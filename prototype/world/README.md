@@ -132,11 +132,21 @@ Walls, roofs and tree tops between the camera and the captain fade out, so you c
 
 ## Tested (automated, actually run)
 
-`node tools/test-world-proto.js` (124 checks, all passing on Nov 7, 2026) drives the real page in headless Chromium 141 with software WebGL (SwiftShader). It counts:
+`node tools/test-world-proto.js` (130 checks; see the WORLDv6 results below) drives the real page in headless Chromium 141 with software WebGL (SwiftShader). It counts:
 - the original 46;
 - 37 for the Moon Base;
 - 3 for doorways added after Vibe's review;
-- 38 for WORLDv3.
+- 38 for WORLDv3;
+- 6 for WORLDv6:
+  - carry hint;
+  - Sample Lab compare (2 checks);
+  - camera view kept across a reload;
+  - an older save starts in High;
+  - walking up to a resting pet.
+
+**WORLDv6 results:**
+- The 5 checks that relied on fixed waits now wait on the game's own state.
+- Final code (game file SHA-256 `f6cb48a6…`, test `7f39f426…`), two full runs in a row on Nov 9, 2026: **130 passed, 0 failed** both times, 0 page errors, 0 retries.
 
 The test serves the prototype from a local web server (http://127.0.0.1), as a real site would be. It waits for the game to really update after each move or Use press, because this software renderer runs at only about 8 frames per second.
 
@@ -215,6 +225,15 @@ The prototype lowers its render size by itself if frames average over 34 ms.
 - Phone held sideways; only portrait iPhone 13 was emulated.
 - Reduced-motion settings and screen readers (the 3D view is a canvas; the cards and buttons are HTML).
 - Whether it is fun and whether players learn from it. Only a playtest can say.
+
+## WORLDv6 additions
+
+- **Carry hint:** while holding an apple or ball near the Gravity Playground, the put-down prompt quietly adds "or carry it into the gravity field". Inside the field, it names the field's gravity. Nothing is required.
+- **Sample Lab:** once two different rock kinds are found, the collection card offers "Compare". It puts both rocks under the magnifier, with their observations side by side.
+- **Camera:** the High/Close view is remembered in the prototype save.
+- **Fixes:**
+  - Changing places fades again. The fade had been switched off by mistake.
+  - Pets wait while you walk up to pet them. Before, turning toward a pet sent it running behind you.
 
 ## Known limits (prototype scope)
 

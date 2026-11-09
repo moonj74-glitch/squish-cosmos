@@ -41,7 +41,7 @@ body.touch #card{bottom:calc(132px + var(--sab));max-height:min(40vh,380px)}
 #card details{margin-top:8px;background:rgba(255,255,255,.05);border-radius:12px;padding:6px 10px}
 #card summary{font-weight:800;cursor:pointer;min-height:32px;display:flex;align-items:center}
 #card .model{font-size:.9rem;color:var(--muted)}
-#card .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+#card .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}#card .row.cmp{flex-wrap:wrap;justify-content:flex-start}#card .act.alt{background:transparent;border:2px solid var(--line);color:inherit}#card .cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#card .cmpcol h3{font-size:14px;margin:4px 0}#card .cmpcol ul{padding-left:16px;margin:4px 0;font-size:13px}#card .sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid #0006}
 #card .act{background:var(--mint);color:#0b2a20;border:0;border-radius:12px;padding:10px 16px;font-weight:800;min-height:44px}
 #card .x{position:absolute;right:8px;top:6px;background:none;border:0;font-size:1.3rem;min-width:44px;min-height:44px}
 .reward{color:var(--gold);font-weight:800}
@@ -119,9 +119,9 @@ if(TOUCH)document.body.classList.add('touch');
 
 /* ---------- prototype-only save (its own key; never reads or writes the game's sqc2.* or squishCosmos.* keys) ---------- */
 const SKEY='sqcw1.proto';
-let SAVE={dust:0,stars:{},hatched:false,starlingColor:null,sound:true,moon:{got:[],drops:0,rocks:[],clues:[]}};
+let SAVE={dust:0,stars:{},hatched:false,starlingColor:null,sound:true,cam:'high',moon:{got:[],drops:0,rocks:[],clues:[]}};
 if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKEY)||'null');if(r&&typeof r==='object'){
- SAVE.dust=Math.max(0,Math.min(1e6,+r.dust||0));SAVE.hatched=!!r.hatched;SAVE.sound=r.sound!==false;
+ SAVE.dust=Math.max(0,Math.min(1e6,+r.dust||0));SAVE.hatched=!!r.hatched;SAVE.sound=r.sound!==false;if(r.cam==='close')SAVE.cam='close'; // camera view (WORLDv6; older saves have none and start High)
  if(typeof r.starlingColor==='string'&&/^#[0-9a-f]{6}$/i.test(r.starlingColor))SAVE.starlingColor=r.starlingColor;
  if(r.stars&&typeof r.stars==='object')for(const k of ['bd','rd','sun','white','blue'])if(r.stars[k])SAVE.stars[k]=Math.min(9999,+r.stars[k]||0);
  // Moon Base progress (added in WORLDv2; older prototype saves simply don't have it)
@@ -527,7 +527,7 @@ function showLog(){const rows=ORDER.map(k=>`<p>${SAVE.stars[k]?'★':'☆'} ${SA
  cardOpen(`<button class="x" aria-label="Close" data-c="close">✕</button><h2>Star Log ${ORDER.filter(k=>SAVE.stars[k]).length}/5</h2>${rows}<p class="model">${esc(tip)}</p><div class="row"><button class="act" data-c="close">OK</button></div>`);}
 function cardOpen(html){$('#toast').classList.remove('on');const c=$('#card');c.innerHTML=html;c.classList.add('on');}
 function hideCard(){$('#card').classList.remove('on');}
-$('#card').addEventListener('click',e=>{if(e.target.closest('[data-c=close]'))hideCard();});
+$('#card').addEventListener('click',e=>{if(e.target.closest('[data-c=close]'))hideCard();const c=e.target.closest('[data-cmp]');if(c&&W.lab){const [a,b]=c.dataset.cmp.split(',');compareRocks(W,a,b);}if(e.target.closest('[data-log]'))showRockLog();});
 
 /* ---------- toast and hints ---------- */
 let toastTimer=0;function toast(t,ms=3800){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),ms);}
@@ -642,7 +642,7 @@ function cueRings(W){const fixed=W.items.filter(it=>it.cue);
  const hl=new T.Mesh(CUE_GEO,new T.MeshBasicMaterial({color:0x7dffd2,transparent:true,opacity:.95,depthWrite:false}));hl.renderOrder=2;hl.visible=false;W.scene.add(hl);
  const ar=label('▼',{bg:'rgba(69,214,166,.95)',border:'#ffffff',h:.46});ar.visible=false;W.scene.add(ar);W.focus={hl,ar};}
 let HELD=null;
-const dropHeld={id:'drop-held',get x(){return P.x;},get z(){return P.z;},size:0,reach:9,label:()=>`Put down the ${propName(HELD)}`,ok:()=>!!HELD,act:()=>releaseHeld(false)};
+const dropHeld={id:'drop-held',get x(){return P.x;},get z(){return P.z;},size:0,reach:9,label:()=>`Put down the ${propName(HELD)}`+carryHint(),ok:()=>!!HELD,act:()=>releaseHeld(false)};
 function pickNear(){let best=null,bs=1e9;const fx=Math.sin(P.f),fz=Math.cos(P.f);
  for(const it of W.items){if(it.hidden&&it.hidden())continue;
   if(HELD){if(!(it.accepts&&it.accepts(HELD)))continue;}else if(it.needsHeld)continue;
@@ -653,6 +653,9 @@ function pickNear(){let best=null,bs=1e9;const fx=Math.sin(P.f),fz=Math.cos(P.f)
  if(HELD&&!best)best=dropHeld;return best;}
 
 /* ---------- things you can carry: apples, a rubber ball, rock samples ---------- */
+// a light hint, only while holding an apple or ball near the Gravity Playground: never an instruction you must follow
+function carryHint(){const gp=W&&W.gp;if(!gp||!HELD||(HELD.kind!=='apple'&&HELD.kind!=='ball'))return '';const d=Math.hypot(P.x-gp.cx,P.z-gp.cz);
+ if(d<gp.r)return ` · ${GP_MODES[gp.mode].name} gravity here`;return d<gp.r+6?' · or carry it into the gravity field':'';}
 function propName(pr){return !pr?'':pr.kind==='apple'?'apple':pr.kind==='ball'?'rubber ball':'rock sample';}
 function makeApple(){const g=new T.Group(),b=new T.Group();g.add(b);const m=mesh(new T.SphereGeometry(.2,18,14),TM({color:0xd8343c}),0,.19,0,b);m.scale.set(1,.9,1);
  mesh(new T.SphereGeometry(.12,12,10),TM({color:0xff6a5a}),.06,.24,.1,b).scale.set(1,.7,.4);
@@ -812,7 +815,15 @@ function inspectRock(W){const pr=HELD;if(!pr||pr.kind!=='rock')return;HELD=null;
  <p class="reward">${first?`New kind for your collection! +${dust} ✦`:`Another sample for your collection. +${dust} ✦`}${allNow?' All three kinds: Rock Hound!':''}</p><p class="model">${esc(next)}</p><div class="row"><button class="act" data-c="close">Keep exploring</button></div>`);}
 function showRockLog(){const have=new Set(SAVE.moon.rocks.map(id=>(ROCK_SPOTS.find(r=>r[0]===id)||[])[1]));
  cardOpen(`<button class="x" aria-label="Close" data-c="close">✕</button><h2>Rock collection ${have.size}/3 kinds</h2>${['basalt','anorthosite','breccia'].map(t=>`<p>${have.has(t)?'◆ '+esc(ROCKS[t].name)+` <span class="proto">${SAVE.moon.rocks.filter(id=>id[0]===t[0]).length} found</span>`:'◇ ??? (not found yet)'}</p>`).join('')}
- <p class="model">Rock samples lie on the ground around the Moon Base. Pick one up and carry it here.</p><div class="row"><button class="act" data-c="close">OK</button></div>`);}
+ <p class="model">Rock samples lie on the ground around the Moon Base. Pick one up and carry it here.</p>${have.size>=2?`<p><b>Compare two kinds side by side:</b></p><div class="row cmp">${rockPairs(have).map(([a,b])=>`<button class="act alt" data-cmp="${a},${b}">${esc(ROCKS[a].name.split(' ').pop())} ⟷ ${esc(ROCKS[b].name.split(' ').pop())}</button>`).join('')}</div>`:''}<div class="row"><button class="act" data-c="close">OK</button></div>`);}
+function rockPairs(have){const k=['basalt','anorthosite','breccia'].filter(t=>have.has(t)),out=[];for(let i=0;i<k.length;i++)for(let j=i+1;j<k.length;j++)out.push([k[i],k[j]]);return out;}
+// both kinds magnified on the bench, and their observations next to each other (the single-rock view is unchanged)
+function compareRocks(W,a,b){const L=W.lab;if(!L||!ROCKS[a]||!ROCKS[b])return;const have=new Set(SAVE.moon.rocks.map(id=>(ROCK_SPOTS.find(r=>r[0]===id)||[])[1]));if(!have.has(a)||!have.has(b))return;
+ if(L.shown)W.scene.remove(L.shown);const g=new T.Group();g.userData.pair=true;[a,b].forEach((t,i)=>{const m=rockMesh(t,ROCK_SPOTS.findIndex(r=>r[1]===t)+1);m.scale.setScalar(2.2);m.position.set(L.x+(i?.62:-.62),1.4,L.z);g.add(m);});W.scene.add(g);L.shown=g;W.lastCompare=a+','+b;
+ const col=t=>`<div class="cmpcol"><h3><span class="sw" style="background:${ROCKS[t].col}"></span>${esc(ROCKS[t].name)}</h3><ul>${ROCKS[t].obs.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></div>`;
+ cardOpen(`<button class="x" aria-label="Close" data-c="close">✕</button><h2>Side by side ×14</h2><p class="model">Left on the bench: ${esc(ROCKS[a].name)}. Right: ${esc(ROCKS[b].name)}.</p><div class="cmpgrid">${col(a)}${col(b)}</div>
+ <details><summary>Where each came from</summary><p><b>${esc(ROCKS[a].name)}:</b> ${esc(ROCKS[a].origin)}</p><p><b>${esc(ROCKS[b].name)}:</b> ${esc(ROCKS[b].origin)}</p></details>
+ <p class="model">Game models of the rock types, not real samples.</p><div class="row"><button class="act alt" data-log="1">Collection</button><button class="act" data-c="close">Keep exploring</button></div>`);}
 
 /* ---------- footprints: the captain's boots leave prints in the regolith, and they stay ---------- */
 function printTex(){const c=document.createElement('canvas');c.width=32;c.height=64;const g=c.getContext('2d');g.fillStyle='rgba(30,28,40,.55)';rrect(g,4,2,24,60,11);g.fill();
@@ -940,7 +951,7 @@ function heart(p){const h=label('♥',{bg:'rgba(255,127,191,.95)',border:'#fffff
 function petCheer(){for(const p of pets){p.cheer=1.4;heart(p);}}
 function goWorld(name){if(busy||!WORLDS[name])return;busy=true;SFX.door();fadeSwitch(name);}
 // one switch for doors and rockets: the captain and every pet move together; each pet group lives in exactly one scene
-function fadeSwitch(name,after){const to=WORLDS[name];if(HELD)releaseHeld(true);useBuf=0;usePressed=false; // a Use press never carries over to the next place$('#fade').classList.add('on');
+function fadeSwitch(name,after){const to=WORLDS[name];if(HELD)releaseHeld(true);useBuf=0;usePressed=false; /* a Use press never carries over to the next place */$('#fade').classList.add('on');
  setTimeout(()=>{for(const p of pets){W.scene.remove(p.o.g,p.o.shadow);p.hearts.forEach(h=>W.scene.remove(h.h));p.hearts=[];}W.scene.remove(cap.g,cap.shadow);
   const from=W.name;W=to;const sp=(W.entries&&W.entries[from])||W.spawn;P.x=sp.x;P.z=sp.z;P.f=sp.f;P.vx=P.vz=P.vy=0;P.y=groundAt(W,P.x,P.z,0);P.ground=true;P.jbuf=0;
   pets.forEach((p,i)=>{p.x=P.x-Math.sin(sp.f)*1.4+Math.cos(sp.f)*(i?-1:1)*1.1;p.z=P.z-Math.cos(sp.f)*1.4-Math.sin(sp.f)*(i?-1:1)*1.1;p.y=groundAt(W,p.x,p.z,0);});attach();
@@ -968,7 +979,7 @@ const visited={};let busy=false;
 const MODES={high:{d:13,pitch:.86,look:.2},close:{d:5,pitch:.3,look:.9}};
 const cam={mode:'high',yaw:0,zoom:1,pitchAdj:0,d:13,pitch:.86,tx:P.x,ty:1,tz:P.z,lastDrag:-9,dragging:false,focusYaw:0,focusT:0,watchT:0,watchY:0};
 cam.yaw=P.f+PI;
-function setMode(m){cam.mode=m;$('#camLbl').textContent=m==='high'?'High':'Close';$('#bCam').setAttribute('aria-pressed',m==='close');}
+function setMode(m){if(m!=='close')m='high';cam.mode=m;$('#camLbl').textContent=m==='high'?'High':'Close';$('#bCam').setAttribute('aria-pressed',m==='close');if(SAVE.cam!==m){SAVE.cam=m;persist();}}
 function updateCamera(dt,now){const M=MODES[cam.mode];const k=1-Math.exp(-dt*9);cam.tx=lerp(cam.tx,P.x,k);cam.tz=lerp(cam.tz,P.z,k);if(cam.watchT>0)cam.watchT-=dt;cam.ty=lerp(cam.ty,cam.watchT>0?Math.max(P.y+1,cam.watchY):P.y+1,1-Math.exp(-dt*5));
  const spd=Math.hypot(P.vx,P.vz);
  if(cam.focusT>0){cam.focusT-=dt;if(cam.dragging)cam.focusT=0;else cam.yaw+=angDiff(cam.yaw,cam.focusYaw)*Math.min(1,dt*4);}
@@ -1011,6 +1022,7 @@ function holdBtn(el,down,up){el.addEventListener('pointerdown',e=>{audio();e.pre
 holdBtn($('#bJump'),()=>{P.jbuf=.13;jumpHeld=true;},()=>{jumpHeld=false;});
 holdBtn($('#bUse'),()=>{usePressed=true;});
 $('#bCam').addEventListener('click',()=>{audio();setMode(cam.mode==='high'?'close':'high');});
+setMode(SAVE.cam); // the view chosen last time
 $('#bSnd').addEventListener('click',()=>{audio();SAVE.sound=!SAVE.sound;$('#bSnd').textContent=SAVE.sound?'🔊':'🔇';$('#bSnd').setAttribute('aria-pressed',SAVE.sound);persist();});
 function toggleHelp(){$('#help').classList.toggle('on');}
 $('#bHelp').addEventListener('click',toggleHelp);$('#bHelpClose').addEventListener('click',()=>{$('#help').classList.remove('on');canvas.focus({preventScroll:true});});
@@ -1055,7 +1067,7 @@ function animate(dt,t){
  stepRockets(dt);
  if(W.focus){const f=W.focus;if(near&&!busy&&near!==dropHeld){const r=(near.size||.35)+.42,pl=1+.07*Math.sin(t*6),gy=near.prop?near.prop.y:0;f.hl.visible=true;f.hl.position.set(near.x,gy+.045,near.z);f.hl.scale.set(r*pl,1,r*pl);
   f.ar.visible=true;f.ar.position.set(near.x,(near.top||2.2)+.12*Math.sin(t*4),near.z);f.hl.material.color.setHex(near.ok()?0x7dffd2:0x9aa3c2);}else f.hl.visible=f.ar.visible=false;}
- if(W.lab&&W.lab.shown)W.lab.shown.rotation.y+=dt*.6;
+ if(W.lab&&W.lab.shown){const sh=W.lab.shown;if(sh.userData.pair)sh.children.forEach(c=>c.rotation.y+=dt*.6);else sh.rotation.y+=dt*.6;}
  for(const f of W.fx.slice()){f.t+=dt;const k=f.t/.7;f.g.scale.setScalar(.6+k*2.4);f.g.material.opacity=.8*(1-k);if(k>=1){W.scene.remove(f.g);W.fx.splice(W.fx.indexOf(f),1);}}
  // captain
  const spd=Math.hypot(P.vx,P.vz);P.walk+=dt*spd*2.1;cap.g.position.set(P.x,P.y,P.z);cap.g.rotation.y=P.f;
@@ -1067,7 +1079,7 @@ function animate(dt,t){
  const gnd=groundAt(W,P.x,P.z,P.y,.1);cap.shadow.position.set(P.x,gnd+.03,P.z);const hs=clamp(1-(P.y-gnd)*.18,.45,1);cap.shadow.scale.setScalar(hs);cap.shadow.material.opacity=.3*hs;
  // pets follow behind and to the side, hopping; they catch up if far away
  pets.forEach((p,i)=>{const bx=P.x-Math.sin(P.f)*p.dist+Math.cos(P.f)*p.side*.9,bz=P.z-Math.cos(P.f)*p.dist-Math.sin(P.f)*p.side*.9;const dx=bx-p.x,dz=bz-p.z,d=Math.hypot(dx,dz);
-  if(d>1.1)p.follow=true;else if(d<.3)p.follow=false; // pets settle near you and stay put until you've moved away (so you can walk up and pet them)
+  const dc=Math.hypot(P.x-p.x,P.z-p.z);if(d>1.1&&(p.follow||dc>2.6))p.follow=true;else if(d<.3)p.follow=false; // pets settle near you and stay put until you've moved away; turning to walk up to one doesn't send it running behind you, so you can pet it
   if(d>14){p.x=bx;p.z=bz;}else if(p.follow&&d>.15){const sp=Math.min(d*3.2,10)*dt;p.x+=dx/d*sp;p.z+=dz/d*sp;p.f+=angDiff(p.f,Math.atan2(dx,dz))*Math.min(1,dt*10);p.hop+=dt*Math.min(d*3.2,10)*1.6;}
   else p.f+=angDiff(p.f,Math.atan2(P.x-p.x,P.z-p.z))*Math.min(1,dt*4);
   const q={x:p.x,z:p.z,y:p.y};collide(W,q,.35);p.x=q.x;p.z=q.z;const pg=groundAt(W,p.x,p.z,99,.2)>P.y+.5?groundAt(W,p.x,p.z,P.y+.1,.2):groundAt(W,p.x,p.z,99,.2);

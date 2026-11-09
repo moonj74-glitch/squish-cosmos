@@ -244,7 +244,7 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
   - **Rocks:** `ROCKS` and `ROCK_SPOTS` (basalt, anorthosite, breccia ×3 each) and the Sample Lab bench.
   - **Apollo Evidence Trail:** prints, flag, camera, LRO diagram and Evidence board; clues are stored in `SAVE.moon.clues`.
   - **Save:** `SAVE.moon.rocks` and `.clues` were added; older saves load. NASA sites are blocked from the container, so no NASA images are bundled and the LRO view is a labelled diagram.
-- **Cartoon visual pass (Nov 8, checkpoint, NOT fully passing):** in the style of the approved Little Doctors reference (read-only, `moonj74-glitch/little-doctors@ca03b80`, `cartoon-demo.html`):
+- **Cartoon visual pass (Nov 8):** in the style of the approved Little Doctors reference (read-only, `moonj74-glitch/little-doctors@ca03b80`, `cartoon-demo.html`):
   - **Look:** toon shading everywhere (`TM()`, `TOON_GRAD`), rounded bevelled blocks (`rboxGeo` in `solid()`), soft painterly ground textures (`softTex`), and dark outlines on the captain and Mochi (`outline()`).
   - **Draw calls:** fixed scenery is merged per material (`mergeStatic`, with `DYN()` marking moving meshes), and multi-part items are baked into vertex-coloured meshes (`bake()`). Draw calls dropped by about a third (neighbourhood 109 → 78, Moon 118 → 84, Apollo area 120 → 69).
   - **Other changes:**
@@ -253,13 +253,27 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
     - retro-pixel mode was removed;
     - pets settle near you instead of sliding away (`p.follow`);
     - a buffered Use press is cleared on travel.
-  - **Last full run of `test-world-proto.js` on this code: 119 passed, 5 failed, 0 page errors.** All 5 look like test timing, not game faults, but this is not yet proven:
-    - pet-at-door distance `z > 4`;
-    - the Starling hatch, waited for with a fixed 2.8 s sleep;
-    - rocket lift sampled once at 450 ms;
-    - the Moon pet check;
-    - the rocket-home prompt read before the HUD refreshed.
-  - **Next step:** make those 5 checks wait on game state (`settle()`/`waitFor`), not sleeps, and re-run. Fix the game only if a failure reproduces. Each new location comes only with his go-ahead; do not convert the eight orbits or add buildings unasked. GPT publishes approved commits to the temporary playtest site; Claude Code does not deploy.
+  - Its 5 failing checks were repaired in WORLDv6 (below).
+- **WORLDv6 (Nov 9, after Vibe's review of adb39a4):**
+  - **Tests:** the 5 failing checks now wait on game state, not sleeps.
+    - Nursery entry: the captain's position is recorded by a 4 ms timer the moment the Nursery loads, and must equal `W.door`.
+    - Starling: the test waits for `starling() && pets.length===2 && SAVE.hatched`.
+    - Rocket lift: a frame watcher records the highest rocket y during launch.
+    - Moon pet: the test waits for `near==='pet'` and then for `cheer>0`.
+    - Rocket home: the test waits for the prompt text before reading it.
+  - **Real defects fixed:**
+    - A `//` comment in `fadeSwitch` hid the `#fade` line, so place changes had no fade. It is now a `/* */` comment.
+    - Pets: a resting pet sits about 1.9 m behind you, but petting reach is about 1.25 m. Turning to walk up to one moved its follow spot, so it ran behind you again.
+      - Now a resting pet starts following only once you are 2.6 m away (`dc`).
+      - New check: "walking up to a resting pet reaches it".
+  - **Added:**
+    - **Carry hint (`carryHint()`):** the put-down prompt adds "· or carry it into the gravity field" within 6 m of the field, and "· <Moon/Earth/3× Earth> gravity here" inside it. Apples and balls only.
+    - **Sample Lab compare:** with 2+ kinds found, the collection card offers each pair (`rockPairs`). `compareRocks` shows both magnified on the bench (`L.shown.userData.pair`) with the observations side by side. Single-rock inspection is unchanged.
+    - **Camera view saved:** `SAVE.cam` ('high'|'close') in `sqcw1.proto`, written by `setMode`. Older saves have none and start High.
+  - **Not done:**
+    - Haptics (deferred by the brief).
+    - WORLDv5 items: creatures and collections, outfits, the 55-lesson Learning Atlas, testing challenges, cosmetic rewards, separate exploration and mastery progression. The WORLDv5 brief itself was never received in this session.
+  - `test-world-proto.js` has 130 checks. Two full runs in a row on the final code (game `f6cb48a6…`, test `7f39f426…`) gave 130 passed, 0 failed both times, with 0 page errors.
 
 **Save Code:** base64 JSON of one player's state. It moves a save between devices or hosts (and between Safari and the iOS Home Screen app, which have separate storage). Any save-format change must stay backward compatible: old Save Codes must import cleanly (`decodeSave`, then `save('create')` as a new player).
 

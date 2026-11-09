@@ -93,10 +93,13 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     // enter the Star Nursery by walking through the doorway
     await pg.evaluate(() => __w.teleport(0, -9, Math.PI)); await sleep(300);
     await pg.screenshot({ path: path.join(SHOTS, 'desktop-nursery-door.png') });
-    const inOk = await walkUntil(pg, 'KeyW', () => __w.world === 'nursery', 15000); await sleep(900);
+    // record where the captain is the moment the Nursery loads (a 4 ms timer runs before the switch's 60 ms un-pause timer, so no game update can move the captain first)
+    await pg.evaluate(() => { window.__entry = null; const iv = setInterval(() => { if (__w.world === 'nursery') { window.__entry = { x: __w.P.x, z: __w.P.z, busy: __w.busy }; clearInterval(iv); } }, 4); });
+    const inOk = await walkUntil(pg, 'KeyW', () => __w.world === 'nursery', 15000);
+    await waitFor(pg, () => !__w.busy && __w.pets[0].o.g.parent === __w.WORLDS.nursery.scene, undefined, 5000); await settle(pg, 8);
     check('desktop: walking through the doorway enters the Star Nursery', inOk);
-    const ins = await pg.evaluate(() => ({ z: __w.P.z, petIn: __w.pets[0].o.g.parent === __w.WORLDS.nursery.scene, petD: Math.hypot(__w.pets[0].x - __w.P.x, __w.pets[0].z - __w.P.z) }));
-    check('desktop: inside, the captain is at the door and the pet came too', ins.z > 4 && ins.petIn && ins.petD < 3, ins);
+    const ins = await pg.evaluate(() => ({ entry: window.__entry, door: __w.WORLDS.nursery.door, z: __w.P.z, petIn: __w.pets[0].o.g.parent === __w.WORLDS.nursery.scene, petD: Math.hypot(__w.pets[0].x - __w.P.x, __w.pets[0].z - __w.P.z) }));
+    check('desktop: inside, the captain is at the door and the pet came too', !!ins.entry && ins.entry.busy && ins.entry.z > 4 && Math.hypot(ins.entry.x - ins.door.x, ins.entry.z - ins.door.z) < .05 && ins.petIn && ins.petD < 3, ins);
     perfLog.push(['desktop nursery high', await pg.evaluate(() => __w.perf())]);
     await pg.screenshot({ path: path.join(SHOTS, 'desktop-nursery-high.png') });
 
@@ -123,7 +126,7 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     const rd = await make(['stream']);
     check('forge: 0.5 Sun-masses makes an orange dwarf (red/orange dwarf type; 3,800 K, about 80 billion years)', rd.type === 'rd' && /orange dwarf/.test(rd.card) && /orange-red/.test(rd.card) && /80 billion years/.test(rd.card) && /3,800 K/.test(rd.card), { type: rd.type });
     check('forge: the room is lit in the star\'s own red-orange colour', rd.light.i > 10 && rd.light.r > rd.light.b, rd.light);
-    await sleep(2800);
+    await waitFor(pg, () => __w.starling() && __w.pets.length === 2 && __w.SAVE.hatched, undefined, 12000);
     const hatched = await pg.evaluate(() => ({ starling: __w.starling(), pets: __w.pets.length, saved: __w.SAVE.hatched }));
     check('reward: the first real star warms the egg, which hatches a Starling that joins you', hatched.starling && hatched.pets === 2 && hatched.saved, hatched);
     await clear();
@@ -192,9 +195,10 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     const rp = await pg.evaluate(() => ({ near: __w.near, prompt: document.querySelector('#prompt').innerText }));
     check('moon: the neighbourhood rocket can be boarded (USE prompt)', rp.near === 'rocket' && /Moon Base/.test(rp.prompt), rp);
     const ry0 = await pg.evaluate(() => __w.WORLDS.outdoor.rocket.position.y);
-    await pg.keyboard.press('KeyE'); await sleep(450);
-    const lift = await pg.evaluate(() => ({ y: __w.WORLDS.outdoor.rocket.position.y, capHidden: !__w.pets[0].o.g.visible }));
+    await pg.evaluate(() => { const R = __w.WORLDS.outdoor.rocket; window.__lift = { y: R.position.y, capHidden: false, frames: 0 }; const w = () => { const L = window.__lift; if (__w.world !== 'outdoor') return; L.frames++; if (R.position.y > L.y) { L.y = R.position.y; L.capHidden = !__w.pets[0].o.g.visible; } requestAnimationFrame(w); }; requestAnimationFrame(w); });
+    await pg.keyboard.press('KeyE');
     const arrived = await waitFor(pg, () => __w.world === 'moon' && !__w.busy, undefined, 8000); await sleep(900);
+    const lift = await pg.evaluate(() => window.__lift);
     check('moon: the rocket lifts off with the captain and pets aboard', lift.y > ry0 + .3 && lift.capHidden, { ry0, lift });
     check('moon: the trip arrives at the Moon Base', arrived);
     const cont = await pg.evaluate(() => { const sc = Object.values(__w.WORLDS).map((w) => w.scene); const groups = __w.pets.map((p) => p.o.g);
@@ -286,10 +290,20 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     await pg.evaluate(() => document.querySelector('#card [data-c=close]').click());
     // pet the pets on the Moon
     await pg.evaluate(() => { __w.teleport(1, -5, 0); __w.pets[0].x = 1.5; __w.pets[0].z = -4.3; }); await settle(pg, 2);
-    const pm = await pg.evaluate(() => __w.near); await pg.keyboard.press('KeyE'); await sleep(150);
-    check('moon: the pets can be petted here too', pm === 'pet' && (await pg.evaluate(() => __w.pets[0].cheer > 0)));
+    await waitFor(pg, () => __w.near === 'pet', undefined, 4000);
+    const pm = await pg.evaluate(() => ({ near: __w.near, cap: [__w.P.x, __w.P.z], pet: [__w.pets[0].x, __w.pets[0].z] })); await pg.keyboard.press('KeyE');
+    const petted = await waitFor(pg, () => __w.pets[0].cheer > 0, undefined, 3000);
+    check('moon: the pets can be petted here too', pm.near === 'pet' && petted, { pm, petted });
+    // WORLDv6 fix: a pet resting behind you stays put when you turn and walk up to it (it used to run behind you again)
+    await pg.evaluate(() => __w.teleport(1, -5, 0)); const pStart = await pg.evaluate(() => [__w.pets[0].x, __w.pets[0].z]); await walkUntil(pg, 'KeyW', () => __w.P.z > 1.5, 8000);
+    const rested = await waitFor(pg, () => __w.pets.every((p) => !p.follow), undefined, 8000);
+    const pr0 = await pg.evaluate(() => { const p = __w.pets[0], a = Math.atan2(p.x - __w.P.x, p.z - __w.P.z); __w.P.f = a; __w.cam.yaw = a + Math.PI; return { d: Math.hypot(p.x - __w.P.x, p.z - __w.P.z), x: p.x, z: p.z }; });
+    const reached = await walkUntil(pg, 'KeyW', () => __w.near === 'pet', 6000);
+    const pr1 = await pg.evaluate(() => ({ near: __w.near, moved: 0, x: __w.pets[0].x, z: __w.pets[0].z, follow: __w.pets[0].follow }));
+    check('moon: walking up to a resting pet reaches it (the pet waits instead of running behind you)', rested && Math.hypot(pr0.x - pStart[0], pr0.z - pStart[1]) > 2 && pr0.d > 1.3 && reached && Math.hypot(pr1.x - pr0.x, pr1.z - pr0.z) < .3, { rested, pStart, pr0, pr1 });
     // rocket home: physics back exactly to the neighbourhood's
-    await pg.evaluate(() => __w.teleport(-6, 14.3, Math.PI)); await sleep(300);
+    await pg.evaluate(() => __w.teleport(-6, 14.3, Math.PI));
+    await waitFor(pg, () => __w.near === 'rocket' && /home/.test(document.querySelector('#prompt').innerText), undefined, 4000);
     const hn = await pg.evaluate(() => ({ near: __w.near, prompt: document.querySelector('#prompt').innerText }));
     await pg.keyboard.press('KeyE');
     const home = await waitFor(pg, () => __w.world === 'outdoor' && !__w.busy, undefined, 8000); await sleep(900);
@@ -375,6 +389,12 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     const tk = await takeApple(); const a1 = await dropHere(15, 12.6, 0);
     check('v3 apples: the crate hands you an apple, and USE puts it down', tk && /Put down the apple/.test(a1.lbl), { tk, lbl: a1.lbl });
     check('v3 apples: dropped from your hands in Moon gravity it lands gently and is fine', a1.last.result === 'fine', a1.last);
+    // WORLDv6: a quiet hint, only while holding an apple or ball near the field (never required)
+    const lblAt = async (x, z, re) => { await T(x, z, 0); await waitFor(pg, (r) => new RegExp(r).test(document.querySelector('#prompt').innerText), re, 3000); return pg.evaluate(() => ({ near: __w.near, lbl: document.querySelector('#prompt').innerText, inField: __w.inField() })); };
+    await takeApple(); const hIn = await lblAt(15, 12.6, 'Moon gravity here'); const hRim = await lblAt(15, 20.6, 'carry it into'); const hFar = await lblAt(0, 13.5, 'Put down the apple$');
+    check('v6 hint: holding an apple near the field the prompt adds "or carry it into the gravity field"; inside it names the field; far away it says nothing extra',
+      hIn.inField && /Put down the apple · Moon gravity here/.test(hIn.lbl) && !hRim.inField && /Put down the apple · or carry it into the gravity field/.test(hRim.lbl) && hFar.near === 'drop-held' && /Put down the apple\s*$/.test(hFar.lbl) && !/·/.test(hFar.lbl), { hIn, hRim, hFar });
+    await useUntil('put down apple far', () => !__w.held);
     await pg.evaluate(() => __w.setGravityMode(__w.WORLDS.moon, 1)); await takeApple(); const a2 = await dropHere(15, 12.6, 0);
     check('v3 apples: the same drop in Earth gravity bruises it (it hits faster)', a2.last.result === 'bruise', a2.last);
     // carry one up the stairs and drop it off the platform's far edge
@@ -430,9 +450,21 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     await T(4.6, 12.4, Math.PI); await sleep(200); const bk = await walkTo(4.6, 8.2, 'bench'); await E(); const c1 = await card();
     check('v3 rocks: carrying it to the Sample Lab and pressing USE magnifies it and shows what you can see', bk && /Mare basalt/.test(c1) && /vesicles/.test(c1) && (await pg.evaluate(() => !!__w.WORLDS.moon.lab.shown && !!__w.WORLDS.moon.lab.rack.basalt)), c1.slice(0, 120));
     await pg.screenshot({ path: path.join(SHOTS, 'moon-v3-sample-lab.png') }); await closeCard();
+    await E(); const log1 = await pg.evaluate(() => ({ txt: document.querySelector('#card').innerText, cmp: document.querySelectorAll('#card [data-cmp]').length })); await closeCard();
+    check('v6 compare: with only one kind found, the collection has no compare buttons', /Rock collection 1\/3/.test(log1.txt) && log1.cmp === 0, log1);
     for (const id of ['a2', 'c1']) { const sp = await pg.evaluate((id) => __w.ROCK_SPOTS.find((r) => r[0] === id), id); await T(sp[2], sp[3] + 1, Math.PI); await sleep(250); await E(); await T(4.6, 9.6, Math.PI); await sleep(250); await E(); await sleep(150); }
     const c3 = await card(); const rocks = await pg.evaluate(() => ({ saved: [...__w.SAVE.moon.rocks], rack: Object.keys(__w.WORLDS.moon.lab.rack).sort() }));
     check('v3 rocks: anorthosite and breccia too; all three kinds earns Rock Hound', /Impact breccia/.test(c3) && /Rock Hound/.test(c3) && rocks.saved.length === 3 && rocks.rack.join() === 'anorthosite,basalt,breccia', rocks);
+    await closeCard();
+    // WORLDv6: compare two kinds side by side (the single-rock view above is unchanged)
+    await waitFor(pg, () => __w.near === 'bench', undefined, 3000); await E();
+    const log3 = await pg.evaluate(() => [...document.querySelectorAll('#card [data-cmp]')].map((b) => b.dataset.cmp));
+    await pg.evaluate(() => document.querySelector('#card [data-cmp="basalt,anorthosite"]').click()); await settle(pg, 2);
+    const cmp = await pg.evaluate(() => { const L = __w.WORLDS.moon.lab; return { txt: document.querySelector('#card').innerText, cols: document.querySelectorAll('#card .cmpcol').length, pair: !!(L.shown && L.shown.userData.pair), n: L.shown ? L.shown.children.length : 0 }; });
+    await pg.screenshot({ path: path.join(SHOTS, 'moon-v6-compare.png') });
+    await pg.evaluate(() => document.querySelector('#card [data-log]').click()); const back = await card();
+    check('v6 compare: with three kinds the Sample Lab offers all three pairs; a pair shows both magnified on the bench with their observations side by side',
+      log3.join('|') === 'basalt,anorthosite|basalt,breccia|anorthosite,breccia' && cmp.cols === 2 && /Mare basalt/.test(cmp.txt) && /Highland anorthosite/.test(cmp.txt) && /vesicles/.test(cmp.txt) && cmp.pair && cmp.n === 2 && /Rock collection 3\/3/.test(back), { log3, cmp, back: back.slice(0, 60) });
     await closeCard();
     // 8. Apollo Evidence Trail: discover by doing, then read the optional board
     await T(-11, 9.4, -Math.PI / 2); await sleep(200); for (const [x, z] of [[-13, 9.7], [-15, 10.6], [-17.4, 11.5]]) await walkTo(x, z, null, 6000); await sleep(300);
@@ -463,10 +495,13 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     perfLog.push(['desktop moon v3 Apollo trail', await pg.evaluate(() => __w.perf())]);
     await pg.evaluate(() => { __w.teleport(13, 4, 0); }); await sleep(1500); perfLog.push(['desktop moon v3 Gravity Playground', await pg.evaluate(() => __w.perf())]);
     // 9. saved progress survives a reload; rocks don't respawn; only the prototype key is used
+    await pg.keyboard.press('KeyC'); await settle(pg, 2); const camSet = await pg.evaluate(() => ({ mode: __w.cam.mode, saved: JSON.parse(localStorage.getItem('sqcw1.proto')).cam }));
     const before = await pg.evaluate(() => JSON.parse(localStorage.getItem('sqcw1.proto')).moon);
     await pg.goto('about:blank'); await pg.goto(URL.replace('#wtest-fresh', '#wtest')); await sleep(1500); // a real reopen of the page
     const after = await pg.evaluate(() => ({ moon: __w.SAVE.moon, rocksLeft: __w.WORLDS.moon.props.filter((p) => p.kind === 'rock').map((p) => p.rid), rack: Object.keys(__w.WORLDS.moon.lab.rack).length, keys: Object.keys(localStorage) }));
     check('v3 save: rocks, clues and Moon progress come back after a reload; collected rocks stay collected', after.moon.rocks.length === 3 && after.moon.clues.length === 4 && !after.rocksLeft.some((r) => before.rocks.includes(r)) && after.rack === 3, { before, after: after.moon });
+    const camAfter = await pg.evaluate(() => ({ mode: __w.cam.mode, lbl: document.querySelector('#camLbl').innerText, pressed: document.querySelector('#bCam').getAttribute('aria-pressed') }));
+    check('v6 camera: the High/Close view is kept in the prototype save and comes back after a reload', camSet.mode === 'close' && camSet.saved === 'close' && camAfter.mode === 'close' && camAfter.lbl === 'Close' && camAfter.pressed === 'true', { camSet, camAfter });
     check('v3 save: still only the prototype\'s own key', after.keys.length === 1 && after.keys[0] === 'sqcw1.proto', after.keys);
     console.log('v3 retries needed:', notes.length, JSON.stringify(notes));
     check('v3: no page errors', errs.length === 0, errs);
@@ -483,6 +518,7 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     const U = URL.replace('#wtest-fresh', '#wtest');
     await pg.goto(U); await sleep(1500);
     const s0 = await pg.evaluate(() => ({ dust: __w.SAVE.dust, stars: __w.SAVE.stars, starling: __w.starling(), pets: __w.pets.length, moon: __w.SAVE.moon, hud: document.querySelector('#dust').innerText }));
+    check('v6 camera: an older save without a camera setting starts in the High view', await pg.evaluate(() => __w.cam.mode === 'high' && document.querySelector('#camLbl').innerText === 'High'));
     check('save: a prototype save from before the Moon Base still loads (stardust, Star Log, Starling)', s0.dust === 42 && s0.stars.rd === 1 && s0.stars.sun === 2 && s0.starling && s0.pets === 2 && s0.hud === '42' && s0.moon.got.length === 0 && s0.moon.drops === 0, s0);
     await pg.evaluate(() => __w.travel('moon')); await waitFor(pg, () => __w.world === 'moon' && !__w.busy, undefined, 8000); await sleep(300);
     await pg.evaluate(() => __w.teleport(9, 1, 0)); await sleep(500);
