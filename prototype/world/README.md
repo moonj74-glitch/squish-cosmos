@@ -237,6 +237,21 @@ Walk up to a post and USE it. You can read the original lesson word for word, tr
 
 See `INTEGRATION.md` for the design and `CURRICULUM-LEDGER.md` for the lesson-by-lesson status.
 
+## WORLDv5 C1: Solar Walk (isolated build; browser review pending)
+
+Orbit 1 now has a new connected 3D Solar Walk with six distinct hands-on models:
+
+- Move a sunlight probe to measure inverse-square intensity at three distances.
+- Change between four rocky planets and compare atmospheres and conditions.
+- Inspect four gas/ice giants and the differences between their rings.
+- Turn and tilt an Earth model to compare days and northern seasons.
+- Align the Moon in new, full and node positions to discover when eclipses become possible.
+- Examine an asteroid, dwarf planet and comet, including a tail that points away from the Sun.
+
+The seventh Orbit 1 lesson, gravity, remains at the Moon Drop Tower. The original lesson text, checks, question IDs and reward rules are unchanged. Each experiment connects to its optional nearby lesson post; no quiz gates exploration.
+
+Checkpoint C1 passed static integrity and syntax checks but has NOT passed a browser or real-device playtest. The Site v4 optional Moon-mission journal and solar-panel tilt experiment are preserved as a source-only patch in `references/site-v4-mission-solar.patch`, not yet integrated. See `INTEGRATION.md` for the verified results and remaining milestones.
+
 ## WORLDv6 additions
 
 - **Carry hint:** while holding an apple or ball near the Gravity Playground, the put-down prompt quietly adds "or carry it into the gravity field". Inside the field, it names the field's gravity. Nothing is required.
@@ -248,7 +263,7 @@ See `INTEGRATION.md` for the design and `CURRICULUM-LEDGER.md` for the lesson-by
 
 ## Known limits (prototype scope)
 
-- Two outdoor places (the neighbourhood and the Moon Base) and one interior (the Nursery). Nothing else can be entered.
+- The neighbourhood, Moon Base, Solar Walk, and the indoor Star Nursery are explorable; additional Orbit 2–8 zones are not yet built.
 - The camera fades blocking walls instead of moving in front of them.
 - Pets don't pathfind. They slide around obstacles, and jump to you if they fall more than 14 m behind.
 - Stardust and the Starling stay in this prototype and do not carry over to the game.
