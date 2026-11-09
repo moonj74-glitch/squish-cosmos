@@ -65,6 +65,12 @@ async function nextQ(pg, tap) { if (tap) await pg.tap('#lxBox [data-lx=qnext]');
       const result=await pg.evaluate(key=>({mode:__w.WORLDS.solar.solarLabs[key].mode,card:document.querySelector('#card').classList.contains('on'),atlas:document.querySelector('#lx').classList.contains('on')}),id);
       check('C: physically use '+id+' model, observe a state change and mark its original lesson tried without forcing a panel',
         nearby&&tried&&result.mode===0&&!result.card&&!result.atlas,result);
+      if(id==='sun'){
+        await sleep(1100);
+        const observation=await pg.evaluate(()=>document.querySelector('#toast').textContent);
+        check('C: an experiment observation stays visible long enough to read instead of being overwritten by the lesson notice',
+          /probe is 1 unit away/.test(observation),observation);
+      }
     }
     const solarSaved=await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('sqcw1.proto'));return ['sun','rocky','giants','spin','moon','small'].every(x=>s.learn['o1-'+x].act===1) &&
       !Object.keys(localStorage).some(k=>k.startsWith('sqc2.')||k.startsWith('squishCosmos.'));});
