@@ -1078,7 +1078,8 @@ const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i
 function learnPick(L){const g=L.testout;if(g&&g.A&&g.B)return [shuf(g.A.slice())[0],shuf(g.B.slice())[0]].map(id=>QBANK[id]).filter(Boolean);return shuf(L.qs.slice()).slice(0,2).map(id=>QBANK[id]);}
 // the physical activity next to a station counts as "tried it" (free; never required to read or check)
 function learnAct(kind){for(const s of CUR.stations){if(s.activity!==kind||s.world!==W.name)continue;const r=learnRec(s.lesson);if(r.act)continue;r.act=1;persist();postRefresh();
- setTimeout(()=>toast(`📘 That connects to the lesson "${LES[s.lesson].title}". Its post is nearby, if you want it.`,5200),900);}}
+ // Solar model observations should remain readable; an automatic lesson toast would hide them after 900 ms.
+ if(W.name!=='solar')setTimeout(()=>toast(`📘 That connects to the lesson "${LES[s.lesson].title}". Its post is nearby, if you want it.`,5200),900);}}
 // lesson posts: a small lectern with a gem that shows the state (new, tried, read, cleared)
 const POSTS=[];
 function buildPosts(){for(const s of CUR.stations){const Wd=WORLDS[s.world],L=LES[s.lesson];if(!Wd||!L)continue;const g=new T.Group();g.position.set(s.x,0,s.z);Wd.scene.add(g);
