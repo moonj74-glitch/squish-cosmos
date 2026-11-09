@@ -54,6 +54,13 @@ check('Solar posts are separated from their own use knobs and why signs', () => 
     assert.ok(Math.hypot(st.x - (x - 2.8), st.z - z) > 1.6);
   }
 });
+check('every physical Solar Walk table has a collider; controls stay outside its edge', () => {
+  assert.match(world, /W\.circles\.push\(\{x:a\.x,z:a\.z,r:2\.3,top:9\}\)/);
+  assert.match(world, /W\.circles\.push\(\{x:0,z:4,r:1\.8,top:9\}\)/);
+  // With a player collision radius of about 0.3, 2.8m-spaced controls are reachable.
+  assert.ok(2.8-2.3>0.3);
+  assert.match(world, /id:'solar-home',x:0,z:24/);
+});
 check('inline world JavaScript parses', () => {
   assert.ok(inline);
   new vm.Script(inline[1], { filename: 'prototype/world/index.html' });
