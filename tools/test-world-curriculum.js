@@ -180,10 +180,11 @@ async function nextQ(pg, tap) { if (tap) await pg.tap('#lxBox [data-lx=qnext]');
     check('B save: lesson states, check results and attempts come back after a reload; stardust unchanged',
       rl.L['o1-gravity'].s === 'learned' && rl.L['o2-birth'].s === 'learned' && rl.L['o2-birth'].first === 't' && rl.L['o4-gravity'].s === 'needs' && rl.xq === 9 && rl.att === 6 && rl.dust === dustSweep, rl);
     const gemColors=Object.fromEntries(rl.gems.map(g=>g.split(':')));
-    check('B+C save: original completed posts stay gold, original failed/review post stays non-gold, six tried Solar Walk posts stay blue',
+    check('B+C save: original completed posts stay gold, original failed/review post stays non-gold, six tried-and-read Solar Walk posts show read (mint)',
       rl.gems.length===9 && gemColors['o1-gravity']==='ffd76a' && gemColors['o2-birth']==='ffd76a' &&
       ['45d6a6','5aaeff'].includes(gemColors['o4-gravity']) &&
-      ['sun','rocky','giants','spin','moon','small'].every(x=>gemColors['o1-'+x]==='5aaeff'),rl.gems);
+      // the Atlas sweep above opened every lesson to its last slide, so these are "read" (mint), which outranks "tried" (blue)
+      ['sun','rocky','giants','spin','moon','small'].every(x=>gemColors['o1-'+x]==='45d6a6'),rl.gems);
     check('B save: still only the prototype\'s own key (sqcw1.proto)', rl.keys.length === 1 && rl.keys[0] === 'sqcw1.proto', rl.keys);
     // a save with unknown lesson ids or values is cleaned on load
     await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('sqcw1.proto')); s.learn['zz-fake'] = { s: 'learned' }; s.learn['o1-sun'] = { s: 'hacked', act: 'yes' }; s.xq['x-fake'] = { ok: true }; localStorage.setItem('sqcw1.proto', JSON.stringify(s)); });
