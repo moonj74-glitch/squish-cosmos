@@ -1,0 +1,18 @@
+{
+  "about": "WORLDv5 bridge: where each original v7 lesson lives in the 3D world. Lesson text, checks and questions are NOT here; they come verbatim from tools/v7-content.json via tools/build-world-curriculum.js.",
+  "zones": {
+    "1": "Solar Walk", "2": "Star Nursery", "3": "Light Observatory", "4": "Orbital and Moon Lab",
+    "5": "Galaxy Hub", "6": "Cosmic Horizon", "7": "Math and Engineering Lab", "8": "Research Station"
+  },
+  "stations": [
+    { "lesson": "o1-gravity", "world": "moon", "x": -1.4, "z": 10.4, "place": "Moon Base, beside the Lunar Drop Tower",
+      "activity": "drop", "try": "Drop the hammer and feather at the Lunar Drop Tower and watch how they fall in Moon gravity.",
+      "why": "Slide 6 of this lesson compares surface gravity on Earth and the Moon; the tower shows Moon gravity in action." },
+    { "lesson": "o2-birth", "world": "nursery", "x": 4.6, "z": -3.2, "place": "Star Nursery, beside the Star Forge",
+      "activity": "star", "try": "Feed the gas cloud at the taps and pull the Gravity lever: gravity squeezes a cloud into a star.",
+      "why": "Slides 2 to 4 of this lesson: gravity pulls gas together, a protostar forms, and fusion starts the main sequence." },
+    { "lesson": "o4-gravity", "world": "moon", "x": 12.0, "z": 17.4, "place": "Moon Base, Gravity Playground scale",
+      "activity": "weigh", "try": "Put an apple or ball on the scale, then turn the gravity dial: the mass stays the same, the weight changes.",
+      "why": "Slide 6 of this lesson: mass is how much matter; weight is the pull of gravity on that mass." }
+  ]
+}

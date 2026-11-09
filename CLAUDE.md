@@ -275,6 +275,28 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
     - WORLDv5 items: creatures and collections, outfits, the 55-lesson Learning Atlas, testing challenges, cosmetic rewards, separate exploration and mastery progression. The WORLDv5 brief itself was never received in this session.
   - `test-world-proto.js` has 130 checks. Two full runs in a row on the final code (game `f6cb48a6…`, test `7f39f426…`) gave 130 passed, 0 failed both times, with 0 page errors.
 
+- **WORLDv5 checkpoints A+B (Nov 9, issue #18):** the original v7 curriculum inside the 3D world. Design: `prototype/world/INTEGRATION.md`; generated ledger: `prototype/world/CURRICULUM-LEDGER.md`.
+  - **Bridge:** `tools/build-world-curriculum.js` copies `tools/v7-content.json` lessons and question bank **unchanged** into `prototype/world/curriculum.js`.
+    - It enforces 55/244/165, the question ids and order against `fixtures/ids-7304ce7.json`, single ownership of each question, and the test-out groups.
+    - `--check` verifies the copy. Never edit `curriculum.js`; rebuild it.
+  - **Stations:** `tools/world-stations.json` (lesson, world, x, z, place, activity, try, why). There are 3 so far:
+    - `o1-gravity`: Moon Drop Tower, activity `drop`;
+    - `o2-birth`: Star Forge, activity `star`;
+    - `o4-gravity`: Gravity Playground scale, activity `weigh`.
+  - **Runtime** (block "WORLDv5 curriculum bridge" in the prototype):
+    - `buildPosts` (📘 posts, gem colour shows the state);
+    - `learnAct(kind)` (doing the activity marks the lesson "tried");
+    - `lxOpen(id,view)`, with views home, read, check, test, done, about and atlas. Text is word for word, with no auto-next;
+    - `learnAward` uses the same rules as `v7Award`; attempts are de-duplicated in `SAVE.att`.
+    - The Atlas (📘 button or L) opens all 55 lessons.
+    - The world waits while the panel is open (`tick` returns while `LX` is set).
+  - **Save:** `learn`, `xq` and `att` in `sqcw1.proto`, shaped like the original `S.learn`/`S.xq`/`S.att`, and validated against the curriculum ids on load. The world never touches `sqc2.*`.
+  - **Bug found during this work:** Orbits 1–3 and 5–8 store `refresher` as a string, Orbit 4 as `{title,text}`. `lxPages` handles both.
+  - **Not ported yet:** slide pictures and 2D labs, `speakClean`, luminary unlocks, missions/spaced repetition, eggs and creatures, outfits, bosses, music, graduation, offline. The playtest Site's source commit `5c038b55…` is not in the repo.
+  - **Tests:**
+    - `node tools/test-world-curriculum.js`: 35 checks (desktop plus emulated iPhone 13; an Atlas sweep of all 55 lessons against the fixture). 35/35.
+    - `node tools/test-world-proto.js`: 130/130 on this code.
+
 **Save Code:** base64 JSON of one player's state. It moves a save between devices or hosts (and between Safari and the iOS Home Screen app, which have separate storage). Any save-format change must stay backward compatible: old Save Codes must import cleanly (`decodeSave`, then `save('create')` as a new player).
 
 **Test hook:** add `#sctest` to the URL to expose `window.__sc`. It has S, Q, ALLQ, ALLC, squish, HUMANS, AR, BOSS_CAST, arenaTeardown, arResume, G, and (v6.2) flushSaves, reg, readRec, recList, PID, PAUSED, SAFE, probeMount, probeAdvance and more. Tests that read storage must `await __sc.flushSaves()` first: saves are asynchronous since v6.2.

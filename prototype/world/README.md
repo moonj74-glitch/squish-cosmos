@@ -226,6 +226,17 @@ The prototype lowers its render size by itself if frames average over 34 ms.
 - Reduced-motion settings and screen readers (the 3D view is a canvas; the cards and buttons are HTML).
 - Whether it is fun and whether players learn from it. Only a playtest can say.
 
+## WORLDv5: the original lessons in the world (checkpoints A and B)
+
+Three lessons from three orbits now have a 📘 post next to a matching experiment:
+- **Gravity and Orbits** (Orbit 1): at the Moon's Drop Tower.
+- **A Star Is Born** (Orbit 2): at the Star Forge.
+- **Gravity Has Rules** (Orbit 4): at the Gravity Playground scale.
+
+Walk up to a post and USE it. You can read the original lesson word for word, try its 3 quick checks, or test out. The 📘 button (or L) opens the Learning Atlas with all 55 lessons. Everything is optional, and a wrong answer never costs anything.
+
+See `INTEGRATION.md` for the design and `CURRICULUM-LEDGER.md` for the lesson-by-lesson status.
+
 ## WORLDv6 additions
 
 - **Carry hint:** while holding an apple or ball near the Gravity Playground, the put-down prompt quietly adds "or carry it into the gravity field". Inside the field, it names the field's gravity. Nothing is required.
