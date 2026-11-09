@@ -343,3 +343,5 @@ This folder has to be on the web for an iPhone to open it. GPT publishes the app
 - **Read aloud:** formulas and symbols are read as words, as in the original game (for example "F equals G times m one times m two,
   divided by r squared").
 - **Tests:** `tools/test-world-zones.js` (E4) and `tools/test-world-lessons.js` (E5).
+- **Release candidate `73f9a62`:** all 13 world suites passed on the unchanged commit (878 checks, 0 failed), and the four
+  bridges match the original game. Emulated iPhone 13 journey start: 479 ms. Chromium only; not Safari or a real phone.
