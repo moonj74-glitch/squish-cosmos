@@ -1,0 +1,261 @@
+{
+  "date": "2026-11-09T05:55:51.845Z",
+  "delivery": "single-file file://, network offline",
+  "inputMethod": "Playwright keyboard/mouse; deterministic advanceTime for long traversal; separate real-time input check",
+  "checks": [
+    {
+      "label": "Offline file opens into welcome",
+      "passed": true
+    },
+    {
+      "label": "Start enters rendered game",
+      "passed": true
+    },
+    {
+      "label": "Real-time W input moves forward without deterministic stepping",
+      "passed": true
+    },
+    {
+      "label": "S moves in intended opposite direction",
+      "passed": true
+    },
+    {
+      "label": "A moves in intended opposite direction",
+      "passed": true
+    },
+    {
+      "label": "D moves in intended opposite direction",
+      "passed": true
+    },
+    {
+      "label": "Space hop leaves ground",
+      "passed": true
+    },
+    {
+      "label": "Hop lands safely",
+      "passed": true
+    },
+    {
+      "label": "Left arrow rotates camera left",
+      "passed": true
+    },
+    {
+      "label": "Right arrow reverses turn",
+      "passed": true
+    },
+    {
+      "label": "Mouse drag changes camera yaw",
+      "passed": true
+    },
+    {
+      "label": "Opposite mouse drag restores camera direction",
+      "passed": true
+    },
+    {
+      "label": "E picks up nearby hydrogen",
+      "passed": true
+    },
+    {
+      "label": "X safely drops hydrogen",
+      "passed": true
+    },
+    {
+      "label": "Dropped hydrogen is recoverable",
+      "passed": true
+    },
+    {
+      "label": "Incomplete chamber trial does not consume hydrogen",
+      "passed": true
+    },
+    {
+      "label": "Pickup at 5,5",
+      "passed": true
+    },
+    {
+      "label": "Pickup at -7,-5",
+      "passed": true
+    },
+    {
+      "label": "Pickup at 7,-5",
+      "passed": true
+    },
+    {
+      "label": "Four hydrogen nuclei loaded by walking and interacting",
+      "passed": true
+    },
+    {
+      "label": "Cold trial teaches repulsion and preserves nuclei",
+      "passed": true
+    },
+    {
+      "label": "Heat console sets star-hot condition",
+      "passed": true
+    },
+    {
+      "label": "Heat console reverses",
+      "passed": true
+    },
+    {
+      "label": "Hot but loose trial gives density feedback",
+      "passed": true
+    },
+    {
+      "label": "Yellow action button sets dense condition",
+      "passed": true
+    },
+    {
+      "label": "Density console reverses",
+      "passed": true
+    },
+    {
+      "label": "Hot and dense full chamber starts fusion",
+      "passed": true
+    },
+    {
+      "label": "Help pauses fusion progression",
+      "passed": true
+    },
+    {
+      "label": "Gentle motion toggle enables",
+      "passed": true
+    },
+    {
+      "label": "Gentle motion toggle disables",
+      "passed": true
+    },
+    {
+      "label": "Escape closes help and resumes",
+      "passed": true
+    },
+    {
+      "label": "Fusion ends with helium and energy lights",
+      "passed": true
+    },
+    {
+      "label": "Walking through three energy lights completes game",
+      "passed": true
+    },
+    {
+      "label": "Boundary keeps explorer safely on island",
+      "passed": true
+    },
+    {
+      "label": "Sound enables",
+      "passed": true
+    },
+    {
+      "label": "Sound disables",
+      "passed": true
+    },
+    {
+      "label": "Science opens with title in view",
+      "passed": true
+    },
+    {
+      "label": "Science qualifies abbreviated reaction model",
+      "passed": true
+    },
+    {
+      "label": "375px viewport has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "label": "Touch controls do not overlap action button",
+      "passed": true
+    },
+    {
+      "label": "On-screen movement button responds to pointer input",
+      "passed": true
+    },
+    {
+      "label": "Action remains present in short desktop window",
+      "passed": true
+    },
+    {
+      "label": "Returning to desktop hides touch pad",
+      "passed": true
+    },
+    {
+      "label": "New experiment resets all lesson progress",
+      "passed": true
+    },
+    {
+      "label": "No browser JavaScript or resource errors in offline delivery",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "performance": [
+    "8 fps · 76 draws"
+  ],
+  "limitations": [
+    "Software-rendered performance does not establish smooth play on a hardware-accelerated device.",
+    "Audio output is not audibly verified.",
+    "No physical phone, Firefox, Safari, Edge, gamepad or screen-reader test."
+  ],
+  "finalState": {
+    "coordinateSystem": "x east, z south; origin chamber; ground y=0",
+    "mode": "explore",
+    "paused": false,
+    "player": {
+      "x": 0,
+      "z": 10,
+      "y": 0,
+      "cameraYaw": 0
+    },
+    "carrying": null,
+    "loaded": 0,
+    "heat": false,
+    "dense": false,
+    "attempted": false,
+    "fused": false,
+    "energy": 0,
+    "complete": false,
+    "nuclei": [
+      {
+        "id": 0,
+        "x": -5,
+        "z": 5,
+        "state": "free"
+      },
+      {
+        "id": 1,
+        "x": 5,
+        "z": 5,
+        "state": "free"
+      },
+      {
+        "id": 2,
+        "x": -7,
+        "z": -5,
+        "state": "free"
+      },
+      {
+        "id": 3,
+        "x": 7,
+        "z": -5,
+        "state": "free"
+      }
+    ],
+    "motes": [
+      {
+        "x": -3,
+        "z": -4,
+        "collected": false
+      },
+      {
+        "x": 0,
+        "z": -6,
+        "collected": false
+      },
+      {
+        "x": 3,
+        "z": -8,
+        "collected": false
+      }
+    ],
+    "near": null,
+    "objective": "Find four pink H nuclei. Carry them into the golden chamber, one at a time.",
+    "message": "Hello, Pip! The pink H nuclei are marked on your map. Walk close and press E."
+  }
+}

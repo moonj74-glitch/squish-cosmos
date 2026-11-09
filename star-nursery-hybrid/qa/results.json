@@ -1,0 +1,1171 @@
+{
+  "version": "SC HYBRIDv1",
+  "file": "SC HYBRIDv1 - Star Nursery Hybrid.html",
+  "date": "2026-11-09T06:27:34.225Z",
+  "delivery": "single-file file://, browser context offline",
+  "inputMethod": "Playwright keyboard, mouse and CDP touch; deterministic advanceTime for long walks; separate real-time checks",
+  "sections": {
+    "A perplexity-port": {
+      "passed": 46,
+      "failed": 0
+    },
+    "B movement-camera": {
+      "passed": 9,
+      "failed": 0
+    },
+    "C desktop-click": {
+      "passed": 2,
+      "failed": 0
+    },
+    "D touch iPhone 13": {
+      "passed": 13,
+      "failed": 0
+    },
+    "D touch iPad Mini": {
+      "passed": 13,
+      "failed": 0
+    },
+    "D touch iPhone 13 landscape": {
+      "passed": 13,
+      "failed": 0
+    },
+    "E collection": {
+      "passed": 6,
+      "failed": 0
+    },
+    "F fusion-science": {
+      "passed": 22,
+      "failed": 0
+    },
+    "G audio": {
+      "passed": 15,
+      "failed": 0
+    },
+    "H playthrough-restart": {
+      "passed": 17,
+      "failed": 0
+    },
+    "I hud desktop": {
+      "passed": 24,
+      "failed": 0
+    },
+    "I hud phone-small": {
+      "passed": 15,
+      "failed": 0
+    },
+    "I hud phone-landscape": {
+      "passed": 15,
+      "failed": 0
+    },
+    "J offline-errors": {
+      "passed": 2,
+      "failed": 0
+    },
+    "K performance": {
+      "passed": 2,
+      "failed": 0
+    }
+  },
+  "checks": [
+    {
+      "section": "A perplexity-port",
+      "label": "Offline file opens into welcome",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Start enters rendered game",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Real-time W input moves forward without deterministic stepping",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "S moves in intended opposite direction",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "A moves in intended opposite direction",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "D moves in intended opposite direction",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Space hop leaves ground",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Hop lands safely",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Left arrow rotates camera left",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Right arrow reverses turn",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Mouse drag changes camera yaw",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Opposite mouse drag restores camera direction",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "E picks up nearby hydrogen",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "X safely drops hydrogen",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Dropped hydrogen is recoverable",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Incomplete chamber trial does not consume hydrogen",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Pickup at 5,5",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Pickup at -7,-5",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Pickup at 7,-5",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Four hydrogen nuclei loaded by walking and interacting",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Cold trial teaches repulsion and preserves nuclei",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Heat console sets star-hot condition",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Heat console reverses",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Hot but loose trial gives density feedback",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Yellow action button sets dense condition",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Density console reverses",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Hot and dense full chamber starts fusion",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Help pauses fusion progression",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Gentle motion toggle enables",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Gentle motion toggle disables",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Escape closes help and resumes",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Fusion ends with helium and energy lights",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Walking through three energy lights completes game",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Boundary keeps explorer safely on island",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Sound starts on (welcome default)",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Sound disables",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Sound enables",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Science opens with title in view",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Science qualifies abbreviated reaction model",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "375px viewport has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Touch controls (joystick and buttons) do not overlap action button",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "On-screen joystick responds to pointer input (pull down walks back)",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Releasing the joystick recentres it",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Action remains present in short desktop window",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "Returning to desktop hides touch pad",
+      "passed": true
+    },
+    {
+      "section": "A perplexity-port",
+      "label": "New experiment resets all lesson progress",
+      "passed": true
+    },
+    {
+      "section": "B movement-camera",
+      "label": "Walk speed is 4.4 units/s (measured 4.40)",
+      "passed": true
+    },
+    {
+      "section": "B movement-camera",
+      "label": "Shift speed is 7 units/s (measured 7.00)",
+      "passed": true
+    },
+    {
+      "section": "B movement-camera",
+      "label": "Diagonal walking is not faster (measured 4.40)",
+      "passed": true
+    },
+    {
+      "section": "B movement-camera",
+      "label": "Camera rests 13 units from Pip (measured 13.00)",
+      "passed": true
+    },
+    {
+      "section": "B movement-camera",
+      "label": "Camera never jumps more than 0.5 units in one frame while turning (max 0.303)",
+      "passed": true
+    },
+    {
+      "section": "B movement-camera",
+      "label": "Camera eases onto its new angle within about a third of a second after turning stops",
+      "passed": true
+    },
+    {
+      "section": "B movement-camera",
+      "label": "Camera follows walking smoothly (max per-frame move 0.073 at 60 fps)",
+      "passed": true
+    },
+    {
+      "section": "B movement-camera",
+      "label": "Scroll zooms the camera out",
+      "passed": true
+    },
+    {
+      "section": "B movement-camera",
+      "label": "Three meadow friends are present",
+      "passed": true
+    },
+    {
+      "section": "C desktop-click",
+      "label": "Clicking a nearby hydrogen picks it up",
+      "passed": true
+    },
+    {
+      "section": "C desktop-click",
+      "label": "Clicking a distant object asks you to walk closer",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13",
+      "label": "Touch screen detected (coarse pointer)",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13",
+      "label": "Joystick is visible",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13",
+      "label": "No horizontal overflow",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13",
+      "label": "Joystick and touch buttons overlap nothing else in the HUD (none)",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13",
+      "label": "All visible buttons are at least 44 px (none smaller)",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13",
+      "label": "Joystick up walks forward (moved 4.47)",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13",
+      "label": "A second finger turns the view while the joystick is held",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13",
+      "label": "Lifting the finger recentres the joystick",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13",
+      "label": "Pip stops when the joystick is released",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13",
+      "label": "Partial tilt walks slower (moved 2.25 in 1 s, full speed 4.4)",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13",
+      "label": "Turn button turns the camera",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13",
+      "label": "Hop button hops",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13",
+      "label": "Tapping the action button picks up hydrogen",
+      "passed": true
+    },
+    {
+      "section": "D touch iPad Mini",
+      "label": "Touch screen detected (coarse pointer)",
+      "passed": true
+    },
+    {
+      "section": "D touch iPad Mini",
+      "label": "Joystick is visible",
+      "passed": true
+    },
+    {
+      "section": "D touch iPad Mini",
+      "label": "No horizontal overflow",
+      "passed": true
+    },
+    {
+      "section": "D touch iPad Mini",
+      "label": "Joystick and touch buttons overlap nothing else in the HUD (none)",
+      "passed": true
+    },
+    {
+      "section": "D touch iPad Mini",
+      "label": "All visible buttons are at least 44 px (none smaller)",
+      "passed": true
+    },
+    {
+      "section": "D touch iPad Mini",
+      "label": "Joystick up walks forward (moved 4.47)",
+      "passed": true
+    },
+    {
+      "section": "D touch iPad Mini",
+      "label": "A second finger turns the view while the joystick is held",
+      "passed": true
+    },
+    {
+      "section": "D touch iPad Mini",
+      "label": "Lifting the finger recentres the joystick",
+      "passed": true
+    },
+    {
+      "section": "D touch iPad Mini",
+      "label": "Pip stops when the joystick is released",
+      "passed": true
+    },
+    {
+      "section": "D touch iPad Mini",
+      "label": "Partial tilt walks slower (moved 2.25 in 1 s, full speed 4.4)",
+      "passed": true
+    },
+    {
+      "section": "D touch iPad Mini",
+      "label": "Turn button turns the camera",
+      "passed": true
+    },
+    {
+      "section": "D touch iPad Mini",
+      "label": "Hop button hops",
+      "passed": true
+    },
+    {
+      "section": "D touch iPad Mini",
+      "label": "Tapping the action button picks up hydrogen",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13 landscape",
+      "label": "Touch screen detected (coarse pointer)",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13 landscape",
+      "label": "Joystick is visible",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13 landscape",
+      "label": "No horizontal overflow",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13 landscape",
+      "label": "Joystick and touch buttons overlap nothing else in the HUD (none)",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13 landscape",
+      "label": "All visible buttons are at least 44 px (none smaller)",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13 landscape",
+      "label": "Joystick up walks forward (moved 4.72)",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13 landscape",
+      "label": "A second finger turns the view while the joystick is held",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13 landscape",
+      "label": "Lifting the finger recentres the joystick",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13 landscape",
+      "label": "Pip stops when the joystick is released",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13 landscape",
+      "label": "Partial tilt walks slower (moved 2.26 in 1 s, full speed 4.4)",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13 landscape",
+      "label": "Turn button turns the camera",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13 landscape",
+      "label": "Hop button hops",
+      "passed": true
+    },
+    {
+      "section": "D touch iPhone 13 landscape",
+      "label": "Tapping the action button picks up hydrogen",
+      "passed": true
+    },
+    {
+      "section": "E collection",
+      "label": "Pick up first H",
+      "passed": true
+    },
+    {
+      "section": "E collection",
+      "label": "Map shows the three H still waiting",
+      "passed": true
+    },
+    {
+      "section": "E collection",
+      "label": "Only one H can be carried at a time",
+      "passed": true
+    },
+    {
+      "section": "E collection",
+      "label": "Placing H fills a chamber slot",
+      "passed": true
+    },
+    {
+      "section": "E collection",
+      "label": "Inventory shows 1 / 4",
+      "passed": true
+    },
+    {
+      "section": "E collection",
+      "label": "Placing H gives a sparkle reaction",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Four H loaded",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Cold try shows the nuclei bouncing apart, with the repulsion explanation",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Cold try never fuses",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Bounce animation ends",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Dense but cool still bounces, pointing to heat",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Hot but loose shows a smaller bounce, pointing to squeeze",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Hot + dense + four H starts fusion with the chain qualification",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Action is disabled while fusion runs",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Pressing E during fusion changes nothing",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Mid-fusion message names the proton-to-neutron step",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Fusion finishes: helium, mass to energy",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Friends cheer for the discovery",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Fusion bursts into sparkles",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Science explains: “proton–proton chain”",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Science explains: “neutrinos”",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Science explains: “Quantum tunneling”",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Science explains: “no magic on/off threshold”",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Science explains: “not four hydrogen nuclei colliding at once”",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Science explains: “storybook scenery”",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Science explains: “electric push between positive charges”",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "Science explains: “less total rest mass”",
+      "passed": true
+    },
+    {
+      "section": "F fusion-science",
+      "label": "No “four protons collide at once” or “ignite” shortcut wording",
+      "passed": true
+    },
+    {
+      "section": "G audio",
+      "label": "Welcome screen offers music and sounds (on by default)",
+      "passed": true
+    },
+    {
+      "section": "G audio",
+      "label": "Audio starts from the Start tap (no autoplay before a gesture)",
+      "passed": true
+    },
+    {
+      "section": "G audio",
+      "label": "Ambient music plays (12 notes in 4 s; audio clock 10.23s)",
+      "passed": true
+    },
+    {
+      "section": "G audio",
+      "label": "Music button turns music off",
+      "passed": true
+    },
+    {
+      "section": "G audio",
+      "label": "With music off no new notes play and the music level fades to zero",
+      "passed": true
+    },
+    {
+      "section": "G audio",
+      "label": "Sound effects stay on while only music is off",
+      "passed": true
+    },
+    {
+      "section": "G audio",
+      "label": "Music button turns music back on",
+      "passed": true
+    },
+    {
+      "section": "G audio",
+      "label": "M key mutes everything",
+      "passed": true
+    },
+    {
+      "section": "G audio",
+      "label": "Muted: the music stops scheduling notes",
+      "passed": true
+    },
+    {
+      "section": "G audio",
+      "label": "M key unmutes",
+      "passed": true
+    },
+    {
+      "section": "G audio",
+      "label": "Buttons announce their state to screen readers",
+      "passed": true
+    },
+    {
+      "section": "G audio",
+      "label": "Welcome toggle can start the game silent",
+      "passed": true
+    },
+    {
+      "section": "G audio",
+      "label": "Silent start creates no audio at all",
+      "passed": true
+    },
+    {
+      "section": "G audio",
+      "label": "Top buttons show sound and music off",
+      "passed": true
+    },
+    {
+      "section": "G audio",
+      "label": "Turning music on later starts it",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 1: full keyboard playthrough completes",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 1: banner waits while the sun wakes",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 1: celebration banner appears",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 1: quest title celebrates",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 1: the discovery flash has faded after a few seconds of game time",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 1: music brightens after the sun wakes",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 1: you can still walk while the banner shows",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Keep exploring closes the banner",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 1: restart returns a clean experiment",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 2: full keyboard playthrough completes",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 2: banner waits while the sun wakes",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 2: celebration banner appears",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 2: quest title celebrates",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 2: the discovery flash has faded after a few seconds of game time",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 2: music brightens after the sun wakes",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 2: you can still walk while the banner shows",
+      "passed": true
+    },
+    {
+      "section": "H playthrough-restart",
+      "label": "Round 2: restart returns a clean experiment",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": ".brand: contrast 10.89:1, 22px",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "#questTitle: contrast 11.05:1, 22px",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "#objective: contrast 11.05:1, 16px",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "#inventory: contrast 11.05:1, 14px",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "#message: contrast 11.05:1, 16px",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "#action: contrast 8.75:1, 16px",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "#hint: contrast 8.11:1, 14px",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "#help: contrast 11.18:1, 14px",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "#science: contrast 11.18:1, 14px",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "#sound: contrast 11.18:1, 14px",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "#music: contrast 11.18:1, 14px",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": ".map small: contrast 11.05:1, 12px",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "#perf: contrast 6.74:1, 12px",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "No horizontal overflow",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "HUD panels stay on screen (all inside)",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "HUD panels do not overlap (none)",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "Messages are announced politely (aria-live)",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "3D view has a spoken description",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "Every button has a name",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "Tab stays inside the open help dialog (calmToggle → closeModal → calmToggle → closeModal → calmToggle → closeModal)",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "Gentle motion can be turned on",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "Gentle motion keeps reactions small (9 sparkles)",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "Escape opens help from the game",
+      "passed": true
+    },
+    {
+      "section": "I hud desktop",
+      "label": "Escape closes help again",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-small",
+      "label": ".brand: contrast 10.89:1, 15px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-small",
+      "label": "#questTitle: contrast 11.05:1, 18px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-small",
+      "label": "#objective: contrast 11.05:1, 14px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-small",
+      "label": "#inventory: contrast 11.05:1, 12px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-small",
+      "label": "#message: contrast 11.05:1, 14px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-small",
+      "label": "#action: contrast 8.75:1, 14px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-small",
+      "label": "#help: contrast 11.18:1, 12px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-small",
+      "label": "#science: contrast 11.18:1, 12px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-small",
+      "label": "#sound: contrast 11.18:1, 12px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-small",
+      "label": "#music: contrast 11.18:1, 12px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-small",
+      "label": ".map small: contrast 11.05:1, 12px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-small",
+      "label": "#perf: contrast 6.74:1, 12px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-small",
+      "label": "No horizontal overflow",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-small",
+      "label": "HUD panels stay on screen (all inside)",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-small",
+      "label": "HUD panels do not overlap (none)",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-landscape",
+      "label": ".brand: contrast 10.89:1, 16px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-landscape",
+      "label": "#questTitle: contrast 11.05:1, 16px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-landscape",
+      "label": "#objective: contrast 11.05:1, 13px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-landscape",
+      "label": "#inventory: contrast 11.05:1, 12px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-landscape",
+      "label": "#message: contrast 11.05:1, 14px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-landscape",
+      "label": "#action: contrast 8.75:1, 14px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-landscape",
+      "label": "#help: contrast 11.18:1, 13px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-landscape",
+      "label": "#science: contrast 11.18:1, 13px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-landscape",
+      "label": "#sound: contrast 11.18:1, 13px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-landscape",
+      "label": "#music: contrast 11.18:1, 13px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-landscape",
+      "label": ".map small: contrast 11.05:1, 12px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-landscape",
+      "label": "#perf: contrast 6.74:1, 12px",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-landscape",
+      "label": "No horizontal overflow",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-landscape",
+      "label": "HUD panels stay on screen (all inside)",
+      "passed": true
+    },
+    {
+      "section": "I hud phone-landscape",
+      "label": "HUD panels do not overlap (none)",
+      "passed": true
+    },
+    {
+      "section": "J offline-errors",
+      "label": "No network requests outside the file (0)",
+      "passed": true
+    },
+    {
+      "section": "J offline-errors",
+      "label": "No browser JavaScript, console or resource errors (0)",
+      "passed": true
+    },
+    {
+      "section": "K performance",
+      "label": "Game logic costs 0.043 ms per frame (budget 4 ms; a 109 fps frame is 9.2 ms)",
+      "passed": true
+    },
+    {
+      "section": "K performance",
+      "label": "Draw calls stay modest (125)",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "performance": {
+    "endOfPortFps": "Starting 3D…",
+    "hybrid": {
+      "fps": 8.6,
+      "perfText": "4 fps · 125 draws",
+      "updateMsPerFrame": 0.043,
+      "draws": 125,
+      "triangles": 155940
+    },
+    "perplexity": {
+      "fps": 9.9,
+      "perfText": "7 fps · 76 draws",
+      "updateMsPerFrame": 0.037,
+      "draws": 76,
+      "triangles": null
+    },
+    "fpsRatioHybridToPerplexity": 0.87
+  },
+  "limitations": [
+    "Headless Chromium with SwiftShader software WebGL: frame rates here are far below a real GPU and do not predict smoothness on Jason's hardware.",
+    "Audio is checked through the Web Audio graph (context running, notes scheduled, gain levels), not by listening.",
+    "Phones and tablets are emulated in Chromium (touch events, coarse pointer, screen sizes). No real iPhone, iPad, Safari, Firefox, gamepad or screen-reader test."
+  ],
+  "summary": {
+    "passed": 214,
+    "failed": 0,
+    "total": 214
+  }
+}

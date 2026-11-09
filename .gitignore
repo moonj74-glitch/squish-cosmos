@@ -1,3 +1,6 @@
 tools/out/*
 !tools/out/.gitkeep
 node_modules/
+star-nursery-hybrid/qa/*.png
+perplexity-prototype/Squish-Cosmos-Perplexity.html
+perplexity-prototype/qa/*.png

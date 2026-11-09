@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Squish Cosmos · The Little Star Nursery</title>
+<!--
+  Squish Cosmos: Star Nursery hybrid (SC HYBRIDv1).
+  Base game, controls, camera, HUD, map, fusion activity and science text: Perplexity's
+  Star Nursery prototype (perplexity-prototype/index.html), kept as the foundation.
+  Sunset sky, meadow, trees, friends, music and discovery reactions: new code by Claude Code,
+  inspired by the qualities Jason liked in Rosebud's prototype (no Rosebud code or assets used).
+  Joystick, water shader, particle pool and visible chamber repulsion: adapted from Vibe's
+  prototype (benchmark/vibe-20261108, vibe-prototype/src/game.js).
+-->
+<style>
+:root{--ink:#173d4b;--paper:#fffaf0;--mint:#b9f3d4;--coral:#ff987d;--gold:#ffdc81;--lilac:#d9ccff;--text-xs:12px;--text-sm:14px;--text-base:16px;--text-lg:22px;--text-xl:clamp(27px,4vw,42px);--radius-sm:10px;--radius-lg:24px;--font-body:'Trebuchet MS',sans-serif}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#ffd2a8;color:var(--ink);font:var(--text-base)/1.5 var(--font-body)}button{font:700 var(--text-sm) var(--font-body);border:0;border-radius:var(--radius-sm);padding:12px 18px;min-height:44px;color:var(--ink);background:var(--paper);cursor:pointer;box-shadow:0 3px 0 #183e4b30;transition:transform .15s,background .15s}button:hover{background:var(--mint)}button:active{transform:translateY(2px)}button:focus-visible,a:focus-visible{outline:3px solid #174bd3;outline-offset:4px}button:disabled{cursor:default;opacity:.65}h1,h2,p{margin:0 0 12px}h1{font-size:var(--text-xl);line-height:1.1;letter-spacing:-1px}h2{font-size:var(--text-lg)}small,.eyebrow{font-size:var(--text-xs)}.eyebrow{font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}.primary{background:var(--coral)}.mint{background:var(--mint)}.panel{background:#fffaf0f5;border:1px solid #ffffff80;border-radius:var(--radius-lg);box-shadow:0 8px 35px #5a3a6a30}.hidden{display:none!important}
+#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}#hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto}header{position:absolute;top:20px;left:24px;right:24px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.brand{color:var(--ink);background:#fffaf0e8;border-radius:16px;padding:6px 14px;box-shadow:0 3px 14px #5a3a6a25;font-size:var(--text-lg);font-weight:700;line-height:1.25}.brand small{display:block;font-weight:700;font-size:var(--text-xs);letter-spacing:2px;color:#6a4a7a}
+.tools{display:flex;gap:8px}.tools button{padding:10px 14px;display:inline-flex;align-items:center;gap:6px}.tools svg{width:18px;height:18px;flex:none}.tools button[aria-pressed="false"] .on,.tools button[aria-pressed="true"] .off{display:none}
+.quest{position:absolute;left:24px;top:100px;width:285px;padding:20px}.quest h2{font-size:var(--text-lg);margin-bottom:8px}#objective{font-size:var(--text-base)}.steps{display:flex;gap:6px;margin:12px 0}.steps span{height:7px;flex:1;border-radius:5px;background:#e6dcef;transition:background .4s}.steps .done{background:#32836d}#inventory{font-size:var(--text-sm);font-weight:700;padding-top:8px;border-top:1px solid #173d4b20}
+.map{position:absolute;right:24px;top:90px;width:160px;padding:10px;text-align:center}.map svg{width:140px;height:140px;display:block}.map small{font-size:var(--text-xs)}
+#bottom{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;width:min(620px,calc(100% - 40px))}#message{background:#fffaf0f5;border-radius:14px;padding:12px 18px;text-align:center;max-width:580px;box-shadow:0 3px 15px #5a3a6a25}#action{background:var(--gold);min-width:230px;font-size:var(--text-base)}#hint{color:white;font-size:var(--text-sm);text-shadow:0 2px 4px #173d4b;background:#163d53d9;border-radius:8px;padding:5px 10px;text-align:center}#perf{position:absolute;bottom:6px;right:10px;color:#fffaf0;font-size:var(--text-xs);background:#163d53c9;padding:2px 7px;border-radius:4px}
+.overlay{position:fixed;inset:0;background:#4a2e5a40;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}.sheet{width:min(520px,100%);max-height:calc(100dvh - 40px);overflow:auto;padding:32px}.sheet p{font-size:var(--text-base)}.sheet ul{padding-left:20px}.sheet li{margin-bottom:9px}.sheet button{margin-right:6px;margin-top:8px}.big-equation{background:#edf3e6;padding:18px;border-radius:14px;font-size:var(--text-lg);font-weight:700;margin:16px 0}.key{display:inline-block;border:1px solid #173d4b40;border-radius:5px;padding:0 5px;font-weight:700}a{color:#155a7b}#welcome .sheet{margin-left:6vw;margin-right:auto;width:440px}#welcome{background:#4a2e5a20}.subtle{color:#43616b;font-size:var(--text-sm)!important}
+#welcomeSound{margin-left:6px}
+#touch{display:none;position:absolute;bottom:25px;left:12px;pointer-events:auto;flex-direction:column;align-items:center;gap:8px}
+#joy{position:relative;width:116px;height:116px;border-radius:50%;background:#fffaf055;border:3px solid #fffaf0d0;box-shadow:0 4px 16px #5a3a6a30;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:#fffaf0;box-shadow:0 3px 8px #5a3a6a50;pointer-events:none}
+.turnrow{display:flex;gap:5px}.turnrow button{padding:0;width:46px;height:46px;background:#fffaf0dc;touch-action:none}
+body.coarse #touch{display:flex}body.coarse #hint{display:none}body.coarse #bottom{left:auto;right:16px;transform:none;width:min(560px,calc(100% - 190px))}
+#celebrate{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(430px,calc(100% - 24px));padding:22px 24px;text-align:center;pointer-events:auto;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}#celebrate h2{font-size:28px;margin-bottom:6px}#celebrate p{margin-bottom:8px}#celebrate button{margin:4px}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+#flash{position:fixed;inset:0;background:#fff6dc;opacity:0;pointer-events:none;z-index:5}
+.credits{margin-top:14px;padding-top:10px;border-top:1px solid #173d4b20}
+@media(max-width:700px){header{left:12px;right:12px;top:12px;gap:6px}.brand{font-size:15px;padding:5px 10px}.brand small{display:none}.tools{gap:4px}.tools button{font-size:12px;padding:8px 7px}.tools .word{display:none}.tools button.icon{min-width:44px;justify-content:center}.quest{top:75px;left:12px;padding:12px;width:218px}.quest h2{font-size:18px}.quest p{font-size:14px!important}.steps{margin:8px 0}.map{right:12px;top:75px;width:104px;padding:5px}.map svg{width:92px;height:92px}.map small{font-size:12px}.mapword{display:none}#bottom{bottom:25px;left:auto;right:12px;transform:none;width:calc(100% - 185px);gap:6px}body.coarse #bottom{right:12px;width:calc(100% - 185px)}#message{font-size:14px;padding:8px 10px}#hint{font-size:12px}#action{font-size:14px;min-width:0;width:100%;padding:10px}#welcome .sheet{margin:auto;padding:24px}#touch{display:flex;bottom:25px;left:12px}#hint{display:none}.sheet{padding:24px}#inventory{font-size:12px}#perf{font-size:12px;bottom:2px}#celebrate{top:44%;padding:18px}#celebrate h2{font-size:24px}}
+@media(max-height:620px) and (min-width:701px){.quest{top:80px;padding:12px;width:230px}.map{top:75px;width:125px}.map svg{width:103px;height:103px}#bottom{bottom:12px}.sheet{padding:22px}}
+@media(max-height:520px) and (min-width:701px){header{top:8px;left:12px;right:12px}.brand{font-size:16px;padding:4px 10px}.brand small{display:none}.tools{gap:5px}.tools button{padding:8px 10px;font-size:13px}.tools .word{display:none}.tools button.icon{min-width:44px;justify-content:center}.quest{top:62px;left:12px;width:232px;padding:10px 12px}.quest .eyebrow{display:none}.quest h2{font-size:16px;margin-bottom:4px}.quest p{font-size:13px!important;line-height:1.35;margin-bottom:4px}.steps{margin:6px 0}#inventory{font-size:12px;padding-top:5px}.map{top:62px;right:12px;width:96px;padding:5px}.map svg{width:84px;height:84px}.map small{font-size:12px}.mapword{display:none}#bottom,body.coarse #bottom{left:258px;right:12px;bottom:10px;transform:none;width:auto;gap:6px}#message{font-size:14px;padding:7px 12px}#action{min-width:200px;padding:9px 14px;font-size:14px}#hint{display:none}#touch{bottom:10px;left:12px;gap:6px}#joy{width:88px;height:88px}#knob{width:40px;height:40px;margin:-20px 0 0 -20px}.turnrow button{width:44px;height:44px}#celebrate{top:50%;padding:12px 16px}#celebrate h2{font-size:20px}#celebrate p{font-size:14px;margin-bottom:4px}#celebrate .eyebrow{display:none}}
+@media(max-height:420px) and (min-width:701px){#touch{flex-direction:row;align-items:flex-end}.quest p{line-height:1.3}}
+@media(prefers-reduced-motion:reduce){button{transition:none}#celebrate{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="world" tabindex="0" aria-label="3D star nursery meadow. Move with W A S D, turn with arrow keys, and press E to interact."></canvas>
+<div id="flash" aria-hidden="true"></div>
+<main id="hud">
+<header><div class="brand">Squish Cosmos<small>THE LITTLE STAR NURSERY</small></div><nav class="tools" aria-label="Game tools"><button id="help">Controls</button><button id="science">Science</button><button id="music" class="icon" aria-pressed="true" aria-label="Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3v11.6A3.5 3.5 0 1 0 11 18V8h7V3z"/><path class="off" stroke="currentColor" stroke-width="2.4" d="M3 3l18 18"/></svg><span class="word">Music <span class="on">on</span><span class="off">off</span></span></button><button id="sound" class="icon" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9z"/><path class="on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/><path class="off" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M15 9l6 6M21 9l-6 6"/></svg><span class="word">Sound <span class="on">on</span><span class="off">off</span></span></button></nav></header>
+<section class="quest panel" aria-label="Your discovery"><div class="eyebrow">A little experiment</div><h2 id="questTitle">Help a star shine</h2><p id="objective">Find four pink H nuclei. Carry them into the golden chamber, one at a time.</p><div class="steps" aria-label="Discovery progress"><span></span><span></span><span></span><span></span></div><div id="inventory">Chamber: 0 / 4 H · Hands: empty</div></section>
+<aside class="map panel" aria-label="Map of the nursery"><svg viewBox="-17 -17 34 34" role="img" aria-label="Top is north. Chamber in the center, heat on the left, squeeze on the right."><circle r="16" fill="#cfe9c4"/><path d="M-13 0H13M0-13V13" stroke="#fffaf0" stroke-width="2"/><circle r="2.6" fill="#efb749"/><circle cx="-5" r="1.1" fill="#d96d48"/><circle cx="5" r="1.1" fill="#377c9f"/><circle cy="-10" r="1.5" fill="#3d8f6e"/><g id="mapTokens" fill="#ca4d74"></g><path id="mapPlayer" d="M0 -1.1L.8 1L-.8 1Z" fill="#183d4b"/></svg><small><span class="mapword">Nursery </span>map · N ↑</small></aside>
+<div id="touch" aria-label="Touch controls"><div id="joy" role="application" aria-label="Movement joystick. Hold and drag to walk."><div id="knob"></div></div><div class="turnrow"><button data-key="ArrowLeft" aria-label="Turn camera left">↶</button><button data-key="Space" aria-label="Hop">Hop</button><button data-key="ArrowRight" aria-label="Turn camera right">↷</button></div></div>
+<div id="bottom"><div id="message" role="status" aria-live="polite">A tiny star is waiting for your first discovery.</div><button id="action">Explore the nursery</button><div id="hint">W A S D move · ← → turn · drag to look · E interact · Space hop · M sound</div></div>
+<section id="celebrate" class="panel hidden" role="status" aria-live="polite"><div class="eyebrow">Discovery complete</div><h2>A star is born!</h2><p>Four hydrogen nuclei became one helium nucleus. The energy released woke your little sun.</p><div><button id="keepExploring" class="mint">Keep exploring</button><button id="openScience">What did I discover?</button><button id="playAgain">Play again</button></div></section>
+<output id="perf" aria-label="Performance">Starting 3D…</output>
+</main>
+<section id="welcome" class="overlay" aria-label="Welcome"><div class="sheet panel"><div class="eyebrow">Made of stardust. Powered by you.</div><h1>Small squishes.<br>Big star energy.</h1><p>Meet Pip, your soft little explorer, and Pip’s meadow friends. Gather hydrogen, experiment with a star’s core, and bring a sleeping sun to life.</p><p><span class="key">W A S D</span> move · <span class="key">← →</span> turn<br><span class="key">E</span> pick up / use · <span class="key">Space</span> hop<br>Or use the joystick and the yellow action button.</p><p class="subtle">No timer. No lost lives. Every experiment teaches you something.</p><button id="start" class="primary">Let’s make a little sunshine</button><button id="welcomeSound" aria-pressed="true">Music and sounds: on</button><p id="loadingError" class="subtle"></p></div></section>
+<section id="modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="sheet panel"><h2 id="modalTitle" tabindex="-1"></h2><div id="modalBody"></div><button id="closeModal" class="mint">Back to exploring</button><button id="reset" class="hidden">New experiment</button></div></section>
+<script src="../squish-cosmos-site/play/three.min.js"></script>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+let renderer;
+try {
+ if(!window.THREE) throw new Error('The included 3D library did not load.');
+ renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true,alpha:false});
+} catch(error) {$('loadingError').textContent='3D could not start. Try opening this file in an up-to-date Chrome, Edge, or Firefox with hardware acceleration enabled. '+error.message;$('start').disabled=true;return;}
+// ---- Sunset palette (Rosebud-inspired qualities, original values) ----
+const SKY_TOP=0xb3a1e6,SKY_MID=0xf6b9c9,HORIZON=0xffd2a8;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(HORIZON);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(HORIZON,42,105);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,180);
+const hemi=new THREE.HemisphereLight(0xfff0e6,0x8f7fb8,2.1);scene.add(hemi);
+const sunlight=new THREE.DirectionalLight(0xffe0c4,2.4);sunlight.position.set(-8,15,9);scene.add(sunlight);
+const fill=new THREE.DirectionalLight(0xcdb8ff,1.2);fill.position.set(8,7,-10);scene.add(fill);
+const sphereGeo=new THREE.SphereGeometry(1,20,14),sphereLo=new THREE.SphereGeometry(1,10,7);
+const materials={};
+function mat(color,emissive=0){const k=color+','+emissive;return materials[k]||(materials[k]=new THREE.MeshLambertMaterial({color,emissive,emissiveIntensity:.3}));}
+function ball(parent,x,y,z,r,color,sx=1,sy=1,sz=1){const m=new THREE.Mesh(r<.16?sphereLo:sphereGeo,mat(color));m.position.set(x,y,z);m.scale.set(r*sx,r*sy,r*sz);parent.add(m);return m;}
+function cylinder(parent,x,y,z,r,h,color,r2=r){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r2,h,72),mat(color));m.position.set(x,y,z);parent.add(m);return m;}
+function ring(parent,x,y,z,r,color,tube=.075){const m=new THREE.Mesh(new THREE.TorusGeometry(r,tube,10,96),mat(color));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);parent.add(m);return m;}
+function label(text,x,y,z,color='#173d4b',size=2.8){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#fffaf0';g.beginPath();g.roundRect(4,10,504,108,32);g.fill();g.fillStyle=color;g.font='bold 42px Trebuchet MS,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,66);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:true}));m.scale.set(size,size/4,1);m.position.set(x,y,z);scene.add(m);return m;}
+function canvasTexture(size,draw){const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+const glowTex=canvasTexture(128,(g,s)=>{const r=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);r.addColorStop(0,'rgba(255,248,214,1)');r.addColorStop(.35,'rgba(255,214,130,.6)');r.addColorStop(1,'rgba(255,190,120,0)');g.fillStyle=r;g.fillRect(0,0,s,s);});
+const heartTex=canvasTexture(64,(g)=>{g.fillStyle='#ff7fa3';g.beginPath();g.moveTo(32,54);g.bezierCurveTo(4,36,6,10,22,10);g.bezierCurveTo(28,10,32,15,32,20);g.bezierCurveTo(32,15,36,10,42,10);g.bezierCurveTo(58,10,60,36,32,54);g.fill();g.fillStyle='#ffd1de';g.beginPath();g.arc(23,21,4,0,7);g.fill();});
+function glow(parent,x,y,z,size,opacity=1){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,opacity}));s.scale.set(size,size,1);s.position.set(x,y,z);parent.add(s);return s;}
+// ---- Peach and lilac sunset sky dome with a low sun (follows the camera) ----
+const skyU={top:{value:new THREE.Color(SKY_TOP)},mid:{value:new THREE.Color(SKY_MID)},low:{value:new THREE.Color(HORIZON)},glow:{value:0}};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(150,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyU,
+ vertexShader:'varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+ fragmentShader:'uniform vec3 top;uniform vec3 mid;uniform vec3 low;uniform float glow;varying vec3 vDir;void main(){vec3 d=normalize(vDir);float h=d.y;vec3 c=mix(mid,top,smoothstep(0.08,0.62,h));c=mix(low,c,smoothstep(-0.02,0.2,h));float s=max(dot(d,normalize(vec3(-0.5,0.07,-0.86))),0.0);c+=vec3(1.0,0.78,0.52)*(pow(s,14.0)*(0.42+glow*0.35)+smoothstep(0.9986,0.9991,s)*0.55);gl_FragColor=vec4(c,1.0);\n#include <colorspace_fragment>\n}'}));
+sky.renderOrder=-1;scene.add(sky);
+// ---- Procedural sea under the floating island (adapted from Vibe's water shader, recolored) ----
+const waterU={uTime:{value:0},c1:{value:new THREE.Color(0xa58fd8)},c2:{value:new THREE.Color(0xffc9b0)},fogC:{value:new THREE.Color(HORIZON)}};
+const water=new THREE.Mesh(new THREE.PlaneGeometry(300,300,40,40),new THREE.ShaderMaterial({uniforms:waterU,
+ vertexShader:'varying vec2 vUv;varying float vDist;uniform float uTime;void main(){vUv=uv;vec3 p=position;p.z+=sin(p.x*0.07+uTime*1.1)*0.45+cos(p.y*0.09+uTime*0.8)*0.45;vec4 w=modelMatrix*vec4(p,1.0);vDist=length(w.xz-cameraPosition.xz);gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:'varying vec2 vUv;varying float vDist;uniform vec3 c1;uniform vec3 c2;uniform vec3 fogC;uniform float uTime;void main(){float w=sin(vUv.x*150.0+uTime*1.4)*sin(vUv.y*120.0+uTime*1.0);vec3 c=mix(c1,c2,0.5+0.3*w);c=mix(c,fogC,smoothstep(35.0,115.0,vDist));gl_FragColor=vec4(c,1.0);\n#include <colorspace_fragment>\n}'}));
+water.rotation.x=-Math.PI/2;water.position.y=-7;scene.add(water);
+// An open, smooth island: no invisible maze walls, pits, or exploration penalties.
+cylinder(scene,0,-.65,0,16,1.25,0xa9dc90,15.4);ring(scene,0,.015,0,15.55,0xffe0a6,.16);
+cylinder(scene,0,-1.8,0,13,1.2,0xd9a88f,9);cylinder(scene,0,-3.2,0,8.8,1.7,0xb59ad0,3.5);
+const pathmat=mat(0xfbecd6);
+for(const angle of [0,Math.PI/2]){const path=new THREE.Mesh(new THREE.BoxGeometry(2.4,.04,27),pathmat);path.rotation.y=angle;path.position.y=.015;scene.add(path);}
+for(let i=0;i<12;i++){const a=i*Math.PI/6;ring(scene,Math.sin(a)*12,.035,Math.cos(a)*12,.22,0xfffaf0,.045);}
+// Twilight stars high in the lilac sky, all procedural and offline.
+const starCoords=[];let seed=7421;function random(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646;}
+for(let i=0;i<420;i++){const a=random()*Math.PI*2,r=80+random()*40,y=38+random()*60;starCoords.push(Math.sin(a)*r,y,Math.cos(a)*r);}
+const starsGeo=new THREE.BufferGeometry();starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starCoords,3));const starPts=new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xfffaf0,size:.28,sizeAttenuation:true,fog:false,transparent:true,opacity:.75}));scene.add(starPts);
+ball(scene,-28,12,-33,7,0xffc49e);const planetRing=ring(scene,-28,12,-33,10,0xf7e0b1,.25);planetRing.rotation.x=.9;planetRing.rotation.z=.25;
+ball(scene,27,5,-43,5.5,0xc4b2ef);
+// Soft sunset clouds (one instanced draw).
+{const cloudMat=new THREE.MeshLambertMaterial({color:0xfff1f1,emissive:0xf2b6c6,emissiveIntensity:.55,fog:false});const parts=[];
+ for(let i=0;i<10;i++){const a=i/10*Math.PI*2+random()*.4,r=78+random()*22,y=14+random()*16,cx=Math.sin(a)*r,cz=Math.cos(a)*r;for(let j=0;j<5;j++){const s=3.2+random()*3;parts.push([cx+(j-2)*3.6+random()*1.5,y+random()*1.8,cz+random()*2,s*1.35,s*.62,s]);}}
+ const clouds=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,8),cloudMat,parts.length);const m4=new THREE.Matrix4(),q=new THREE.Quaternion();parts.forEach((p,i)=>{m4.compose(new THREE.Vector3(p[0],p[1],p[2]),q,new THREE.Vector3(p[3],p[4],p[5]));clouds.setMatrixAt(i,m4);});scene.add(clouds);}
+// Rounded, colorful trees and soft bushes frame the meadow without blocking it.
+// Trees between the camera and Pip dissolve with a soft screen-door fade, so they never hide the player.
+const occU={uPlayer:{value:new THREE.Vector3()}};const treeMats={};
+function treeMat(color){if(treeMats[color])return treeMats[color];const m=new THREE.MeshLambertMaterial({color});m.onBeforeCompile=s=>{s.uniforms.uPlayer=occU.uPlayer;s.vertexShader='varying vec3 vOccW;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 occW=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\noccW=instanceMatrix*occW;\n#endif\nvOccW=(modelMatrix*occW).xyz;');s.fragmentShader='uniform vec3 uPlayer;varying vec3 vOccW;\n'+s.fragmentShader.replace('void main() {','void main() {\nvec3 occAB=uPlayer-cameraPosition;vec3 occAP=vOccW-cameraPosition;float occT=clamp(dot(occAP,occAB)/dot(occAB,occAB),0.0,1.0);float occD=length(occAP-occAB*occT);float occF=smoothstep(1.9,1.0,occD)*smoothstep(0.97,0.85,occT);vec2 occP=mod(floor(gl_FragCoord.xy),4.0);float occN=(mod(occP.x+occP.y*2.0,4.0)*4.0+mod(occP.x*3.0+occP.y,4.0))/16.0;if(occN<occF*0.85)discard;');};return treeMats[color]=m;}
+function treeBall(x,y,z,r,c,sx=1,sy=1,sz=1){const m=new THREE.Mesh(r<.16?sphereLo:sphereGeo,treeMat(c));m.position.set(x,y,z);m.scale.set(r*sx,r*sy,r*sz);scene.add(m);return m;}
+const trunkGeo=new THREE.CylinderGeometry(.15,.24,1.4,10);trunkGeo.translate(0,.7,0);
+const canopy=[0xffb3c7,0xffcc9a,0xc9b3f0,0x9fdcb8,0xffe08f];
+function tree(x,z,s,ci){const t=new THREE.Mesh(trunkGeo,treeMat(0xb98563));t.position.set(x,0,z);t.scale.setScalar(s);t.userData.batch=true;scene.add(t);const c=canopy[ci%canopy.length];treeBall(x,1.85*s,z,.95*s,c);treeBall(x-.55*s,1.55*s,z+.2*s,.62*s,c);treeBall(x+.5*s,1.6*s,z-.15*s,.66*s,c);treeBall(x+.1*s,2.45*s,z+.05*s,.55*s,c);}
+for(let i=0;i<23;i++){const a=i*2.4,r=13.5+random()*.8,x=Math.sin(a)*r,z=Math.cos(a)*r;const na=((a%(Math.PI/2))+Math.PI/2)%(Math.PI/2);const nearPath=na<.2||na>Math.PI/2-.2;const nearSun=Math.hypot(x,z+10)<4.2,nearStartView=z>9&&Math.abs(x)<9;
+ if(i%2===0&&!nearPath&&!nearSun&&!nearStartView)tree(x,z,.9+random()*.35,i);else{treeBall(x,.32,z,.55,0x86c77a,1.3,.75,1);treeBall(x+.35,.42,z+.1,.38,0x9ad58a);for(let j=0;j<3;j++)treeBall(x+(j-1)*.32,.72,z+.25,.11,[0xff9fb8,0xfff2a6,0xd2b8ff][(i+j)%3]);}}
+// Meadow flowers and grass tufts: instanced, with a gentle GPU sway (calm mode stops it).
+const swayU={uTime:{value:0},uSway:{value:1}};
+function swayMaterial(params){const m=new THREE.MeshLambertMaterial(params);m.onBeforeCompile=s=>{s.uniforms.uTime=swayU.uTime;s.uniforms.uSway=swayU.uSway;s.vertexShader='uniform float uTime;uniform float uSway;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat swPh=instanceMatrix[3].x*0.8+instanceMatrix[3].z*0.6;\ntransformed.x+=sin(uTime*1.7+swPh)*0.16*uSway*max(position.y,0.0);\ntransformed.z+=cos(uTime*1.3+swPh)*0.09*uSway*max(position.y,0.0);\n#endif');};return m;}
+const keepClear=[[0,0,3.4],[-5,0,1.7],[5,0,1.7],[-5,5,1.3],[5,5,1.3],[-7,-5,1.3],[7,-5,1.3],[0,-10,2.6],[0,10,1.4]];
+function meadowSpot(){for(let t=0;t<40;t++){const a=random()*Math.PI*2,r=2+Math.sqrt(random())*12.6,x=Math.sin(a)*r,z=Math.cos(a)*r;if(Math.abs(x)<1.55||Math.abs(z)<1.55)continue;if(keepClear.some(([cx,cz,cr])=>Math.hypot(x-cx,z-cz)<cr))continue;return[x,z];}return null;}
+{const N=240,stemGeo=new THREE.CylinderGeometry(.018,.026,.36,5);stemGeo.translate(0,.18,0);const headGeo=new THREE.SphereGeometry(.12,8,5);headGeo.scale(1,.55,1);headGeo.translate(0,.37,0);const dotGeo=new THREE.SphereGeometry(.05,8,5);dotGeo.translate(0,.41,0);
+ const stems=new THREE.InstancedMesh(stemGeo,swayMaterial({color:0x5fae5f}),N),heads=new THREE.InstancedMesh(headGeo,swayMaterial({color:0xffffff}),N),dots=new THREE.InstancedMesh(dotGeo,swayMaterial({color:0xffd266}),N);
+ const petals=[0xff9fb8,0xffd27f,0xc8a8ff,0xfffaf0,0xffb38a,0xff8fa8],m4=new THREE.Matrix4(),q=new THREE.Quaternion(),c=new THREE.Color();let n=0;
+ for(let i=0;i<N;i++){const p=meadowSpot();if(!p)continue;const s=.8+random()*.6;m4.compose(new THREE.Vector3(p[0],0,p[1]),q,new THREE.Vector3(s,s,s));stems.setMatrixAt(n,m4);heads.setMatrixAt(n,m4);dots.setMatrixAt(n,m4);heads.setColorAt(n,c.setHex(petals[Math.floor(random()*petals.length)]));n++;}
+ for(const im of[stems,heads,dots]){im.count=n;scene.add(im);}heads.instanceColor.needsUpdate=true;
+ const T=130,tufts=new THREE.InstancedMesh(new THREE.SphereGeometry(1,9,5),swayMaterial({color:0xffffff}),T);let k=0;for(let i=0;i<T;i++){const p=meadowSpot();if(!p)continue;const s=.14+random()*.13;m4.compose(new THREE.Vector3(p[0],.02,p[1]),q,new THREE.Vector3(s*1.5,s*.9,s*1.2));tufts.setMatrixAt(k,m4);tufts.setColorAt(k,c.setHex(random()<.5?0x8fd07a:0x7cc06c));k++;}tufts.count=k;tufts.instanceColor.needsUpdate=true;scene.add(tufts);}
+// Batch the static toy scenery: one draw per geometry and color instead of per pebble.
+const sceneryBatches=new Map();
+for(const obj of [...scene.children])if(obj.isMesh&&!obj.isInstancedMesh&&(obj.geometry===sphereGeo||obj.geometry===sphereLo||obj.userData.batch)){const key=obj.geometry.uuid+obj.material.uuid;const batch=sceneryBatches.get(key)||{geometry:obj.geometry,material:obj.material,matrices:[]};obj.updateMatrix();batch.matrices.push(obj.matrix.clone());sceneryBatches.set(key,batch);scene.remove(obj);}
+for(const {geometry,material,matrices} of sceneryBatches.values()){const instances=new THREE.InstancedMesh(geometry,material,matrices.length);matrices.forEach((m,i)=>instances.setMatrixAt(i,m));scene.add(instances);}
+// Central fusion chamber. Wide rim and open approach from every direction.
+const core=new THREE.Group();scene.add(core);
+cylinder(core,0,.15,0,2.5,.3,0xd3b36a);cylinder(core,0,.34,0,2.23,.1,0xffedb8);
+const coreRing=ring(core,0,.5,0,2.25,0xffc875,.12);
+const arch=new THREE.Mesh(new THREE.TorusGeometry(2.35,.12,12,96,Math.PI),mat(0xffd788));arch.position.y=.5;core.add(arch);
+label('THE STAR CHAMBER',0,4,0,'#5c4725',3.5);
+const slotLocations=[[-.7,-.7],[.7,-.7],[-.7,.7],[.7,.7]];
+for(const [x,z] of slotLocations)ring(core,x,.42,z,.43,0xbc9360,.035);
+const coreGlow=glow(core,0,1.3,0,.1,0);
+function squish(parent,color,r=.6,cheeks=false){const g=new THREE.Group();const body=ball(g,0,r*.9,0,r,color,1,.93,.9);const e1=ball(g,-r*.29,r*1.05,r*.8,r*.09,0x183d4b),e2=ball(g,r*.29,r*1.05,r*.8,r*.09,0x183d4b);ball(g,0,r*.78,r*.85,r*.065,0x183d4b,1,.5,.45);if(cheeks){ball(g,-r*.5,r*.86,r*.7,r*.12,0xff9fae,1,.6,.5);ball(g,r*.5,r*.86,r*.7,r*.12,0xff9fae,1,.6,.5);}g.userData={body,eyes:[e1,e2],eyeScale:r*.09};parent.add(g);return g;}
+const avatar=squish(scene,0xb3f0cf,.62,true);const earL=ball(avatar,-.35,1.15,0,.22,0xb3f0cf,.7,1.5,.7),earR=ball(avatar,.35,1.15,0,.22,0xb3f0cf,.7,1.5,.7);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.7,40),new THREE.MeshBasicMaterial({color:0x5b4a6e,transparent:true,opacity:.2,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.07;scene.add(shadow);
+const nuclei=[];const spawn=[[-5,5],[5,5],[-7,-5],[7,-5]];
+spawn.forEach(([x,z],i)=>{const mesh=squish(scene,0xff9bb2,.47);mesh.position.set(x,.3,z);const sign=label('H',x,2.1,z,'#9d3652',.85);ring(scene,x,.05,z,.85,0xffe1db,.065);nuclei.push({id:i,x,z,mesh,sign,state:'free',plop:0});});
+const heat={x:-5,z:0,on:false},density={x:5,z:0,on:false};
+function makeConsole(c,title,color){const g=new THREE.Group();g.position.set(c.x,0,c.z);scene.add(g);cylinder(g,0,.25,0,1,.5,0xa8b8c8);ball(g,0,.8,0,.76,color,1,.55,1);c.knob=ball(g,0,1.3,0,.26,0xfffaf0);c.label=label(title,c.x,2.4,c.z,'#173d4b',2.65);return g;}
+makeConsole(heat,'HEAT: COOL',0xffa374);makeConsole(density,'SQUEEZE: LOOSE',0x83c8df);
+const beacon=new THREE.Group();beacon.position.z=-10;scene.add(beacon);cylinder(beacon,0,.2,0,1.8,.4,0x9fcfa8);const sun=squish(beacon,0xe3d3a4,1.15);sun.position.y=.4;const rays=[];
+for(let i=0;i<12;i++){const a=i*Math.PI/6,m=ball(beacon,Math.sin(a)*1.8,1.6+Math.cos(a)*1.8,0,.2,0xffd378,1,1.7,1);m.rotation.z=-a;m.visible=false;rays.push(m);}
+const sunHalo=glow(beacon,0,1.7,-.3,.1,0);
+let sunLabel=label('THE SLEEPING SUN',0,4.1,-10,'#4c663c',3.1);
+const helium=new THREE.Group();helium.position.y=1.4;core.add(helium);for(let i=0;i<4;i++){ball(helium,(i%2-.5)*.7,Math.floor(i/2)*.65,(i%2-.5)*.12,.45,i<2?0xff9bb2:0x89badf);}helium.visible=false;
+const motes=[];const motePositions=[[-3,-4],[0,-6],[3,-8]];
+for(const [x,z]of motePositions){const g=new THREE.Group();g.position.set(x,.9,z);ball(g,0,0,0,.32,0xffe489);const halo=ring(g,0,0,0,.5,0xffefb6,.035);halo.rotation.x=0;glow(g,0,0,0,1.6,.8);g.visible=false;scene.add(g);motes.push({x,z,mesh:g,collected:false});}
+// ---- Soft particles for discoveries (pool idea adapted from Vibe; round, fading sprites) ----
+const P={max:480,head:0,alive:0};P.pos=new Float32Array(P.max*3);P.col=new Float32Array(P.max*3);P.vel=new Float32Array(P.max*3);P.life=new Float32Array(P.max);P.alpha=new Float32Array(P.max);P.size=new Float32Array(P.max);P.base=new Float32Array(P.max);P.grav=new Float32Array(P.max);
+for(let i=0;i<P.max;i++)P.pos[i*3+1]=-999;
+const pointU={uScale:{value:600}};
+const pointMat=new THREE.ShaderMaterial({uniforms:pointU,transparent:true,depthWrite:false,
+ vertexShader:'attribute vec3 pcolor;attribute float alpha;attribute float psize;varying vec3 vC;varying float vA;uniform float uScale;void main(){vC=pcolor;vA=alpha;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=psize*uScale/max(-mv.z,0.1);gl_Position=projectionMatrix*mv;}',
+ fragmentShader:'varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-0.5);float a=smoothstep(0.5,0.12,d)*vA;if(a<0.01)discard;gl_FragColor=vec4(vC+vec3(0.25)*smoothstep(0.25,0.0,d),a);\n#include <colorspace_fragment>\n}'});
+const pGeo=new THREE.BufferGeometry();pGeo.setAttribute('position',new THREE.BufferAttribute(P.pos,3));pGeo.setAttribute('pcolor',new THREE.BufferAttribute(P.col,3));pGeo.setAttribute('alpha',new THREE.BufferAttribute(P.alpha,1));pGeo.setAttribute('psize',new THREE.BufferAttribute(P.size,1));
+const sparkles=new THREE.Points(pGeo,pointMat);sparkles.frustumCulled=false;scene.add(sparkles);
+const tmpColor=new THREE.Color();
+function burst(x,y,z,color,n,speed,up=1.5,size=.3,gravity=3){if(state.calm){n=Math.ceil(n*.4);speed*=.6;}const colors=Array.isArray(color)?color:[color];for(let i=0;i<n;i++){const k=P.head;P.head=(P.head+1)%P.max;P.pos[k*3]=x;P.pos[k*3+1]=y;P.pos[k*3+2]=z;const a=Math.random()*Math.PI*2,e=(Math.random()-.25)*Math.PI*.5,sp=speed*(.45+Math.random()*.75);P.vel[k*3]=Math.cos(a)*Math.cos(e)*sp;P.vel[k*3+1]=Math.sin(e)*sp+up;P.vel[k*3+2]=Math.sin(a)*Math.cos(e)*sp;tmpColor.setHex(colors[i%colors.length]);P.col[k*3]=tmpColor.r;P.col[k*3+1]=tmpColor.g;P.col[k*3+2]=tmpColor.b;P.life[k]=1;P.base[k]=size*(.7+Math.random()*.6);P.grav[k]=gravity;}pGeo.attributes.pcolor.needsUpdate=true;}
+function updateParticles(dt){let alive=0;for(let k=0;k<P.max;k++){if(P.life[k]<=0){if(P.alpha[k]!==0){P.alpha[k]=0;P.pos[k*3+1]=-999;}continue;}P.life[k]-=dt*.75;if(P.life[k]<=0){P.alpha[k]=0;P.pos[k*3+1]=-999;continue;}alive++;P.vel[k*3+1]-=dt*P.grav[k];P.vel[k*3]*=1-dt*.8;P.vel[k*3+2]*=1-dt*.8;P.pos[k*3]+=P.vel[k*3]*dt;P.pos[k*3+1]+=P.vel[k*3+1]*dt;P.pos[k*3+2]+=P.vel[k*3+2]*dt;P.alpha[k]=Math.min(1,P.life[k]*2.2);P.size[k]=P.base[k]*(.6+P.life[k]*.6);}
+ if(alive||P.alive){pGeo.attributes.position.needsUpdate=true;pGeo.attributes.alpha.needsUpdate=true;pGeo.attributes.psize.needsUpdate=true;}P.alive=alive;}
+// Drifting sunset fireflies (one small point cloud).
+const FF=34,ffPos=new Float32Array(FF*3),ffCol=new Float32Array(FF*3),ffA=new Float32Array(FF),ffS=new Float32Array(FF),ffSeed=[];
+for(let i=0;i<FF;i++){const a=random()*Math.PI*2,r=3+random()*11;ffSeed.push([Math.sin(a)*r,Math.cos(a)*r,random()*6.28,.6+random()*1.4]);tmpColor.setHex(random()<.6?0xfff0a0:0xffc2d6);ffCol.set([tmpColor.r,tmpColor.g,tmpColor.b],i*3);ffS[i]=.16+random()*.1;}
+const ffGeo=new THREE.BufferGeometry();ffGeo.setAttribute('position',new THREE.BufferAttribute(ffPos,3));ffGeo.setAttribute('pcolor',new THREE.BufferAttribute(ffCol,3));ffGeo.setAttribute('alpha',new THREE.BufferAttribute(ffA,1));ffGeo.setAttribute('psize',new THREE.BufferAttribute(ffS,1));
+const fireflies=new THREE.Points(ffGeo,pointMat);fireflies.frustumCulled=false;scene.add(fireflies);
+const shock=new THREE.Mesh(new THREE.TorusGeometry(1,.09,8,48),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0,depthWrite:false}));shock.rotation.x=-Math.PI/2;shock.position.y=1.3;scene.add(shock);
+// ---- Pip's meadow friends: gentle wanderers who notice you and cheer for discoveries ----
+const friends=[];
+function friend(name,build,x,z){const g=new THREE.Group();const parts=build(g);g.position.set(x,0,z);scene.add(g);const sh=new THREE.Mesh(shadow.geometry,shadow.material);sh.rotation.x=-Math.PI/2;sh.scale.setScalar(.6);sh.position.y=.06;scene.add(sh);const heart=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex,transparent:true,depthWrite:false,opacity:0}));heart.scale.set(.5,.5,1);scene.add(heart);const f={name,g,parts,sh,heart,x,z,tx:x,tz:z,wait:1+random()*2,phase:random()*6,cheer:0,greet:0,heartT:0,face:0};friends.push(f);return f;}
+function eyesOn(g,y,z,sep,r=.05){return[ball(g,-sep,y,z,r,0x183d4b),ball(g,sep,y,z,r,0x183d4b)];}
+friend('Bun',g=>{const c=0xffc4a3;ball(g,0,.4,0,.42,c,1,.9,.95);const ears=[ball(g,-.15,.92,-.02,.09,c,1,3,.8),ball(g,.15,.92,-.02,.09,c,1,3,.8)];ears[0].rotation.z=.18;ears[1].rotation.z=-.18;ball(g,-.15,.95,.04,.05,0xffa0b4,1,2.4,.5);ball(g,.15,.95,.04,.05,0xffa0b4,1,2.4,.5);const eyes=eyesOn(g,.48,.36,.14);ball(g,-.24,.38,.32,.06,0xff9fae,1,.6,.5);ball(g,.24,.38,.32,.06,0xff9fae,1,.6,.5);ball(g,0,.32,-.4,.11,0xfffaf0);return{ears,eyes};},-9,3);
+friend('Dot',g=>{const c=0xcdb6ff;ball(g,0,.38,0,.38,c,1,.95,.95);ball(g,0,.86,0,.03,0x9b84d6,1,5,1);const tip=ball(g,0,1.05,0,.1,0xffd56b);const eyes=eyesOn(g,.46,.32,.13);ball(g,-.22,.36,.3,.06,0xff9fae,1,.6,.5);ball(g,.22,.36,.3,.06,0xff9fae,1,.6,.5);return{ears:[tip],eyes};},8,8);
+friend('Sunny',g=>{const c=0xffe48a;ball(g,0,.36,0,.38,c,1,.88,.95);ball(g,0,.76,0,.08,c,1,1.7,1);ball(g,0,.38,.37,.07,0xffa451,1,.7,1.2);const wings=[ball(g,-.37,.38,0,.1,0xffd36b,.6,1.3,1),ball(g,.37,.38,0,.1,0xffd36b,.6,1.3,1)];const eyes=eyesOn(g,.48,.33,.13);return{ears:wings,eyes};},9,-2);
+function newTarget(f){for(let t=0;t<20;t++){const a=random()*Math.PI*2,r=4.2+random()*8.4,x=Math.sin(a)*r,z=Math.cos(a)*r;if(Math.hypot(x,z+10)<2.8)continue;if(nuclei.some(n=>n.state==='free'&&Math.hypot(x-n.x,z-n.z)<1.8))continue;if(Math.hypot(x-heat.x,z)<1.8||Math.hypot(x-density.x,z)<1.8)continue;f.tx=x;f.tz=z;return;}}
+function cheerFriends(seconds=2.2,hearts=true){for(const f of friends){f.cheer=seconds;if(hearts)f.heartT=1.4;}}
+let pipJoy=0,blinkT=2.5,blinkDur=0;
+function updateFriends(dt){
+ for(const f of friends){const dp=Math.hypot(state.x-f.x,state.z-f.z);let hop=0,speed=0;
+  if(f.cheer>0){f.cheer-=dt;hop=Math.abs(Math.sin(elapsed*8+f.phase))*.42;f.face=Math.atan2(state.x-f.x,state.z-f.z);}
+  else if(dp<2.6&&state.mode!=='welcome'){if(f.greet<=0){f.greet=6;f.heartT=1.1;}f.face=Math.atan2(state.x-f.x,state.z-f.z);hop=Math.abs(Math.sin(elapsed*3+f.phase))*.08;}
+  else{const dx=f.tx-f.x,dz=f.tz-f.z,d=Math.hypot(dx,dz);if(d<.2){f.wait-=dt;if(f.wait<=0){newTarget(f);f.wait=1.5+random()*3;}}else{speed=1;const st=Math.min(d,.95*dt);f.x+=dx/d*st;f.z+=dz/d*st;f.face=Math.atan2(dx,dz);hop=Math.abs(Math.sin(elapsed*6.5+f.phase))*.16;}}
+  if(f.greet>0&&dp>4)f.greet-=dt;
+  if(dp<1.05&&dp>.001){f.x+=(f.x-state.x)/dp*(1.05-dp);f.z+=(f.z-state.z)/dp*(1.05-dp);}
+  const cr=Math.hypot(f.x,f.z);if(cr<3.1&&cr>.001){f.x*=3.1/cr;f.z*=3.1/cr;}if(cr>13.6){f.x*=13.6/cr;f.z*=13.6/cr;}
+  if(state.calm)hop*=.3;
+  let dr=f.face-f.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));f.g.rotation.y+=dr*Math.min(1,dt*6);
+  f.g.position.set(f.x,hop,f.z);const sq=hop>0?Math.sin(elapsed*(speed?13:8)+f.phase)*.04:0;f.g.scale.set(1+sq,1-sq,1+sq);f.sh.position.set(f.x,.06,f.z);
+  f.parts.ears.forEach((e,i)=>{e.rotation.x=state.calm?0:Math.sin(elapsed*(f.cheer>0?14:3)+i+f.phase)*.18;});
+  const bl=((elapsed+f.phase*3)%4.2)<.13?.15:1;f.parts.eyes.forEach(e=>e.scale.y=.05*bl);
+  if(f.heartT>0){f.heartT-=dt;}const ha=Math.max(0,Math.min(1,f.heartT*2));f.heart.material.opacity=ha;f.heart.visible=ha>0;f.heart.position.set(f.x,1.35+hop+(1.4-Math.max(f.heartT,0))*.35,f.z);}
+}
+// ---- Music and gentle sound effects: generated live with Web Audio, fully offline ----
+const AU={ctx:null,master:null,music:null,sfx:null,notes:0,next:0,beat:0,timer:null,mood:0};
+let sound=true,musicOn=true;
+function audioCtx(){if(AU.ctx)return AU.ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;try{const c=new AC();AU.ctx=c;const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;comp.connect(c.destination);AU.master=c.createGain();AU.master.gain.value=sound?.85:0;AU.master.connect(comp);
+ const delay=c.createDelay(1.5);delay.delayTime.value=.46;const fb=c.createGain();fb.gain.value=.34;const tone=c.createBiquadFilter();tone.type='lowpass';tone.frequency.value=1700;delay.connect(tone);tone.connect(fb);fb.connect(delay);const wet=c.createGain();wet.gain.value=.4;tone.connect(wet);wet.connect(AU.master);
+ AU.music=c.createGain();AU.music.gain.value=musicOn?.6:0;AU.music.connect(AU.master);AU.music.connect(delay);AU.sfx=c.createGain();AU.sfx.gain.value=.9;AU.sfx.connect(AU.master);const send=c.createGain();send.gain.value=.25;AU.sfx.connect(send);send.connect(delay);}catch(e){AU.ctx=null;sound=false;}return AU.ctx;}
+const midi=n=>440*Math.pow(2,(n-69)/12);
+function voice(dest,freq,when,dur,vol,type='sine',attack=.01,glideTo=0){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,when);if(glideTo)o.frequency.exponentialRampToValueAtTime(glideTo,when+dur*.8);g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(vol,when+attack);g.gain.exponentialRampToValueAtTime(.0001,when+dur);o.connect(g);g.connect(dest);o.start(when);o.stop(when+dur+.05);}
+function bell(freq,delay=0,dur=.9,vol=.1){const c=AU.ctx;if(!c||!sound)return;const t=c.currentTime+.01+delay;voice(AU.sfx,freq,t,dur,vol);voice(AU.sfx,freq*2.01,t,dur*.5,vol*.28);voice(AU.sfx,freq*3,t,dur*.25,vol*.1);}
+function chime(freq=440){bell(freq);}
+const SFX={
+ pickup(){bell(784,0,.5,.1);bell(1175,.09,.7,.09);},
+ place(){if(!AU.ctx||!sound)return;const t=AU.ctx.currentTime+.01;voice(AU.sfx,190,t,.22,.16,'sine',.005,110);bell(988,.06,.6,.08);},
+ on(){bell(659,0,.4,.08);bell(880,.07,.5,.08);},off(){bell(659,0,.4,.08);bell(494,.07,.5,.07);},
+ bounce(){if(!AU.ctx||!sound)return;const t=AU.ctx.currentTime+.01;voice(AU.sfx,330,t,.32,.12,'triangle',.005,160);voice(AU.sfx,300,t+.22,.3,.09,'triangle',.005,150);},
+ soft(){bell(523,0,.6,.07);},
+ hop(){if(!AU.ctx||!sound)return;voice(AU.sfx,520,AU.ctx.currentTime+.01,.14,.035,'sine',.005,780);},
+ fusionStart(){[523,659,784,988,1175,1319].forEach((f,i)=>bell(f,i*.16,1.1,.06));},
+ fusionDone(){[349,440,523,698,880].forEach((f,i)=>bell(f,i*.08,2.2,.08));},
+ mote(n){bell([880,1047,1319][Math.max(0,Math.min(2,n-1))],0,.9,.1);},
+ complete(){[523,659,784,1047,1319,1568].forEach((f,i)=>bell(f,i*.13,1.6,.085));bell(349,0,3,.06);bell(262,.02,3,.05);}
+};
+function sfx(kind,arg){try{audioCtx();SFX[kind]&&SFX[kind](arg);}catch(e){}}
+// Warm progressions in F major. The second, brighter one plays after the sun wakes.
+const PROG=[[[53,57,60,64],[41]],[[57,60,64,67],[45]],[[58,62,65,69],[46]],[[55,60,62,67],[48]]];
+const PROG_BRIGHT=[[[53,57,60,64,67],[41]],[[52,55,60,64],[48]],[[50,53,57,60],[50]],[[58,62,65,69],[46]],[[55,60,64,67],[48]]];
+const PENTA=[65,67,69,72,74,77,79,81];let melodyIdx=3;
+function scheduleBeat(when){const c=AU.ctx,beatLen=60/68;const prog=AU.mood>=2?PROG_BRIGHT:PROG;const bar=Math.floor(AU.beat/4),beatInBar=AU.beat%4,chord=prog[bar%prog.length];
+ if(beatInBar===0){for(const n of chord[0]){voice(AU.music,midi(n),when,beatLen*4.6,.026,'triangle',1.1);voice(AU.music,midi(n)*1.004,when,beatLen*4.6,.018,'sine',1.3);AU.notes+=2;}voice(AU.music,midi(chord[1][0]),when,beatLen*3.2,.07,'sine',.08);AU.notes++;}
+ if(beatInBar===2){voice(AU.music,midi(chord[1][0]+12),when,beatLen*1.6,.035,'sine',.05);AU.notes++;}
+ const pMel=AU.mood>=2?.8:AU.mood>=1?.68:.55;
+ if(Math.random()<pMel){melodyIdx=Math.max(0,Math.min(PENTA.length-1,melodyIdx+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)]));const off=Math.random()<.35?beatLen*.5:0;const f=midi(PENTA[melodyIdx]);voice(AU.music,f,when+off,1.5,.045,'sine',.008);voice(AU.music,f*2,when+off,.6,.012,'sine',.008);AU.notes++;}
+ if(AU.mood>=1&&Math.random()<.3){voice(AU.music,midi(PENTA[Math.floor(Math.random()*PENTA.length)]+12),when+beatLen*.75,.9,.018,'sine',.005);AU.notes++;}
+ AU.beat++;}
+function musicPump(){const c=AU.ctx;if(!c||!sound||!musicOn||state.mode==='welcome'||c.state!=='running')return;const beatLen=60/68;if(AU.next<c.currentTime)AU.next=c.currentTime+.08;while(AU.next<c.currentTime+.6){scheduleBeat(AU.next);AU.next+=beatLen;}}
+function startMusicClock(){if(!AU.timer)AU.timer=setInterval(musicPump,120);}
+function applyAudio(){const c=AU.ctx;if(c){const t=c.currentTime;AU.master.gain.cancelScheduledValues(t);AU.master.gain.setTargetAtTime(sound?.85:0,t,.06);AU.music.gain.cancelScheduledValues(t);AU.music.gain.setTargetAtTime(musicOn?.6:0,t,.25);if(sound&&c.state==='suspended'&&!document.hidden)c.resume();}
+ for(const [id,on,word] of [['sound',sound,'Sound'],['music',musicOn,'Music']]){$(id).setAttribute('aria-pressed',String(on));$(id).setAttribute('aria-label',`${word} ${on?'on':'off'}`);}
+ $('welcomeSound').setAttribute('aria-pressed',String(sound));$('welcomeSound').textContent=`Music and sounds: ${sound?'on':'off'}`;}
+document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.hidden)AU.ctx.suspend();else if(sound)AU.ctx.resume();});
+// ---- Game state and the original interaction rules ----
+const keys=new Set(),state={mode:'welcome',x:0,z:10,y:0,vy:0,yaw:0,pitch:.58,carrying:null,loaded:0,attempted:false,fusionTime:0,fused:false,energy:0,complete:false,paused:false,calm:matchMedia('(prefers-reduced-motion: reduce)').matches};
+const joy={x:0,y:0,id:null};
+let elapsed=0,feedbackUntil=0,nearest=null,lastFocus=null,trial=null,flashOn=false,celebrated=false,sunWake=0,fireworks=[];
+const dist=(x,z)=>Math.hypot(state.x-x,state.z-z);
+function tell(text,seconds=6){$('message').textContent=text;feedbackUntil=elapsed+seconds;}
+let flashLevel=0,celebrateIn=0;function flash(strength=.55){if(state.calm)return;flashLevel=strength;$('flash').style.opacity=String(strength);}
+function setConsole(c,isHeat){c.on=!c.on;c.knob.position.y=c.on?1.65:1.3;scene.remove(c.label);c.label.material.map.dispose();c.label.material.dispose();c.label=label(isHeat?(c.on?'HEAT: STAR-HOT':'HEAT: COOL'):(c.on?'SQUEEZE: DENSE':'SQUEEZE: LOOSE'),c.x,2.4,c.z,'#173d4b',2.9);tell(isHeat?(c.on?'Hotter nuclei move faster. Now try the chamber!':'A cooler core makes fusion much less likely.'):(c.on?'A denser core brings nuclei close together more often.':'A loose core gives nuclei fewer chances to meet.'));sfx(c.on?'on':'off');burst(c.x,1.5,c.z,isHeat?[0xffa374,0xffd27f]:[0x83c8df,0xc8a8ff],c.on?18:8,2.2,1.6,.24);}
+function nearestObject(){const targets=[];for(const n of nuclei)if(n.state==='free'&&state.carrying===null)targets.push({type:'nucleus',data:n,d:dist(n.x,n.z),label:'Pick up hydrogen H'});targets.push({type:'core',d:Math.max(0,dist(0,0)-1.2),label:state.carrying!==null?'Place H in the chamber':state.fused?'Look at your helium':'Try the star chamber'});if(!state.fused&&state.mode!=='fusing'){targets.push({type:'heat',d:dist(heat.x,heat.z),label:heat.on?'Cool the core':'Make the core star-hot'},{type:'density',d:dist(density.x,density.z),label:density.on?'Loosen the core':'Squeeze the core'});}targets.sort((a,b)=>a.d-b.d);return targets[0]?.d<2.15?targets[0]:null;}
+function interact(target=nearest){if(state.mode==='welcome'||state.paused||state.mode==='fusing')return;if(!target){tell('Walk up to a pink H, a console, or the golden chamber.');return;}
+ if(target.type==='nucleus'){const n=target.data;state.carrying=n.id;n.state='carried';n.sign.visible=false;tell('A hydrogen nucleus has one proton. Carry this H to the golden chamber.');sfx('pickup');burst(n.x,.9,n.z,[0xff9bb2,0xffd1de,0xfffaf0],22,2.6,1.8,.26);pipJoy=.5;}
+ if(target.type==='heat')setConsole(heat,true);
+ if(target.type==='density')setConsole(density,false);
+ if(target.type==='core'){
+  if(state.carrying!==null){const n=nuclei[state.carrying];n.state='loaded';n.slot=state.loaded;const [x,z]=slotLocations[state.loaded];n.mesh.position.set(x,.5,z);n.plop=1;state.loaded++;state.carrying=null;tell(state.loaded===4?'Four H are ready. Try the chamber and see what happens.':`${state.loaded} H in the chamber. Find ${4-state.loaded} more.`);sfx('place');burst(x,.9,z,[0xffd27f,0xfffaf0],16,2,1.6,.24);pipJoy=.5;if(state.loaded===4)cheerFriends(1.6);}
+  else if(state.fused){tell('You made helium: two protons and two neutrons. Follow the golden energy lights toward the sleeping sun.');sfx('soft');}
+  else if(state.loaded<4){tell('Our model needs four hydrogen nuclei in the chamber. Nothing is used up when you try.');sfx('soft');}
+  else {state.attempted=true;if(!heat.on||!density.on){tell(!heat.on?'They bounce apart! Positive protons repel. Try raising the heat at the coral console.':'Hot, but too spread out! Try the blue SQUEEZE console to make the core denser.',9);sfx('bounce');trial={kind:heat.on?'loose':'cold',t:0};burst(0,1,0,heat.on?[0xffa374,0xffd27f]:[0x9fc8ff,0xd9ccff],20,3.2,1.2,.22);}else{state.mode='fusing';state.fusionTime=0;tell('A sped-up model: many nuclear reactions turn hydrogen into helium, not one four-way collision.',10);sfx('fusionStart');}}
+ }
+ updateUI();
+}
+function release(){if(state.carrying===null||state.paused)return;const n=nuclei[state.carrying];n.state='free';n.x=state.x+Math.sin(state.yaw)*1.1;n.z=state.z+Math.cos(state.yaw)*1.1;n.sign.position.set(n.x,2.1,n.z);n.sign.visible=true;state.carrying=null;tell('Set down safely. You can pick it up again.');sfx('soft');updateUI();}
+function finishFusion(){state.mode='explore';state.fused=true;helium.visible=true;nuclei.forEach(n=>{n.mesh.visible=false;n.sign.visible=false;n.state='fused';});motes.forEach(m=>m.mesh.visible=true);tell('Helium! Two protons became neutrons along the reaction chain. Some mass became energy. Walk through the three golden lights!',12);sfx('fusionDone');AU.mood=Math.max(AU.mood,1);
+ burst(0,1.4,0,[0xffd27f,0xff9bb2,0x89badf,0xfffaf0,0xc8a8ff],90,6,2.4,.34,2.4);shock.material.opacity=.9;shock.scale.setScalar(1);flash(.5);cheerFriends(2.6);pipJoy=.7;}
+function complete(){state.complete=true;sun.userData.body.material=mat(0xffd36b,0xffb72d);rays.forEach(r=>r.visible=true);scene.remove(sunLabel);sunLabel.material.map.dispose();sunLabel.material.dispose();sunLabel=label('YOUR LITTLE SUN',0,4.1,-10,'#4c663c',3.1);tell('You helped a little sun shine! Open Science to see what your experiment discovered.',30);sfx('complete');$('questTitle').textContent='A star is born!';
+ AU.mood=2;sunWake=.0001;cheerFriends(4);pipJoy=.8;flash(.6);fireworks=[.2,.7,1.2,1.8,2.5,3.3];if(!celebrated){celebrated=true;celebrateIn=2.4;}}
+function updateUI(){const stages=[state.loaded===4,state.attempted,state.fused,state.complete];document.querySelectorAll('.steps span').forEach((el,i)=>el.classList.toggle('done',stages[i]));$('inventory').textContent=state.fused?`Made: 1 helium nucleus · Energy: ${state.energy} / 3`:`Chamber: ${state.loaded} / 4 H · Hands: ${state.carrying===null?'empty':'1 H'}`;let objective;
+ if(state.complete)objective='You discovered hydrogen → helium + energy. Keep exploring, or open Science for a new experiment.';
+ else if(state.fused)objective='Follow and touch the three golden energy lights toward the sleeping sun.';
+ else if(state.mode==='fusing')objective='Watch the nucleus change. Real fusion happens through a chain of reactions.';
+ else if(state.loaded<4)objective='Find four pink H nuclei. Carry them into the golden chamber, one at a time.';
+ else if(!state.attempted)objective='What will happen? Try the chamber with E. Your hydrogen stays safe.';
+ else objective='Experiment with HEAT and SQUEEZE, then try the chamber again.';
+ if($('objective').textContent!==objective)$('objective').textContent=objective;
+ nearest=nearestObject();const act=state.mode==='fusing'?'Fusion in progress…':nearest?`E · ${nearest.label}`:state.carrying!==null?'Carry H to the chamber':'Walk closer to explore';if($('action').textContent!==act)$('action').textContent=act;
+ $('action').disabled=state.mode==='fusing';
+ const tokens=nuclei.filter(n=>n.state==='free').map(n=>`<circle cx="${n.x}" cy="${n.z}" r=".65"/>`).join('');if(tokens!==lastTokens){$('mapTokens').innerHTML=tokens;lastTokens=tokens;}
+ $('mapPlayer').setAttribute('transform',`translate(${state.x} ${state.z}) rotate(${-state.yaw*180/Math.PI})`);
+}
+let lastTokens=null;
+function showModal(title,html,canReset=false){lastFocus=document.activeElement;state.paused=true;keys.clear();resetJoy();$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').classList.remove('hidden');$('reset').classList.toggle('hidden',!canReset);$('modal').querySelector('.sheet').scrollTop=0;$('modalTitle').focus({preventScroll:true});}
+function closeModal(){state.paused=false;$('modal').classList.add('hidden');(lastFocus&&document.contains(lastFocus)&&!lastFocus.closest('.hidden')?lastFocus:$('world')).focus();}
+const scienceHTML=`<p>Your discovery is a model of how stars such as the Sun get their energy. It is not a recipe for making fusion at home.</p><div class="big-equation">4 hydrogen nuclei →<br>1 helium-4 nucleus + energy</div><p><b>What changed?</b> Ordinary hydrogen nuclei are single protons. Helium-4 has two protons and two neutrons. In the Sun’s proton–proton chain, weak reactions turn two protons into neutrons. Positrons and neutrinos are also produced.</p><p><b>Why heat and squeeze?</b> Hot nuclei move faster; high density makes encounters more frequent. Positive charges repel. Quantum tunneling lets some nuclei get close enough to fuse. There is no magic on/off threshold.</p><p><b>Why did they bounce?</b> When the chamber is cool or loose, the game shows the nuclei springing apart. That stands for the electric push between positive charges. In a real star, most close approaches end this way too; only a tiny fraction fuse.</p><p><b>Where does the energy come from?</b> The products have less total rest mass than the starting material. That difference appears as energy, including light and particle motion. Neutrinos carry some away.</p><p><b>What did the game simplify?</b> Real fusion uses several reactions and intermediate nuclei, not four hydrogen nuclei colliding at once. Our switches, seconds, colors, sizes, and three collectible energy lights are teaching tools. Stars have no consoles. Light takes a very long time to work its way out of the Sun; this walk is not to scale. The sunset meadow, the sea, and Pip’s friends are storybook scenery, not the inside of a star.</p><p class="subtle">Read more: <a href="https://imagine.gsfc.nasa.gov/science/objects/stars1.html" target="_blank" rel="noopener">NASA: Stars</a> · <a href="https://www.energy.gov/science/doe-explainsnuclear-fusion-reactions" target="_blank" rel="noopener">DOE: Nuclear fusion reactions</a></p>`;
+function begin(){state.mode='explore';$('welcome').classList.add('hidden');$('world').focus();tell('Hello, Pip! The pink H nuclei are marked on your map. Walk close and press E.');if(sound){audioCtx();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();}startMusicClock();applyAudio();cheerFriends(1.2,false);}
+$('start').onclick=begin;
+$('welcomeSound').onclick=()=>{sound=!sound;musicOn=sound;applyAudio();};
+$('help').onclick=()=>showModal('A small guide to exploring',`<p><b>Move:</b> W A S D. Up/down arrows also move forward/back. Hold Shift to scoot faster.</p><p><b>Look:</b> drag the 3D view, or use left/right arrows to turn. Scroll to adjust camera distance. No mouse capture is needed.</p><p><b>Use:</b> walk close and press E, click the object, or press the yellow action button. Carry one H at a time. Press X to set it down safely.</p><p><b>Hop:</b> Space. <b>Pause/help:</b> Escape. <b>Sound on/off:</b> M, or the buttons at the top. On touchscreens, hold and drag the round joystick to walk, use the turn buttons, and drag the view to look.</p><p>Read the current objective at top left. The map shows you and any uncollected hydrogen. The gold ring is the star chamber. No timer, no score penalty, and you cannot fall off.</p><button id="calmToggle" aria-pressed="${state.calm}">${state.calm?'Gentle motion on':'Gentle motion off'}</button><p class="subtle credits">Made by combining three test builds: Perplexity’s Star Nursery (the game, controls and science), a sunset look and friendly characters inspired by Rosebud’s, and Vibe’s joystick, water and sparkle ideas.</p>`);
+$('science').onclick=()=>showModal('What makes a star shine?',scienceHTML,true);
+$('modalBody').onclick=e=>{if(e.target.id==='calmToggle'){state.calm=!state.calm;e.target.textContent=state.calm?'Gentle motion on':'Gentle motion off';e.target.setAttribute('aria-pressed',String(state.calm));}};
+$('closeModal').onclick=closeModal;
+$('sound').onclick=()=>{sound=!sound;if(sound)audioCtx();applyAudio();if(sound)chime();};
+$('music').onclick=()=>{musicOn=!musicOn;if(musicOn&&!sound)sound=true;if(sound)audioCtx();applyAudio();};
+$('reset').onclick=()=>{location.reload();};
+$('playAgain').onclick=()=>{location.reload();};
+$('keepExploring').onclick=()=>{$('celebrate').classList.add('hidden');$('world').focus();};
+$('openScience').onclick=()=>{$('celebrate').classList.add('hidden');$('science').click();};
+$('action').onclick=()=>{interact();$('world').focus();};
+window.addEventListener('keydown',e=>{if(e.code==='Escape'){if(!$('modal').classList.contains('hidden'))closeModal();else if(state.mode!=='welcome')$('help').click();return;}if(state.paused){if(e.code==='Tab'){const focusable=[...$('modal').querySelectorAll('button:not(.hidden),a')];const first=focusable[0],last=focusable.at(-1);if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault();}else if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault();}}return;}if(e.target.tagName==='BUTTON')return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD'].includes(e.code))e.preventDefault();if(!e.repeat&&e.code==='KeyE')interact();if(!e.repeat&&e.code==='KeyX')release();if(!e.repeat&&e.code==='KeyM'&&state.mode!=='welcome')$('sound').click();keys.add(e.code);});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',()=>{keys.clear();resetJoy();});document.addEventListener('visibilitychange',()=>{keys.clear();resetJoy();});
+for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys.delete(b.dataset.key));}
+// Analog joystick (adapted from Vibe): one finger owns it; release always recenters.
+const joyEl=$('joy'),knobEl=$('knob');
+function resetJoy(){joy.x=0;joy.y=0;joy.id=null;knobEl.style.transform='';}
+function joyMove(e){const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width/2;let dx=e.clientX-cx,dy=e.clientY-cy;const m=Math.hypot(dx,dy);if(m>max){dx*=max/m;dy*=max/m;}knobEl.style.transform=`translate(${dx}px,${dy}px)`;const mag=Math.min(1,m/max),dz=.14;const k=mag<dz?0:(mag-dz)/(1-dz)/(mag||1);joy.x=dx/max*k;joy.y=dy/max*k;}
+joyEl.addEventListener('pointerdown',e=>{if(state.paused||state.mode==='welcome'||joy.id!==null)return;e.preventDefault();joy.id=e.pointerId;joyEl.setPointerCapture(e.pointerId);joyMove(e);});
+joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e);});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])joyEl.addEventListener(ev,e=>{if(e.pointerId===joy.id)resetJoy();});
+if(matchMedia('(pointer: coarse)').matches)document.body.classList.add('coarse');
+let drag=null,zoom=13;
+$('world').addEventListener('pointerdown',e=>{if(state.paused||state.mode==='welcome')return;drag={x:e.clientX,y:e.clientY,total:0};$('world').setPointerCapture(e.pointerId);$('world').focus();});
+$('world').addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;state.yaw-=dx*.006;state.pitch=THREE.MathUtils.clamp(state.pitch+dy*.004,.32,1.04);drag.total+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;});
+$('world').addEventListener('pointerup',e=>{if(drag&&drag.total<7){const rc=new THREE.Raycaster();rc.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);const targets=nuclei.filter(n=>n.state==='free').map(n=>({obj:n.mesh,type:'nucleus',data:n,d:dist(n.x,n.z)}));targets.push({obj:core,type:'core',d:Math.max(0,dist(0,0)-1.2)},{obj:heat.knob.parent,type:'heat',d:dist(-5,0)},{obj:density.knob.parent,type:'density',d:dist(5,0)});const hits=rc.intersectObjects(targets.map(t=>t.obj),true);if(hits.length){let o=hits[0].object;const t=targets.find(t=>{for(let p=o;p;p=p.parent)if(p===t.obj)return true;return false;});if(t){if(t.d<2.15)interact(t);else tell('That looks interesting! Walk closer to use it.');}}}drag=null;});
+$('world').addEventListener('pointercancel',()=>drag=null);
+$('world').addEventListener('wheel',e=>{e.preventDefault();zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.01,8,19);},{passive:false});
+const cameraTarget=new THREE.Vector3(),cameraGoal=new THREE.Vector3();
+function update(dt){
+ elapsed+=dt;
+ const joyMag=Math.hypot(joy.x,joy.y);
+ if(state.mode!=='welcome'&&!state.paused){
+  if(keys.has('ArrowLeft'))state.yaw+=dt*1.7;if(keys.has('ArrowRight'))state.yaw-=dt*1.7;
+  let f=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-joy.y,r=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0)+joy.x;
+  const len=Math.hypot(f,r),speed=keys.has('ShiftLeft')||keys.has('ShiftRight')?7:4.4;
+  if(len>.001){if(len>1){f/=len;r/=len;}state.x+=(r*Math.cos(state.yaw)-f*Math.sin(state.yaw))*speed*dt;state.z+=(-f*Math.cos(state.yaw)-r*Math.sin(state.yaw))*speed*dt;avatar.rotation.y=Math.atan2(r*Math.cos(state.yaw)-f*Math.sin(state.yaw),-f*Math.cos(state.yaw)-r*Math.sin(state.yaw));}
+  const radius=Math.hypot(state.x,state.z);if(radius>14.8){state.x*=14.8/radius;state.z*=14.8/radius;}
+  if(keys.has('Space')&&state.y===0){state.vy=5;sfx('hop');}state.vy-=12*dt;state.y+=state.vy*dt;if(state.y<0){state.y=0;state.vy=0;}
+  if(state.mode==='fusing'){state.fusionTime+=dt;if(state.fusionTime>3&&state.fusionTime<6)tell('Along the chain, two protons become neutrons. Energy and other particles are released.',3);if(Math.random()<dt*14)burst((Math.random()-.5)*2,1+Math.random(),(Math.random()-.5)*2,[0xffd27f,0xfffaf0,0xff9bb2],2,1.2,.6,.18,0);if(state.fusionTime>=7)finishFusion();}
+  if(state.fused)for(const m of motes)if(!m.collected&&dist(m.x,m.z)<1.25){m.collected=true;m.mesh.visible=false;state.energy++;tell(`${state.energy} / 3 energy lights collected. Follow the gold trail!`);sfx('mote',state.energy);burst(m.x,1,m.z,[0xffe489,0xfffaf0,0xffc2d6],26,3,2,.28);pipJoy=.5;if(state.energy===3)complete();}
+  updateFriends(dt);
+ }
+ // Pip: walking squash, blinking, ear wiggle and a happy hop after each discovery.
+ const moving=keys.has('KeyW')||keys.has('KeyA')||keys.has('KeyS')||keys.has('KeyD')||joyMag>.05;
+ if(pipJoy>0)pipJoy=Math.max(0,pipJoy-dt);const joyHop=state.calm?0:Math.sin(Math.min(1,pipJoy/.5)*Math.PI)*.45*(pipJoy>0?1:0);
+ avatar.position.set(state.x,state.y+.08+joyHop,state.z);
+ const squash=state.calm?0:Math.sin(elapsed*(moving?14:3))*(moving?.045:.018);avatar.scale.set(1-squash,1+squash,1-squash);shadow.position.x=state.x;shadow.position.z=state.z;
+ blinkT-=dt;if(blinkT<=0){blinkDur=.13;blinkT=2.4+Math.random()*3;}if(blinkDur>0)blinkDur-=dt;const eyeY=avatar.userData.eyeScale*(blinkDur>0?.12:1);avatar.userData.eyes.forEach(e=>e.scale.y=eyeY);
+ const earSwing=state.calm?0:(moving?Math.sin(elapsed*14)*.16:Math.sin(elapsed*1.8)*.05)+(pipJoy>0?Math.sin(elapsed*24)*.2:0);earL.rotation.z=.12+earSwing;earR.rotation.z=-.12-earSwing;
+ // Chamber nuclei show the conditions: faster jiggle when hot, closer together when squeezed, and a bounce on a failed try.
+ if(trial){trial.t+=dt;if(trial.t>1.3)trial=null;}
+ for(const n of nuclei){if(n.state==='free'){n.mesh.position.set(n.x,.25+(state.calm?0:Math.sin(elapsed*2+n.id)*.12),n.z);}if(n.state==='carried'){n.mesh.position.set(state.x,state.y+1.9+joyHop,state.z);n.mesh.rotation.y=avatar.rotation.y;n.mesh.rotation.z=state.calm?0:Math.sin(elapsed*(moving?9:2.5))*.08;}
+  if(n.state==='loaded'&&state.mode!=='fusing'){const [sx,sz]=slotLocations[n.slot];const spread=density.on?.62:1,amp=(heat.on?.08:.025)*(state.calm?.3:1),freq=heat.on?17:3;let out=0;if(trial){const k=trial.t/1.3;out=Math.sin(Math.min(1,k)*Math.PI)*(trial.kind==='cold'?.9:.55)*(1-k*.4);}const len=Math.hypot(sx,sz);const px=sx*spread+sx/len*out,pz=sz*spread+sz/len*out;n.mesh.position.set(px+Math.sin(elapsed*freq+n.id*1.7)*amp,.5+Math.abs(Math.sin(elapsed*freq*.7+n.id))*amp,pz+Math.cos(elapsed*freq*1.1+n.id)*amp);n.mesh.rotation.z=0;}
+  if(n.plop>0){n.plop=Math.max(0,n.plop-dt*2.5);const s=1+Math.sin(n.plop*Math.PI)*.25;n.mesh.scale.set(s,2-s,s);}else n.mesh.scale.set(1,1,1);
+  if(n.state==='loaded'&&state.mode==='fusing'){const a=n.id*Math.PI/2+state.fusionTime*1.3,rad=Math.max(.35,1.1-state.fusionTime*.11);n.mesh.position.set(Math.cos(a)*rad,1+Math.sin(state.fusionTime*2+n.id)*.25,Math.sin(a)*rad);if(state.fusionTime>3&&n.id>1)n.mesh.children[0].material=mat(0x89badf);}}
+ const cg=state.mode==='fusing'?Math.min(1,state.fusionTime/6):state.fused?.55:0;coreGlow.material.opacity=cg*(.75+(state.calm?0:Math.sin(elapsed*5)*.15));coreGlow.scale.setScalar(.1+cg*4.2);
+ if(shock.material.opacity>0){shock.material.opacity=Math.max(0,shock.material.opacity-dt*.9);shock.scale.multiplyScalar(1+dt*2.4);}
+ helium.rotation.y=state.calm?0:elapsed*.5;
+ motes.forEach((m,i)=>{m.mesh.position.y=1+(state.calm?0:Math.sin(elapsed*2+i)*.15);m.mesh.rotation.y=elapsed;if(m.mesh.visible&&!state.calm&&Math.random()<dt*4)burst(m.x,1,m.z,0xffe489,1,.5,.6,.16,0);});
+ if(state.complete&&!state.calm){sun.rotation.z=Math.sin(elapsed)*.08;rays.forEach((r,i)=>r.scale.y=.34*(1+Math.sin(elapsed*3+i)*.1));}
+ if(sunWake>0&&sunWake<1){sunWake=Math.min(1,sunWake+dt/2.2);skyU.glow.value=sunWake;hemi.intensity=2.1+sunWake*.35;sunHalo.material.opacity=sunWake*.9;sunHalo.scale.setScalar(.1+sunWake*7);}
+ if(fireworks.length){for(let i=fireworks.length-1;i>=0;i--){fireworks[i]-=dt;if(fireworks[i]<=0){fireworks.splice(i,1);burst((Math.random()-.5)*7,5+Math.random()*2.5,-10+(Math.random()-.5)*3,[[0xff9fb8,0xffd27f],[0xc8a8ff,0xfffaf0],[0x9fdcb8,0xffe489]][Math.floor(Math.random()*3)],46,4.5,.5,.3,1.6);}}}
+ if(celebrateIn>0){celebrateIn-=dt;if(celebrateIn<=0)$('celebrate').classList.remove('hidden');}
+ if(flashLevel>0){flashLevel=Math.max(0,flashLevel-dt*.55);$('flash').style.opacity=flashLevel.toFixed(3);}
+ updateParticles(dt);
+ for(let i=0;i<FF;i++){const s=ffSeed[i],t=elapsed*.35*s[3]+s[2];ffPos[i*3]=s[0]+Math.sin(t)*1.4;ffPos[i*3+1]=.7+Math.sin(t*1.7)*.45+s[3]*.4;ffPos[i*3+2]=s[1]+Math.cos(t*.8)*1.4;ffA[i]=.35+.45*Math.max(0,Math.sin(elapsed*1.6*s[3]+s[2]*3));}ffGeo.attributes.position.needsUpdate=true;ffGeo.attributes.alpha.needsUpdate=true;
+ swayU.uTime.value=elapsed;swayU.uSway.value=state.calm?0:1;waterU.uTime.value=state.calm?0:elapsed;
+ cameraTarget.set(state.x,1.1,state.z);const d=zoom;cameraGoal.set(state.x+Math.sin(state.yaw)*d*Math.cos(state.pitch),1.1+Math.sin(state.pitch)*d,state.z+Math.cos(state.yaw)*d*Math.cos(state.pitch));camera.position.lerp(cameraGoal,1-Math.exp(-dt*10));camera.lookAt(cameraTarget);sky.position.copy(camera.position);occU.uPlayer.value.set(state.x,state.y+.7,state.z);
+ if(elapsed>feedbackUntil&&state.mode!=='welcome'){const text=state.complete?'A little sunshine, thanks to hydrogen. Keep exploring!':state.fused?'Walk through the golden lights. They lead toward the sleeping sun.':nearest?nearest.label+'. Press E or use the yellow button.':'Pink H nuclei are on your map. The golden chamber is in the center.';if($('message').textContent!==text)$('message').textContent=text;}
+ updateUI();
+}
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();pointU.uScale.value=innerHeight*renderer.getPixelRatio()/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));}window.addEventListener('resize',resize);resize();
+camera.position.set(0,9,22);
+let last=performance.now(),frames=0,measure=last,lastFps=0;
+function frame(now){const dt=Math.min((now-last)/1000,.04);last=now;update(dt);renderer.render(scene,camera);frames++;if(now-measure>=1000){lastFps=Math.round(frames*1000/(now-measure));$('perf').textContent=`${lastFps} fps · ${renderer.info.render.calls} draws`;frames=0;measure=now;}requestAnimationFrame(frame);}requestAnimationFrame(frame);
+applyAudio();
+window.render_game_to_text=()=>JSON.stringify({coordinateSystem:'x east, z south; origin chamber; ground y=0',mode:state.mode,paused:state.paused,player:{x:+state.x.toFixed(2),z:+state.z.toFixed(2),y:+state.y.toFixed(2),cameraYaw:+state.yaw.toFixed(3)},camera:{x:+camera.position.x.toFixed(3),y:+camera.position.y.toFixed(3),z:+camera.position.z.toFixed(3)},carrying:state.carrying,loaded:state.loaded,heat:heat.on,dense:density.on,attempted:state.attempted,fused:state.fused,energy:state.energy,complete:state.complete,nuclei:nuclei.map(n=>({id:n.id,x:n.x,z:n.z,state:n.state})),motes:motes.map(m=>({x:m.x,z:m.z,collected:m.collected})),near:nearest?.type||null,objective:$('objective').textContent,message:$('message').textContent,sound,music:musicOn,calm:state.calm,celebrating:!$('celebrate').classList.contains('hidden'),friends:friends.map(f=>({name:f.name,x:+f.x.toFixed(2),z:+f.z.toFixed(2),cheering:f.cheer>0})),particles:P.alive,trial:trial?.kind||null});
+window.hybrid_project=(x,y,z)=>{const v=new THREE.Vector3(x,y,z).project(camera);return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight,visible:v.z<1};};
+window.advanceTime=ms=>{for(let i=0;i<Math.max(1,Math.round(ms/16.667));i++)update(1/60);renderer.render(scene,camera);};
+window.hybrid_debug=()=>({fps:lastFps,draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,audio:AU.ctx?{state:AU.ctx.state,time:+AU.ctx.currentTime.toFixed(2),notes:AU.notes,master:+AU.master.gain.value.toFixed(3),music:+AU.music.gain.value.toFixed(3),mood:AU.mood}:null,joy:{x:+joy.x.toFixed(3),y:+joy.y.toFixed(3)}});
+})();
+</script>
+</body>
+</html>
