@@ -5,6 +5,7 @@
 // Every lesson in the Atlas is opened and compared with the fixture. Chromium emulation only: not Safari or a real phone.
 const { chromium, devices } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
 const path = require('path'), fs = require('fs'), http = require('http'), { execFileSync } = require('child_process');
+const NST = JSON.parse(fs.readFileSync(path.join(__dirname, 'world-stations.json'), 'utf8')).stations.length;
 const ROOT = path.resolve(__dirname, '../prototype/world'), SHOTS = path.join(ROOT, 'screenshots');
 const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'v7-content.json'), 'utf8'));
 const LES = Object.fromEntries(FIX.lessons.map((l) => [l.id, l])), QB = Object.fromEntries(FIX.bank.map((q) => [q.id, q]));
@@ -49,8 +50,8 @@ async function nextQ(pg, tap) { if (tap) await pg.tap('#lxBox [data-lx=qnext]');
     const ps = await pg.evaluate(() => __w.POSTS.map((p) => ({ id: p.s.lesson, world: p.W.name, x: p.s.x, z: p.s.z, clash: p.W.items.filter((i) => i.id !== 'lesson-' + p.s.lesson && i.id !== 'pet' && !i.dyn && Math.hypot(i.x - p.s.x, i.z - p.s.z) < 1.6).map((i) => i.id) })));
     const original = ['o1-gravity@moon','o2-birth@nursery','o4-gravity@moon'];
     const solarIds = ['o1-sun','o1-rocky','o1-giants','o1-spin','o1-moon','o1-small'];
-    check('B+C: original three stations preserved, six Solar Walk stations added, all posts clear of other use items',
-      ps.length === 9 && original.every(x => ps.some(p => p.id+'@'+p.world===x)) &&
+    check('B+C: original three stations preserved, six Solar Walk stations added, one post per station in world-stations.json, all posts clear of other use items',
+      ps.length === NST && original.every(x => ps.some(p => p.id+'@'+p.world===x)) &&
       solarIds.every(id=>ps.some(p=>p.id===id&&p.world==='solar'))&&ps.every(p=>!p.clash.length),ps);
     // C: actually operate the six 3D models, rather than accepting the book entries alone.
     await pg.evaluate(() => __w.go('solar'));
@@ -156,7 +157,7 @@ async function nextQ(pg, tap) { if (tap) await pg.tap('#lxBox [data-lx=qnext]');
     // ---- 5. the Learning Atlas: every lesson, every check, compared with the fixture ----
     await pg.keyboard.press('KeyL'); await waitFor(pg, () => __w.lx && __w.lx.view === 'atlas', undefined, 3000);
     const at = await pg.evaluate(() => ({ orbits: document.querySelectorAll('#lxBox details').length, rows: [...document.querySelectorAll('#lxBox .lxrow')].map((r) => r.dataset.id), here: document.querySelectorAll('#lxBox .here').length }));
-    check('B+C Atlas: L opens all 8 orbits and all 55 original lessons; exactly the current 9 physical stations are marked', at.orbits === 8 && at.rows.join() === FIX.lessons.map((l) => l.id).join() && at.here === 9, { orbits: at.orbits, rows: at.rows.length, here: at.here });
+    check('B+C Atlas: L opens all 8 orbits and all 55 original lessons; every station in world-stations.json is marked', at.orbits === 8 && at.rows.join() === FIX.lessons.map((l) => l.id).join() && at.here === NST, { orbits: at.orbits, rows: at.rows.length, here: at.here });
     await pg.screenshot({ path: path.join(SHOTS, 'v5-atlas-desktop.png') });
     const sweep = await pg.evaluate((fix) => { const bad = [];
       for (const L of fix) { __w.lxOpen(L.id, 'read'); const box = document.querySelector('#lxBox'); const got = [];
@@ -181,7 +182,7 @@ async function nextQ(pg, tap) { if (tap) await pg.tap('#lxBox [data-lx=qnext]');
       rl.L['o1-gravity'].s === 'learned' && rl.L['o2-birth'].s === 'learned' && rl.L['o2-birth'].first === 't' && rl.L['o4-gravity'].s === 'needs' && rl.xq === 9 && rl.att === 6 && rl.dust === dustSweep, rl);
     const gemColors=Object.fromEntries(rl.gems.map(g=>g.split(':')));
     check('B+C save: original completed posts stay gold, original failed/review post stays non-gold, six tried-and-read Solar Walk posts show read (mint)',
-      rl.gems.length===9 && gemColors['o1-gravity']==='ffd76a' && gemColors['o2-birth']==='ffd76a' &&
+      rl.gems.length===NST && gemColors['o1-gravity']==='ffd76a' && gemColors['o2-birth']==='ffd76a' &&
       ['45d6a6','5aaeff'].includes(gemColors['o4-gravity']) &&
       // the Atlas sweep above opened every lesson to its last slide, so these are "read" (mint), which outranks "tried" (blue)
       ['sun','rocky','giants','spin','moon','small'].every(x=>gemColors['o1-'+x]==='45d6a6'),rl.gems);

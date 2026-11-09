@@ -32,7 +32,7 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     const ctx = await b.newContext({ viewport: { width: 960, height: 600 }, deviceScaleFactor: 2 });
     const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-    await pg.goto(URL); await sleep(1500);
+    await pg.goto(URL); await waitFor(pg, () => window.__w && __w.ticks > 3, undefined, 20000);
     const s0 = await pg.evaluate(() => ({ w: __w.world, x: __w.P.x, z: __w.P.z, pets: __w.pets.length, petD: Math.hypot(__w.pets[0].x - __w.P.x, __w.pets[0].z - __w.P.z) }));
     check('desktop: starts outdoors at the home area with Moon Mochi close by', s0.w === 'outdoor' && s0.pets === 1 && s0.petD < 3, s0);
     perfLog.push(['desktop outdoor high (start)', await pg.evaluate(() => __w.perf())]);
@@ -116,7 +116,7 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
       return Object.assign(r, { units, mid });
     };
     const clear = async () => { await pg.evaluate(() => { const x = document.querySelector('#card [data-c=close]'); if (x) x.click(); }); const n = await use(-1.9, 3.2); await sleep(300); return n; };
-    const prompt0 = await (async () => { await pg.evaluate(() => __w.teleport(-6, -5, Math.PI)); await sleep(250); return pg.evaluate(() => document.querySelector('#prompt').innerText); })();
+    const prompt0 = await (async () => { await pg.evaluate(() => __w.teleport(-6, -5, Math.PI)); await waitFor(pg, () => __w.near === 'tap-puff' && /Puff/.test(document.querySelector('#prompt').innerText), undefined, 3000); return pg.evaluate(() => document.querySelector('#prompt').innerText); })();
     check('desktop: standing at a tap shows what it does (E prompt)', /Open the Puff tap/.test(prompt0), prompt0);
     const bd = await make(['puff']);
     check('forge: 0.05 Sun-masses collapses (spinning) and fizzles into a brown dwarf', bd.type === 'bd' && bd.mid === 'collapsing' && /brown dwarf/i.test(bd.card) && /Try more gas/.test(bd.card), { type: bd.type, mid: bd.mid, err: bd.err });
@@ -335,7 +335,7 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     const ctx = await b.newContext({ viewport: { width: 960, height: 600 }, deviceScaleFactor: 2 });
     const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-    await pg.goto(URL); await sleep(1500);
+    await pg.goto(URL); await waitFor(pg, () => window.__w && __w.ticks > 3, undefined, 20000);
     await pg.evaluate(() => __w.travel('moon')); await waitFor(pg, () => __w.world === 'moon' && !__w.busy, undefined, 8000); await sleep(600);
     const T = async (x, z, f) => { await pg.evaluate(([x, z, f]) => __w.teleport(x, z, f), [x, z, f]); await settle(pg); };
     // walk with W, steering by turning the camera toward the target (as a player does), until `id` is in focus
@@ -497,7 +497,7 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     // 9. saved progress survives a reload; rocks don't respawn; only the prototype key is used
     await pg.keyboard.press('KeyC'); await settle(pg, 2); const camSet = await pg.evaluate(() => ({ mode: __w.cam.mode, saved: JSON.parse(localStorage.getItem('sqcw1.proto')).cam }));
     const before = await pg.evaluate(() => JSON.parse(localStorage.getItem('sqcw1.proto')).moon);
-    await pg.goto('about:blank'); await pg.goto(URL.replace('#wtest-fresh', '#wtest')); await sleep(1500); // a real reopen of the page
+    await pg.goto('about:blank'); await pg.goto(URL.replace('#wtest-fresh', '#wtest')); await waitFor(pg, () => window.__w && __w.ticks > 3, undefined, 20000); // a real reopen of the page
     const after = await pg.evaluate(() => ({ moon: __w.SAVE.moon, rocksLeft: __w.WORLDS.moon.props.filter((p) => p.kind === 'rock').map((p) => p.rid), rack: Object.keys(__w.WORLDS.moon.lab.rack).length, keys: Object.keys(localStorage) }));
     check('v3 save: rocks, clues and Moon progress come back after a reload; collected rocks stay collected', after.moon.rocks.length === 3 && after.moon.clues.length === 4 && !after.rocksLeft.some((r) => before.rocks.includes(r)) && after.rack === 3, { before, after: after.moon });
     const camAfter = await pg.evaluate(() => ({ mode: __w.cam.mode, lbl: document.querySelector('#camLbl').innerText, pressed: document.querySelector('#bCam').getAttribute('aria-pressed') }));
@@ -516,7 +516,7 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
       localStorage.setItem('sqc2.reg', '{"v":2,"players":[{"id":"p1","name":"Test"}]}'); localStorage.setItem('squishCosmos.players', '["Test"]'); } });
     const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
     const U = URL.replace('#wtest-fresh', '#wtest');
-    await pg.goto(U); await sleep(1500);
+    await pg.goto(U); await waitFor(pg, () => window.__w && __w.ticks > 3, undefined, 20000);
     const s0 = await pg.evaluate(() => ({ dust: __w.SAVE.dust, stars: __w.SAVE.stars, starling: __w.starling(), pets: __w.pets.length, moon: __w.SAVE.moon, hud: document.querySelector('#dust').innerText }));
     check('v6 camera: an older save without a camera setting starts in the High view', await pg.evaluate(() => __w.cam.mode === 'high' && document.querySelector('#camLbl').innerText === 'High'));
     check('save: a prototype save from before the Moon Base still loads (stardust, Star Log, Starling)', s0.dust === 42 && s0.stars.rd === 1 && s0.stars.sun === 2 && s0.starling && s0.pets === 2 && s0.hud === '42' && s0.moon.got.length === 0 && s0.moon.drops === 0, s0);
@@ -524,7 +524,7 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     await pg.evaluate(() => __w.teleport(9, 1, 0)); await sleep(500);
     const stored = await pg.evaluate(() => JSON.parse(localStorage.getItem('sqcw1.proto')));
     check('save: Moon progress is added to the same key, keeping the old fields', stored.dust === 52 && stored.stars.sun === 2 && stored.hatched === true && stored.starlingColor === '#ffd27a' && stored.moon.got.join() === 'mA', stored);
-    await pg.goto('about:blank'); await pg.goto(U); await sleep(1500); // reopen the page (as a player would)
+    await pg.goto('about:blank'); await pg.goto(U); await waitFor(pg, () => window.__w && __w.ticks > 3, undefined, 20000); // reopen the page (as a player would)
     const s1 = await pg.evaluate(() => ({ got: __w.SAVE.moon.got, visible: __w.WORLDS.moon.sparkles.find((x) => x.id === 'mA').g.visible, dust: __w.SAVE.dust }));
     check('save: after a reload the collected Moon crystal stays collected', s1.got.join() === 'mA' && !s1.visible && s1.dust === 52, s1);
     const prod = await pg.evaluate(() => ({ reg: localStorage.getItem('sqc2.reg'), old: localStorage.getItem('squishCosmos.players'), keys: Object.keys(localStorage).sort() }));
@@ -538,7 +538,7 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     const ctx = await b.newContext({ ...devices['iPhone 13'] });
     const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', (e) => errs.push(e.message));
-    await pg.goto(URL); await sleep(1800);
+    await pg.goto(URL); await waitFor(pg, () => window.__w && __w.ticks > 3, undefined, 20000);
     const cdp = await ctx.newCDPSession(pg);
     const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p) => ({ x: p[0], y: p[1], id: p[2] })) });
     const ui = await pg.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return { touch: document.body.classList.contains('touch'), jump: r('#bJump'), use: r('#bUse'), cam: r('#bCam'), vw: innerWidth, vh: innerHeight }; });

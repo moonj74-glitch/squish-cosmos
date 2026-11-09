@@ -297,6 +297,42 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
     - `node tools/test-world-curriculum.js`: 35 checks (desktop plus emulated iPhone 13; an Atlas sweep of all 55 lessons against the fixture). 35/35.
     - `node tools/test-world-proto.js`: 130/130 on this code.
 
+- **WORLDv6 BUILDv1 (Nov 9, the full remake in the 3D world; branch `claude/world-prototype`):**
+  - **GPT's PR #19 (Solar Walk, six Orbit 1 stations) is integrated** by fast-forward. One outdated assertion was fixed (posts read by the Atlas sweep are mint).
+  - **All 55 lessons now have a physical station** (`tools/world-stations.json`; the build script checks slots, and each bench activity must be `bench-<lesson>`).
+  - **Cosmic Gateway (`buildHub`)**, reached from the neighbourhood portal at (-11,-13): eight arches, one per orbit zone, with the eight original egg pedestals in front of them.
+  - **Orbit zones (`ZONES`, `buildZone`):**
+    - `stars` (Orbit 2), `light` (3), `orbital` (4), `galaxy` (5), `horizon` (6), `mathlab` (7), `research` (8).
+    - Benches sit at `SLOTS`, with the 📘 post at bench + (3.4, 0.4).
+    - Orbit 1 stays in GPT's Solar Walk. The original Drop Tower, Star Forge and scale stations stay where they are.
+  - **Experiment benches** (`prototype/world/benches.js`, `window.SQC_BENCHES(KIT)`): 46 apparatus, one per lesson in Orbits 2–8.
+    - Each has `ctrls` (dials with `v` values and an optional `start`, or custom `act`), `build(K,g)`, `view(st,R)` (two readout lines), optional `anim`, and `goals` (`ask`, `ok`, `hint`, `yes`).
+    - Helpers: `sortBench` (file cards into bins) and `orderBench` (put cards in order).
+    - Engine: `buildBench`, `benchCtrl`, `benchTest`, `benchView`. A wrong TEST gives a hint and costs nothing; each new goal pays +5 ✦ once (`SAVE.bench[id]` = goals solved).
+    - When you are near a bench, `#benchCard` mirrors its readout as page text, and the camera turns to the bench once (`camBench`).
+    - Test helper: `__w.benchSolve(id)` reaches the current goal through the bench's own dials (it searches dial settings, or uses `D.solve`).
+  - **Original collection data:** `tools/build-world-legacy.js` opens the real game (adding the data tables to `__sc` in its in-memory copy only) and writes `prototype/world/legacy.js`.
+    - It contains 99 creatures with their original `squish()` SVG art, 8 eggs with `eggSVG`, `TIERS`, `RAR`, `ODDS_BY_SCORE`, shiny odds, `ABOUT`, `BOSSES`, `ORBITS`, 22 `LUMS` and 4 `MUSIC_TRACKS` (events).
+    - Crew/family entries are left out, and the build fails if a family or child name appears. `--check` compares everything except the SVG ids.
+  - **Eggs and pets:**
+    - Gateway pedestals (`egg-<key>`) → egg panel (odds table) → Egg Exam (5 random original questions of that orbit) → `rollHatch` (original odds) → hatch panel.
+    - The 🐾 Pet Book (button or B) shows the original art and silhouettes. Equipping a pet builds a 3D follower from its data (`makeCreature3D`, `petsRefresh`).
+    - Save fields: `pets`, `cr`, `nu`, `active`, `free` (a new player gets one free Solar Egg), `pendEgg`. All are validated on load.
+    - An exam closed part-way, or a page closed during one, refunds the egg.
+  - **Tests (Chromium emulation, desktop and iPhone 13):** `test-world-benches.js`, `test-world-pets.js`, `test-world-curriculum.js` and `test-world-proto.js`. Results are in the commit messages and the PR.
+  - **Still missing from the original game:**
+    - missions with spaced repetition and the Hydrogen economy;
+    - fusion elements (8) and the Nova Lab;
+    - outfits;
+    - bosses and the 3D arena;
+    - scientist card unlocks;
+    - music playback;
+    - graduation;
+    - offline service worker;
+    - Save Code export/import for the world save;
+    - per-slide original pictures and the 2D labs.
+  - **Performance:** start-up builds every zone, about 2 s in this container's software renderer. Building zones only when first visited is a later performance step.
+
 **Save Code:** base64 JSON of one player's state. It moves a save between devices or hosts (and between Safari and the iOS Home Screen app, which have separate storage). Any save-format change must stay backward compatible: old Save Codes must import cleanly (`decodeSave`, then `save('create')` as a new player).
 
 **Test hook:** add `#sctest` to the URL to expose `window.__sc`. It has S, Q, ALLQ, ALLC, squish, HUMANS, AR, BOSS_CAST, arenaTeardown, arResume, G, and (v6.2) flushSaves, reg, readRec, recList, PID, PAUSED, SAFE, probeMount, probeAdvance and more. Tests that read storage must `await __sc.flushSaves()` first: saves are asynchronous since v6.2.

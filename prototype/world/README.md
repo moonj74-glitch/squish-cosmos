@@ -226,6 +226,17 @@ The prototype lowers its render size by itself if frames average over 34 ms.
 - Reduced-motion settings and screen readers (the 3D view is a canvas; the cards and buttons are HTML).
 - Whether it is fun and whether players learn from it. Only a playtest can say.
 
+## WORLDv6 BUILD: all eight orbits and the original pets
+
+- **Cosmic Gateway:** the purple portal in the neighbourhood leads to a plaza with eight arches, one per orbit, and the eight original eggs.
+- **Every orbit zone has experiment benches**, one per lesson (55 in all, Orbit 1 in the Solar Walk). At a bench:
+  1. Turn its dials with USE and watch the model change.
+  2. Press the red TEST button to check the bench's goal.
+  3. A miss gives a hint; nothing is lost. Each goal solved pays +5 ✦ once.
+- **The lesson's own text** is on the 📘 post beside each bench.
+- **Eggs:** walk up to an egg, take its Egg Exam (5 original questions) and hatch an original creature. A better score gives better odds; your first Solar Egg is free.
+- **🐾 Pet Book** (button or B): shows the creatures you have found. Pick one to follow you in 3D.
+
 ## WORLDv5: the original lessons in the world (checkpoints A and B)
 
 Three lessons from three orbits now have a 📘 post next to a matching experiment:

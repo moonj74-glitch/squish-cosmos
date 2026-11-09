@@ -26,6 +26,8 @@ if (JSON.stringify(byO) !== JSON.stringify({ 1: 7, 2: 8, 3: 8, 4: 6, 5: 6, 6: 6,
 for (const l of L) for (const g of ['A', 'B']) for (const q of (l.testout && l.testout[g]) || []) if (!l.qs.includes(q)) fail(l.id + ' test-out ' + q);
 for (const s of ST.stations) { if (!L.find((l) => l.id === s.lesson)) fail('station for unknown lesson ' + s.lesson); }
 if (new Set(ST.stations.map((s) => s.lesson)).size !== ST.stations.length) fail('two stations for one lesson');
+const slotKeys = ST.stations.filter((s) => s.slot != null).map((s) => { if (!(Number.isInteger(s.slot) && s.slot >= 0 && s.slot < 8)) fail('bad bench slot for ' + s.lesson); if (s.activity !== 'bench-' + s.lesson) fail('bench activity must be bench-' + s.lesson); return s.world + ':' + s.slot; });
+if (new Set(slotKeys).size !== slotKeys.length) fail('two benches share a slot');
 // ---- generated runtime data: lesson objects and the question bank, copied as they are ----
 const data = { fixtureSha256: sha(fixRaw), stationsSha256: sha(stRaw), counts: { lessons: 55, missions: 244, transfer: 165 },
   zones: ST.zones, stations: ST.stations, lessons: L, bank: B, bankEdits: F.bankEdits };
