@@ -1,0 +1,142 @@
+{
+ "d1-start": {
+  "before": {
+   "draws": 125,
+   "triangles": 155940
+  },
+  "after": {
+   "draws": 62,
+   "triangles": 131380
+  }
+ },
+ "d2-sunset-low": {
+  "before": {
+   "draws": 124,
+   "triangles": 152460
+  },
+  "after": {
+   "draws": 63,
+   "triangles": 133300
+  }
+ },
+ "d3-tree-fade": {
+  "before": {
+   "draws": 125,
+   "triangles": 155940
+  },
+  "after": {
+   "draws": 62,
+   "triangles": 131380
+  }
+ },
+ "d3b-tree-nofade": {
+  "before": {
+   "draws": 125,
+   "triangles": 155940
+  },
+  "after": {
+   "draws": 62,
+   "triangles": 131380
+  }
+ },
+ "d4-fusion": {
+  "before": {
+   "draws": 113,
+   "triangles": 140412
+  },
+  "after": {
+   "draws": 58,
+   "triangles": 131372
+  }
+ },
+ "d5-helium": {
+  "before": {
+   "draws": 113,
+   "triangles": 146304
+  },
+  "after": {
+   "draws": 60,
+   "triangles": 133424
+  }
+ },
+ "d6-sun-awake": {
+  "before": {
+   "draws": 111,
+   "triangles": 141852
+  },
+  "after": {
+   "draws": 51,
+   "triangles": 136132
+  }
+ },
+ "d7-celebrate": {
+  "before": {
+   "draws": 112,
+   "triangles": 141892
+  },
+  "after": {
+   "draws": 52,
+   "triangles": 136172
+  }
+ },
+ "p1-iphone13-start": {
+  "before": {
+   "draws": 76,
+   "triangles": 130780
+  },
+  "after": {
+   "draws": 44,
+   "triangles": 125740
+  }
+ },
+ "p1-iphone13-tree-fade": {
+  "before": {
+   "draws": 96,
+   "triangles": 135166
+  },
+  "after": {
+   "draws": 50,
+   "triangles": 128046
+  }
+ },
+ "p1-iphone13-tree-nofade": {
+  "before": {
+   "draws": 96,
+   "triangles": 135166
+  },
+  "after": {
+   "draws": 50,
+   "triangles": 128046
+  }
+ },
+ "p2-landscape-start": {
+  "before": {
+   "draws": 125,
+   "triangles": 155940
+  },
+  "after": {
+   "draws": 62,
+   "triangles": 131380
+  }
+ },
+ "p2-landscape-tree-fade": {
+  "before": {
+   "draws": 125,
+   "triangles": 155940
+  },
+  "after": {
+   "draws": 62,
+   "triangles": 131380
+  }
+ },
+ "p2-landscape-tree-nofade": {
+  "before": {
+   "draws": 125,
+   "triangles": 155940
+  },
+  "after": {
+   "draws": 62,
+   "triangles": 131380
+  }
+ }
+}

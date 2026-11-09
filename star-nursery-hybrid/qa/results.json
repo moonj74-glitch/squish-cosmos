@@ -1,7 +1,7 @@
 {
   "version": "SC HYBRIDv1",
   "file": "SC HYBRIDv1 - Star Nursery Hybrid.html",
-  "date": "2026-11-09T06:27:34.225Z",
+  "date": "2026-11-09T14:59:00.949Z",
   "delivery": "single-file file://, browser context offline",
   "inputMethod": "Playwright keyboard, mouse and CDP touch; deterministic advanceTime for long walks; separate real-time checks",
   "sections": {
@@ -55,6 +55,18 @@
     },
     "I hud phone-landscape": {
       "passed": 15,
+      "failed": 0
+    },
+    "L tree-fade desktop": {
+      "passed": 3,
+      "failed": 0
+    },
+    "L tree-fade iPhone 13": {
+      "passed": 3,
+      "failed": 0
+    },
+    "L tree-fade iPhone 13 landscape": {
+      "passed": 3,
       "failed": 0
     },
     "J offline-errors": {
@@ -399,7 +411,7 @@
     },
     {
       "section": "D touch iPhone 13",
-      "label": "Partial tilt walks slower (moved 2.25 in 1 s, full speed 4.4)",
+      "label": "Partial tilt walks slower (moved 2.26 in 1 s, full speed 4.4)",
       "passed": true
     },
     {
@@ -464,7 +476,7 @@
     },
     {
       "section": "D touch iPad Mini",
-      "label": "Partial tilt walks slower (moved 2.25 in 1 s, full speed 4.4)",
+      "label": "Partial tilt walks slower (moved 2.26 in 1 s, full speed 4.4)",
       "passed": true
     },
     {
@@ -509,7 +521,7 @@
     },
     {
       "section": "D touch iPhone 13 landscape",
-      "label": "Joystick up walks forward (moved 4.72)",
+      "label": "Joystick up walks forward (moved 4.47)",
       "passed": true
     },
     {
@@ -529,7 +541,7 @@
     },
     {
       "section": "D touch iPhone 13 landscape",
-      "label": "Partial tilt walks slower (moved 2.26 in 1 s, full speed 4.4)",
+      "label": "Partial tilt walks slower (moved 2.25 in 1 s, full speed 4.4)",
       "passed": true
     },
     {
@@ -699,7 +711,7 @@
     },
     {
       "section": "G audio",
-      "label": "Ambient music plays (12 notes in 4 s; audio clock 10.23s)",
+      "label": "Ambient music plays (12 notes in 4 s; audio clock 9.7s)",
       "passed": true
     },
     {
@@ -1118,6 +1130,51 @@
       "passed": true
     },
     {
+      "section": "L tree-fade desktop",
+      "label": "Rounded trees are on the island (8)",
+      "passed": true
+    },
+    {
+      "section": "L tree-fade desktop",
+      "label": "The tree in front of Pip dissolves (88% of the pixels over Pip change)",
+      "passed": true
+    },
+    {
+      "section": "L tree-fade desktop",
+      "label": "Scenery away from Pip is untouched by the fade",
+      "passed": true
+    },
+    {
+      "section": "L tree-fade iPhone 13",
+      "label": "Rounded trees are on the island (8)",
+      "passed": true
+    },
+    {
+      "section": "L tree-fade iPhone 13",
+      "label": "The tree in front of Pip dissolves (88% of the pixels over Pip change)",
+      "passed": true
+    },
+    {
+      "section": "L tree-fade iPhone 13",
+      "label": "Scenery away from Pip is untouched by the fade",
+      "passed": true
+    },
+    {
+      "section": "L tree-fade iPhone 13 landscape",
+      "label": "Rounded trees are on the island (8)",
+      "passed": true
+    },
+    {
+      "section": "L tree-fade iPhone 13 landscape",
+      "label": "The tree in front of Pip dissolves (87% of the pixels over Pip change)",
+      "passed": true
+    },
+    {
+      "section": "L tree-fade iPhone 13 landscape",
+      "label": "Scenery away from Pip is untouched by the fade",
+      "passed": true
+    },
+    {
       "section": "J offline-errors",
       "label": "No network requests outside the file (0)",
       "passed": true
@@ -1129,12 +1186,12 @@
     },
     {
       "section": "K performance",
-      "label": "Game logic costs 0.043 ms per frame (budget 4 ms; a 109 fps frame is 9.2 ms)",
+      "label": "Game logic costs 0.058 ms per frame (budget 4 ms; a 109 fps frame is 9.2 ms)",
       "passed": true
     },
     {
       "section": "K performance",
-      "label": "Draw calls stay modest (125)",
+      "label": "Draw calls stay at or below 80 (62; Perplexity's original uses 76)",
       "passed": true
     }
   ],
@@ -1143,20 +1200,20 @@
   "performance": {
     "endOfPortFps": "Starting 3D…",
     "hybrid": {
-      "fps": 8.6,
-      "perfText": "4 fps · 125 draws",
-      "updateMsPerFrame": 0.043,
-      "draws": 125,
-      "triangles": 155940
+      "fps": 8.9,
+      "perfText": "3 fps · 62 draws",
+      "updateMsPerFrame": 0.058,
+      "draws": 62,
+      "triangles": 131380
     },
     "perplexity": {
-      "fps": 9.9,
-      "perfText": "7 fps · 76 draws",
-      "updateMsPerFrame": 0.037,
+      "fps": 10.4,
+      "perfText": "8 fps · 76 draws",
+      "updateMsPerFrame": 0.031,
       "draws": 76,
       "triangles": null
     },
-    "fpsRatioHybridToPerplexity": 0.87
+    "fpsRatioHybridToPerplexity": 0.86
   },
   "limitations": [
     "Headless Chromium with SwiftShader software WebGL: frame rates here are far below a real GPU and do not predict smoothness on Jason's hardware.",
@@ -1164,8 +1221,8 @@
     "Phones and tablets are emulated in Chromium (touch events, coarse pointer, screen sizes). No real iPhone, iPad, Safari, Firefox, gamepad or screen-reader test."
   ],
   "summary": {
-    "passed": 214,
+    "passed": 223,
     "failed": 0,
-    "total": 214
+    "total": 223
   }
 }

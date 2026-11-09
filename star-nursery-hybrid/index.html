@@ -78,7 +78,17 @@ const materials={};
 function mat(color,emissive=0){const k=color+','+emissive;return materials[k]||(materials[k]=new THREE.MeshLambertMaterial({color,emissive,emissiveIntensity:.3}));}
 function ball(parent,x,y,z,r,color,sx=1,sy=1,sz=1){const m=new THREE.Mesh(r<.16?sphereLo:sphereGeo,mat(color));m.position.set(x,y,z);m.scale.set(r*sx,r*sy,r*sz);parent.add(m);return m;}
 function cylinder(parent,x,y,z,r,h,color,r2=r){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r2,h,72),mat(color));m.position.set(x,y,z);parent.add(m);return m;}
-function ring(parent,x,y,z,r,color,tube=.075){const m=new THREE.Mesh(new THREE.TorusGeometry(r,tube,10,96),mat(color));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);parent.add(m);return m;}
+const ringGeos={};function ringGeo(r,tube){const k=r+'/'+tube;return ringGeos[k]||(ringGeos[k]=new THREE.TorusGeometry(r,tube,10,r<1?32:96));}
+function ring(parent,x,y,z,r,color,tube=.075){const m=new THREE.Mesh(ringGeo(r,tube),mat(color));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);parent.add(m);return m;}
+// Performance: merge static parts of one object into a single draw. Each part keeps its colour as a
+// vertex colour, so the shading is the same as separate Lambert meshes. An anchor keeps a pivot for animation.
+const vcMat=new THREE.MeshLambertMaterial({vertexColors:true});
+function bake(parent,meshes,anchor=null,material=vcMat){const pos=[],nor=[],col=[],idx=[];let off=0;const v=new THREE.Vector3(),nm=new THREE.Matrix3();
+ for(const m of meshes){m.updateMatrix();nm.getNormalMatrix(m.matrix);const g=m.geometry,P=g.attributes.position,N=g.attributes.normal,c=m.material.color;
+  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m.matrix);if(anchor)v.sub(anchor);pos.push(v.x,v.y,v.z);v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();nor.push(v.x,v.y,v.z);col.push(c.r,c.g,c.b);}
+  for(let i=0;i<g.index.count;i++)idx.push(g.index.getX(i)+off);off+=P.count;parent.remove(m);}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);
+ const out=new THREE.Mesh(geo,material);if(anchor)out.position.copy(anchor);parent.add(out);return out;}
 function label(text,x,y,z,color='#173d4b',size=2.8){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#fffaf0';g.beginPath();g.roundRect(4,10,504,108,32);g.fill();g.fillStyle=color;g.font='bold 42px Trebuchet MS,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,66);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:true}));m.scale.set(size,size/4,1);m.position.set(x,y,z);scene.add(m);return m;}
 function canvasTexture(size,draw){const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
 const glowTex=canvasTexture(128,(g,s)=>{const r=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);r.addColorStop(0,'rgba(255,248,214,1)');r.addColorStop(.35,'rgba(255,214,130,.6)');r.addColorStop(1,'rgba(255,190,120,0)');g.fillStyle=r;g.fillRect(0,0,s,s);});
@@ -89,19 +99,21 @@ const skyU={top:{value:new THREE.Color(SKY_TOP)},mid:{value:new THREE.Color(SKY_
 const sky=new THREE.Mesh(new THREE.SphereGeometry(150,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyU,
  vertexShader:'varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
  fragmentShader:'uniform vec3 top;uniform vec3 mid;uniform vec3 low;uniform float glow;varying vec3 vDir;void main(){vec3 d=normalize(vDir);float h=d.y;vec3 c=mix(mid,top,smoothstep(0.08,0.62,h));c=mix(low,c,smoothstep(-0.02,0.2,h));float s=max(dot(d,normalize(vec3(-0.5,0.07,-0.86))),0.0);c+=vec3(1.0,0.78,0.52)*(pow(s,14.0)*(0.42+glow*0.35)+smoothstep(0.9986,0.9991,s)*0.55);gl_FragColor=vec4(c,1.0);\n#include <colorspace_fragment>\n}'}));
-sky.renderOrder=-1;scene.add(sky);
+// Drawn after the solid scenery so the depth test skips every pixel the island already covers.
+sky.renderOrder=1;scene.add(sky);
 // ---- Procedural sea under the floating island (adapted from Vibe's water shader, recolored) ----
 const waterU={uTime:{value:0},c1:{value:new THREE.Color(0xa58fd8)},c2:{value:new THREE.Color(0xffc9b0)},fogC:{value:new THREE.Color(HORIZON)}};
 const water=new THREE.Mesh(new THREE.PlaneGeometry(300,300,40,40),new THREE.ShaderMaterial({uniforms:waterU,
  vertexShader:'varying vec2 vUv;varying float vDist;uniform float uTime;void main(){vUv=uv;vec3 p=position;p.z+=sin(p.x*0.07+uTime*1.1)*0.45+cos(p.y*0.09+uTime*0.8)*0.45;vec4 w=modelMatrix*vec4(p,1.0);vDist=length(w.xz-cameraPosition.xz);gl_Position=projectionMatrix*viewMatrix*w;}',
  fragmentShader:'varying vec2 vUv;varying float vDist;uniform vec3 c1;uniform vec3 c2;uniform vec3 fogC;uniform float uTime;void main(){float w=sin(vUv.x*150.0+uTime*1.4)*sin(vUv.y*120.0+uTime*1.0);vec3 c=mix(c1,c2,0.5+0.3*w);c=mix(c,fogC,smoothstep(35.0,115.0,vDist));gl_FragColor=vec4(c,1.0);\n#include <colorspace_fragment>\n}'}));
-water.rotation.x=-Math.PI/2;water.position.y=-7;scene.add(water);
+water.rotation.x=-Math.PI/2;water.position.y=-7;water.renderOrder=1;scene.add(water);
 // An open, smooth island: no invisible maze walls, pits, or exploration penalties.
-cylinder(scene,0,-.65,0,16,1.25,0xa9dc90,15.4);ring(scene,0,.015,0,15.55,0xffe0a6,.16);
-cylinder(scene,0,-1.8,0,13,1.2,0xd9a88f,9);cylinder(scene,0,-3.2,0,8.8,1.7,0xb59ad0,3.5);
+{const island=[cylinder(scene,0,-.65,0,16,1.25,0xa9dc90,15.4),ring(scene,0,.015,0,15.55,0xffe0a6,.16),
+cylinder(scene,0,-1.8,0,13,1.2,0xd9a88f,9),cylinder(scene,0,-3.2,0,8.8,1.7,0xb59ad0,3.5)];
 const pathmat=mat(0xfbecd6);
-for(const angle of [0,Math.PI/2]){const path=new THREE.Mesh(new THREE.BoxGeometry(2.4,.04,27),pathmat);path.rotation.y=angle;path.position.y=.015;scene.add(path);}
-for(let i=0;i<12;i++){const a=i*Math.PI/6;ring(scene,Math.sin(a)*12,.035,Math.cos(a)*12,.22,0xfffaf0,.045);}
+for(const angle of [0,Math.PI/2]){const path=new THREE.Mesh(new THREE.BoxGeometry(2.4,.04,27),pathmat);path.rotation.y=angle;path.position.y=.015;scene.add(path);island.push(path);}
+for(let i=0;i<12;i++){const a=i*Math.PI/6;island.push(ring(scene,Math.sin(a)*12,.035,Math.cos(a)*12,.22,0xfffaf0,.045));}
+bake(scene,island);}
 // Twilight stars high in the lilac sky, all procedural and offline.
 const starCoords=[];let seed=7421;function random(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646;}
 for(let i=0;i<420;i++){const a=random()*Math.PI*2,r=80+random()*40,y=38+random()*60;starCoords.push(Math.sin(a)*r,y,Math.cos(a)*r);}
@@ -114,12 +126,12 @@ ball(scene,27,5,-43,5.5,0xc4b2ef);
  const clouds=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,8),cloudMat,parts.length);const m4=new THREE.Matrix4(),q=new THREE.Quaternion();parts.forEach((p,i)=>{m4.compose(new THREE.Vector3(p[0],p[1],p[2]),q,new THREE.Vector3(p[3],p[4],p[5]));clouds.setMatrixAt(i,m4);});scene.add(clouds);}
 // Rounded, colorful trees and soft bushes frame the meadow without blocking it.
 // Trees between the camera and Pip dissolve with a soft screen-door fade, so they never hide the player.
-const occU={uPlayer:{value:new THREE.Vector3()}};const treeMats={};
-function treeMat(color){if(treeMats[color])return treeMats[color];const m=new THREE.MeshLambertMaterial({color});m.onBeforeCompile=s=>{s.uniforms.uPlayer=occU.uPlayer;s.vertexShader='varying vec3 vOccW;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 occW=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\noccW=instanceMatrix*occW;\n#endif\nvOccW=(modelMatrix*occW).xyz;');s.fragmentShader='uniform vec3 uPlayer;varying vec3 vOccW;\n'+s.fragmentShader.replace('void main() {','void main() {\nvec3 occAB=uPlayer-cameraPosition;vec3 occAP=vOccW-cameraPosition;float occT=clamp(dot(occAP,occAB)/dot(occAB,occAB),0.0,1.0);float occD=length(occAP-occAB*occT);float occF=smoothstep(1.9,1.0,occD)*smoothstep(0.97,0.85,occT);vec2 occP=mod(floor(gl_FragCoord.xy),4.0);float occN=(mod(occP.x+occP.y*2.0,4.0)*4.0+mod(occP.x*3.0+occP.y,4.0))/16.0;if(occN<occF*0.85)discard;');};return treeMats[color]=m;}
+const occU={uPlayer:{value:new THREE.Vector3()},uOccOn:{value:1}};const treeSpots=[];const treeMats={};
+function treeMat(color){if(treeMats[color])return treeMats[color];const m=new THREE.MeshLambertMaterial({color});m.userData.tree=true;m.onBeforeCompile=s=>{s.uniforms.uPlayer=occU.uPlayer;s.uniforms.uOccOn=occU.uOccOn;s.vertexShader='varying vec3 vOccW;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 occW=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\noccW=instanceMatrix*occW;\n#endif\nvOccW=(modelMatrix*occW).xyz;');s.fragmentShader='uniform vec3 uPlayer;uniform float uOccOn;varying vec3 vOccW;\n'+s.fragmentShader.replace('void main() {','void main() {\nvec3 occAB=uPlayer-cameraPosition;vec3 occAP=vOccW-cameraPosition;float occT=clamp(dot(occAP,occAB)/dot(occAB,occAB),0.0,1.0);float occD=length(occAP-occAB*occT);float occF=smoothstep(1.9,1.0,occD)*smoothstep(0.97,0.85,occT)*uOccOn;vec2 occP=mod(floor(gl_FragCoord.xy),4.0);float occN=(mod(occP.x+occP.y*2.0,4.0)*4.0+mod(occP.x*3.0+occP.y,4.0))/16.0;if(occN<occF*0.85)discard;');};return treeMats[color]=m;}
 function treeBall(x,y,z,r,c,sx=1,sy=1,sz=1){const m=new THREE.Mesh(r<.16?sphereLo:sphereGeo,treeMat(c));m.position.set(x,y,z);m.scale.set(r*sx,r*sy,r*sz);scene.add(m);return m;}
 const trunkGeo=new THREE.CylinderGeometry(.15,.24,1.4,10);trunkGeo.translate(0,.7,0);
 const canopy=[0xffb3c7,0xffcc9a,0xc9b3f0,0x9fdcb8,0xffe08f];
-function tree(x,z,s,ci){const t=new THREE.Mesh(trunkGeo,treeMat(0xb98563));t.position.set(x,0,z);t.scale.setScalar(s);t.userData.batch=true;scene.add(t);const c=canopy[ci%canopy.length];treeBall(x,1.85*s,z,.95*s,c);treeBall(x-.55*s,1.55*s,z+.2*s,.62*s,c);treeBall(x+.5*s,1.6*s,z-.15*s,.66*s,c);treeBall(x+.1*s,2.45*s,z+.05*s,.55*s,c);}
+function tree(x,z,s,ci){treeSpots.push({x,z,s});const t=new THREE.Mesh(trunkGeo,treeMat(0xb98563));t.position.set(x,0,z);t.scale.setScalar(s);t.userData.batch=true;scene.add(t);const c=canopy[ci%canopy.length];treeBall(x,1.85*s,z,.95*s,c);treeBall(x-.55*s,1.55*s,z+.2*s,.62*s,c);treeBall(x+.5*s,1.6*s,z-.15*s,.66*s,c);treeBall(x+.1*s,2.45*s,z+.05*s,.55*s,c);}
 for(let i=0;i<23;i++){const a=i*2.4,r=13.5+random()*.8,x=Math.sin(a)*r,z=Math.cos(a)*r;const na=((a%(Math.PI/2))+Math.PI/2)%(Math.PI/2);const nearPath=na<.2||na>Math.PI/2-.2;const nearSun=Math.hypot(x,z+10)<4.2,nearStartView=z>9&&Math.abs(x)<9;
  if(i%2===0&&!nearPath&&!nearSun&&!nearStartView)tree(x,z,.9+random()*.35,i);else{treeBall(x,.32,z,.55,0x86c77a,1.3,.75,1);treeBall(x+.35,.42,z+.1,.38,0x9ad58a);for(let j=0;j<3;j++)treeBall(x+(j-1)*.32,.72,z+.25,.11,[0xff9fb8,0xfff2a6,0xd2b8ff][(i+j)%3]);}}
 // Meadow flowers and grass tufts: instanced, with a gentle GPU sway (calm mode stops it).
@@ -128,39 +140,43 @@ function swayMaterial(params){const m=new THREE.MeshLambertMaterial(params);m.on
 const keepClear=[[0,0,3.4],[-5,0,1.7],[5,0,1.7],[-5,5,1.3],[5,5,1.3],[-7,-5,1.3],[7,-5,1.3],[0,-10,2.6],[0,10,1.4]];
 function meadowSpot(){for(let t=0;t<40;t++){const a=random()*Math.PI*2,r=2+Math.sqrt(random())*12.6,x=Math.sin(a)*r,z=Math.cos(a)*r;if(Math.abs(x)<1.55||Math.abs(z)<1.55)continue;if(keepClear.some(([cx,cz,cr])=>Math.hypot(x-cx,z-cz)<cr))continue;return[x,z];}return null;}
 {const N=240,stemGeo=new THREE.CylinderGeometry(.018,.026,.36,5);stemGeo.translate(0,.18,0);const headGeo=new THREE.SphereGeometry(.12,8,5);headGeo.scale(1,.55,1);headGeo.translate(0,.37,0);const dotGeo=new THREE.SphereGeometry(.05,8,5);dotGeo.translate(0,.41,0);
- const stems=new THREE.InstancedMesh(stemGeo,swayMaterial({color:0x5fae5f}),N),heads=new THREE.InstancedMesh(headGeo,swayMaterial({color:0xffffff}),N),dots=new THREE.InstancedMesh(dotGeo,swayMaterial({color:0xffd266}),N);
+ const stemDot=new THREE.Group(),sdParts=[new THREE.Mesh(stemGeo,mat(0x5fae5f)),new THREE.Mesh(dotGeo,mat(0xffd266))];sdParts.forEach(m=>stemDot.add(m));const stemDotGeo=bake(stemDot,sdParts).geometry;
+ const stems=new THREE.InstancedMesh(stemDotGeo,swayMaterial({vertexColors:true}),N),heads=new THREE.InstancedMesh(headGeo,swayMaterial({color:0xffffff}),N);
  const petals=[0xff9fb8,0xffd27f,0xc8a8ff,0xfffaf0,0xffb38a,0xff8fa8],m4=new THREE.Matrix4(),q=new THREE.Quaternion(),c=new THREE.Color();let n=0;
- for(let i=0;i<N;i++){const p=meadowSpot();if(!p)continue;const s=.8+random()*.6;m4.compose(new THREE.Vector3(p[0],0,p[1]),q,new THREE.Vector3(s,s,s));stems.setMatrixAt(n,m4);heads.setMatrixAt(n,m4);dots.setMatrixAt(n,m4);heads.setColorAt(n,c.setHex(petals[Math.floor(random()*petals.length)]));n++;}
- for(const im of[stems,heads,dots]){im.count=n;scene.add(im);}heads.instanceColor.needsUpdate=true;
+ for(let i=0;i<N;i++){const p=meadowSpot();if(!p)continue;const s=.8+random()*.6;m4.compose(new THREE.Vector3(p[0],0,p[1]),q,new THREE.Vector3(s,s,s));stems.setMatrixAt(n,m4);heads.setMatrixAt(n,m4);heads.setColorAt(n,c.setHex(petals[Math.floor(random()*petals.length)]));n++;}
+ for(const im of[stems,heads]){im.count=n;scene.add(im);}heads.instanceColor.needsUpdate=true;
  const T=130,tufts=new THREE.InstancedMesh(new THREE.SphereGeometry(1,9,5),swayMaterial({color:0xffffff}),T);let k=0;for(let i=0;i<T;i++){const p=meadowSpot();if(!p)continue;const s=.14+random()*.13;m4.compose(new THREE.Vector3(p[0],.02,p[1]),q,new THREE.Vector3(s*1.5,s*.9,s*1.2));tufts.setMatrixAt(k,m4);tufts.setColorAt(k,c.setHex(random()<.5?0x8fd07a:0x7cc06c));k++;}tufts.count=k;tufts.instanceColor.needsUpdate=true;scene.add(tufts);}
 // Batch the static toy scenery: one draw per geometry and color instead of per pebble.
 const sceneryBatches=new Map();
-for(const obj of [...scene.children])if(obj.isMesh&&!obj.isInstancedMesh&&(obj.geometry===sphereGeo||obj.geometry===sphereLo||obj.userData.batch)){const key=obj.geometry.uuid+obj.material.uuid;const batch=sceneryBatches.get(key)||{geometry:obj.geometry,material:obj.material,matrices:[]};obj.updateMatrix();batch.matrices.push(obj.matrix.clone());sceneryBatches.set(key,batch);scene.remove(obj);}
-for(const {geometry,material,matrices} of sceneryBatches.values()){const instances=new THREE.InstancedMesh(geometry,material,matrices.length);matrices.forEach((m,i)=>instances.setMatrixAt(i,m));scene.add(instances);}
+const plainWhite=new THREE.MeshLambertMaterial({color:0xffffff});
+for(const obj of [...scene.children])if(obj.isMesh&&!obj.isInstancedMesh&&(obj.geometry===sphereGeo||obj.geometry===sphereLo||obj.userData.batch)){const tree=!!obj.material.userData.tree;const key=obj.geometry.uuid+(tree?'/tree':'/plain');const batch=sceneryBatches.get(key)||{geometry:obj.geometry,material:tree?treeMat(0xffffff):plainWhite,matrices:[],colors:[]};obj.updateMatrix();batch.matrices.push(obj.matrix.clone());batch.colors.push(obj.material.color);sceneryBatches.set(key,batch);scene.remove(obj);}
+for(const {geometry,material,matrices,colors} of sceneryBatches.values()){const instances=new THREE.InstancedMesh(geometry,material,matrices.length);matrices.forEach((m,i)=>{instances.setMatrixAt(i,m);instances.setColorAt(i,colors[i]);});instances.instanceColor.needsUpdate=true;scene.add(instances);}
 // Central fusion chamber. Wide rim and open approach from every direction.
 const core=new THREE.Group();scene.add(core);
-cylinder(core,0,.15,0,2.5,.3,0xd3b36a);cylinder(core,0,.34,0,2.23,.1,0xffedb8);
-const coreRing=ring(core,0,.5,0,2.25,0xffc875,.12);
-const arch=new THREE.Mesh(new THREE.TorusGeometry(2.35,.12,12,96,Math.PI),mat(0xffd788));arch.position.y=.5;core.add(arch);
+const coreParts=[cylinder(core,0,.15,0,2.5,.3,0xd3b36a),cylinder(core,0,.34,0,2.23,.1,0xffedb8),ring(core,0,.5,0,2.25,0xffc875,.12)];
+const arch=new THREE.Mesh(new THREE.TorusGeometry(2.35,.12,12,96,Math.PI),mat(0xffd788));arch.position.y=.5;core.add(arch);coreParts.push(arch);
 label('THE STAR CHAMBER',0,4,0,'#5c4725',3.5);
 const slotLocations=[[-.7,-.7],[.7,-.7],[-.7,.7],[.7,.7]];
-for(const [x,z] of slotLocations)ring(core,x,.42,z,.43,0xbc9360,.035);
+for(const [x,z] of slotLocations)coreParts.push(ring(core,x,.42,z,.43,0xbc9360,.035));
+bake(core,coreParts);
 const coreGlow=glow(core,0,1.3,0,.1,0);
-function squish(parent,color,r=.6,cheeks=false){const g=new THREE.Group();const body=ball(g,0,r*.9,0,r,color,1,.93,.9);const e1=ball(g,-r*.29,r*1.05,r*.8,r*.09,0x183d4b),e2=ball(g,r*.29,r*1.05,r*.8,r*.09,0x183d4b);ball(g,0,r*.78,r*.85,r*.065,0x183d4b,1,.5,.45);if(cheeks){ball(g,-r*.5,r*.86,r*.7,r*.12,0xff9fae,1,.6,.5);ball(g,r*.5,r*.86,r*.7,r*.12,0xff9fae,1,.6,.5);}g.userData={body,eyes:[e1,e2],eyeScale:r*.09};parent.add(g);return g;}
-const avatar=squish(scene,0xb3f0cf,.62,true);const earL=ball(avatar,-.35,1.15,0,.22,0xb3f0cf,.7,1.5,.7),earR=ball(avatar,.35,1.15,0,.22,0xb3f0cf,.7,1.5,.7);
+function squish(parent,color,r=.6,cheeks=false,blink=false){const g=new THREE.Group();const body=ball(g,0,r*.9,0,r,color,1,.93,.9);const e1=ball(g,-r*.29,r*1.05,r*.8,r*.09,0x183d4b),e2=ball(g,r*.29,r*1.05,r*.8,r*.09,0x183d4b);const face=[ball(g,0,r*.78,r*.85,r*.065,0x183d4b,1,.5,.45)];if(cheeks){face.push(ball(g,-r*.5,r*.86,r*.7,r*.12,0xff9fae,1,.6,.5),ball(g,r*.5,r*.86,r*.7,r*.12,0xff9fae,1,.6,.5));}
+ let eyes=null;if(blink){eyes=bake(g,[e1,e2],new THREE.Vector3(0,r*1.05,r*.8));bake(g,face);}else bake(g,[e1,e2,...face]);g.userData={body,eyes};parent.add(g);return g;}
+const avatar=squish(scene,0xb3f0cf,.62,true,true);const earL=ball(avatar,-.35,1.15,0,.22,0xb3f0cf,.7,1.5,.7),earR=ball(avatar,.35,1.15,0,.22,0xb3f0cf,.7,1.5,.7);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.7,40),new THREE.MeshBasicMaterial({color:0x5b4a6e,transparent:true,opacity:.2,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.07;scene.add(shadow);
 const nuclei=[];const spawn=[[-5,5],[5,5],[-7,-5],[7,-5]];
-spawn.forEach(([x,z],i)=>{const mesh=squish(scene,0xff9bb2,.47);mesh.position.set(x,.3,z);const sign=label('H',x,2.1,z,'#9d3652',.85);ring(scene,x,.05,z,.85,0xffe1db,.065);nuclei.push({id:i,x,z,mesh,sign,state:'free',plop:0});});
+const spawnRings=[];spawn.forEach(([x,z],i)=>{const mesh=squish(scene,0xff9bb2,.47);mesh.position.set(x,.3,z);const sign=label('H',x,2.1,z,'#9d3652',.85);spawnRings.push(ring(scene,x,.05,z,.85,0xffe1db,.065));nuclei.push({id:i,x,z,mesh,sign,state:'free',plop:0});});bake(scene,spawnRings);
 const heat={x:-5,z:0,on:false},density={x:5,z:0,on:false};
-function makeConsole(c,title,color){const g=new THREE.Group();g.position.set(c.x,0,c.z);scene.add(g);cylinder(g,0,.25,0,1,.5,0xa8b8c8);ball(g,0,.8,0,.76,color,1,.55,1);c.knob=ball(g,0,1.3,0,.26,0xfffaf0);c.label=label(title,c.x,2.4,c.z,'#173d4b',2.65);return g;}
+function makeConsole(c,title,color){const g=new THREE.Group();g.position.set(c.x,0,c.z);scene.add(g);bake(g,[cylinder(g,0,.25,0,1,.5,0xa8b8c8),ball(g,0,.8,0,.76,color,1,.55,1)]);c.knob=ball(g,0,1.3,0,.26,0xfffaf0);c.label=label(title,c.x,2.4,c.z,'#173d4b',2.65);return g;}
 makeConsole(heat,'HEAT: COOL',0xffa374);makeConsole(density,'SQUEEZE: LOOSE',0x83c8df);
-const beacon=new THREE.Group();beacon.position.z=-10;scene.add(beacon);cylinder(beacon,0,.2,0,1.8,.4,0x9fcfa8);const sun=squish(beacon,0xe3d3a4,1.15);sun.position.y=.4;const rays=[];
-for(let i=0;i<12;i++){const a=i*Math.PI/6,m=ball(beacon,Math.sin(a)*1.8,1.6+Math.cos(a)*1.8,0,.2,0xffd378,1,1.7,1);m.rotation.z=-a;m.visible=false;rays.push(m);}
+const beacon=new THREE.Group();beacon.position.z=-10;scene.add(beacon);cylinder(beacon,0,.2,0,1.8,.4,0x9fcfa8);const sun=squish(beacon,0xe3d3a4,1.15);sun.position.y=.4;const rays=new THREE.InstancedMesh(sphereGeo,mat(0xffd378),12);rays.visible=false;beacon.add(rays);
+const rayM=new THREE.Matrix4(),rayQ=new THREE.Quaternion(),rayP=new THREE.Vector3(),rayS=new THREE.Vector3(),rayE=new THREE.Euler();
+function setRays(t,still){for(let i=0;i<12;i++){const a=i*Math.PI/6;rayP.set(Math.sin(a)*1.8,1.6+Math.cos(a)*1.8,0);rayQ.setFromEuler(rayE.set(0,0,-a));rayS.set(.2,still?.34:.34*(1+Math.sin(t*3+i)*.1),.2);rays.setMatrixAt(i,rayM.compose(rayP,rayQ,rayS));}rays.instanceMatrix.needsUpdate=true;}setRays(0,true);
 const sunHalo=glow(beacon,0,1.7,-.3,.1,0);
 let sunLabel=label('THE SLEEPING SUN',0,4.1,-10,'#4c663c',3.1);
-const helium=new THREE.Group();helium.position.y=1.4;core.add(helium);for(let i=0;i<4;i++){ball(helium,(i%2-.5)*.7,Math.floor(i/2)*.65,(i%2-.5)*.12,.45,i<2?0xff9bb2:0x89badf);}helium.visible=false;
+const helium=new THREE.Group();helium.position.y=1.4;core.add(helium);for(let i=0;i<4;i++){ball(helium,(i%2-.5)*.7,Math.floor(i/2)*.65,(i%2-.5)*.12,.45,i<2?0xff9bb2:0x89badf);}bake(helium,[...helium.children]);helium.visible=false;
 const motes=[];const motePositions=[[-3,-4],[0,-6],[3,-8]];
-for(const [x,z]of motePositions){const g=new THREE.Group();g.position.set(x,.9,z);ball(g,0,0,0,.32,0xffe489);const halo=ring(g,0,0,0,.5,0xffefb6,.035);halo.rotation.x=0;glow(g,0,0,0,1.6,.8);g.visible=false;scene.add(g);motes.push({x,z,mesh:g,collected:false});}
+for(const [x,z]of motePositions){const g=new THREE.Group();g.position.set(x,.9,z);const orb=ball(g,0,0,0,.32,0xffe489);const halo=ring(g,0,0,0,.5,0xffefb6,.035);halo.rotation.x=0;bake(g,[orb,halo]);glow(g,0,0,0,1.6,.8);g.visible=false;scene.add(g);motes.push({x,z,mesh:g,collected:false});}
 // ---- Soft particles for discoveries (pool idea adapted from Vibe; round, fading sprites) ----
 const P={max:480,head:0,alive:0};P.pos=new Float32Array(P.max*3);P.col=new Float32Array(P.max*3);P.vel=new Float32Array(P.max*3);P.life=new Float32Array(P.max);P.alpha=new Float32Array(P.max);P.size=new Float32Array(P.max);P.base=new Float32Array(P.max);P.grav=new Float32Array(P.max);
 for(let i=0;i<P.max;i++)P.pos[i*3+1]=-999;
@@ -182,7 +198,7 @@ const fireflies=new THREE.Points(ffGeo,pointMat);fireflies.frustumCulled=false;s
 const shock=new THREE.Mesh(new THREE.TorusGeometry(1,.09,8,48),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0,depthWrite:false}));shock.rotation.x=-Math.PI/2;shock.position.y=1.3;scene.add(shock);
 // ---- Pip's meadow friends: gentle wanderers who notice you and cheer for discoveries ----
 const friends=[];
-function friend(name,build,x,z){const g=new THREE.Group();const parts=build(g);g.position.set(x,0,z);scene.add(g);const sh=new THREE.Mesh(shadow.geometry,shadow.material);sh.rotation.x=-Math.PI/2;sh.scale.setScalar(.6);sh.position.y=.06;scene.add(sh);const heart=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex,transparent:true,depthWrite:false,opacity:0}));heart.scale.set(.5,.5,1);scene.add(heart);const f={name,g,parts,sh,heart,x,z,tx:x,tz:z,wait:1+random()*2,phase:random()*6,cheer:0,greet:0,heartT:0,face:0};friends.push(f);return f;}
+function friend(name,build,x,z){const g=new THREE.Group();const built=build(g);const e=built.eyes[0].position;const parts={ears:built.ears,eyes:bake(g,built.eyes,new THREE.Vector3(0,e.y,e.z))};bake(g,g.children.filter(m=>m!==parts.eyes&&!parts.ears.includes(m)));g.position.set(x,0,z);scene.add(g);const sh=new THREE.Mesh(shadow.geometry,shadow.material);sh.rotation.x=-Math.PI/2;sh.scale.setScalar(.6);sh.position.y=.06;scene.add(sh);const heart=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex,transparent:true,depthWrite:false,opacity:0}));heart.scale.set(.5,.5,1);scene.add(heart);const f={name,g,parts,sh,heart,x,z,tx:x,tz:z,wait:1+random()*2,phase:random()*6,cheer:0,greet:0,heartT:0,face:0};friends.push(f);return f;}
 function eyesOn(g,y,z,sep,r=.05){return[ball(g,-sep,y,z,r,0x183d4b),ball(g,sep,y,z,r,0x183d4b)];}
 friend('Bun',g=>{const c=0xffc4a3;ball(g,0,.4,0,.42,c,1,.9,.95);const ears=[ball(g,-.15,.92,-.02,.09,c,1,3,.8),ball(g,.15,.92,-.02,.09,c,1,3,.8)];ears[0].rotation.z=.18;ears[1].rotation.z=-.18;ball(g,-.15,.95,.04,.05,0xffa0b4,1,2.4,.5);ball(g,.15,.95,.04,.05,0xffa0b4,1,2.4,.5);const eyes=eyesOn(g,.48,.36,.14);ball(g,-.24,.38,.32,.06,0xff9fae,1,.6,.5);ball(g,.24,.38,.32,.06,0xff9fae,1,.6,.5);ball(g,0,.32,-.4,.11,0xfffaf0);return{ears,eyes};},-9,3);
 friend('Dot',g=>{const c=0xcdb6ff;ball(g,0,.38,0,.38,c,1,.95,.95);ball(g,0,.86,0,.03,0x9b84d6,1,5,1);const tip=ball(g,0,1.05,0,.1,0xffd56b);const eyes=eyesOn(g,.46,.32,.13);ball(g,-.22,.36,.3,.06,0xff9fae,1,.6,.5);ball(g,.22,.36,.3,.06,0xff9fae,1,.6,.5);return{ears:[tip],eyes};},8,8);
@@ -202,7 +218,7 @@ function updateFriends(dt){
   let dr=f.face-f.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));f.g.rotation.y+=dr*Math.min(1,dt*6);
   f.g.position.set(f.x,hop,f.z);const sq=hop>0?Math.sin(elapsed*(speed?13:8)+f.phase)*.04:0;f.g.scale.set(1+sq,1-sq,1+sq);f.sh.position.set(f.x,.06,f.z);
   f.parts.ears.forEach((e,i)=>{e.rotation.x=state.calm?0:Math.sin(elapsed*(f.cheer>0?14:3)+i+f.phase)*.18;});
-  const bl=((elapsed+f.phase*3)%4.2)<.13?.15:1;f.parts.eyes.forEach(e=>e.scale.y=.05*bl);
+  const bl=((elapsed+f.phase*3)%4.2)<.13?.15:1;f.parts.eyes.scale.y=bl;
   if(f.heartT>0){f.heartT-=dt;}const ha=Math.max(0,Math.min(1,f.heartT*2));f.heart.material.opacity=ha;f.heart.visible=ha>0;f.heart.position.set(f.x,1.35+hop+(1.4-Math.max(f.heartT,0))*.35,f.z);}
 }
 // ---- Music and gentle sound effects: generated live with Web Audio, fully offline ----
@@ -269,7 +285,7 @@ function interact(target=nearest){if(state.mode==='welcome'||state.paused||state
 function release(){if(state.carrying===null||state.paused)return;const n=nuclei[state.carrying];n.state='free';n.x=state.x+Math.sin(state.yaw)*1.1;n.z=state.z+Math.cos(state.yaw)*1.1;n.sign.position.set(n.x,2.1,n.z);n.sign.visible=true;state.carrying=null;tell('Set down safely. You can pick it up again.');sfx('soft');updateUI();}
 function finishFusion(){state.mode='explore';state.fused=true;helium.visible=true;nuclei.forEach(n=>{n.mesh.visible=false;n.sign.visible=false;n.state='fused';});motes.forEach(m=>m.mesh.visible=true);tell('Helium! Two protons became neutrons along the reaction chain. Some mass became energy. Walk through the three golden lights!',12);sfx('fusionDone');AU.mood=Math.max(AU.mood,1);
  burst(0,1.4,0,[0xffd27f,0xff9bb2,0x89badf,0xfffaf0,0xc8a8ff],90,6,2.4,.34,2.4);shock.material.opacity=.9;shock.scale.setScalar(1);flash(.5);cheerFriends(2.6);pipJoy=.7;}
-function complete(){state.complete=true;sun.userData.body.material=mat(0xffd36b,0xffb72d);rays.forEach(r=>r.visible=true);scene.remove(sunLabel);sunLabel.material.map.dispose();sunLabel.material.dispose();sunLabel=label('YOUR LITTLE SUN',0,4.1,-10,'#4c663c',3.1);tell('You helped a little sun shine! Open Science to see what your experiment discovered.',30);sfx('complete');$('questTitle').textContent='A star is born!';
+function complete(){state.complete=true;sun.userData.body.material=mat(0xffd36b,0xffb72d);rays.visible=true;scene.remove(sunLabel);sunLabel.material.map.dispose();sunLabel.material.dispose();sunLabel=label('YOUR LITTLE SUN',0,4.1,-10,'#4c663c',3.1);tell('You helped a little sun shine! Open Science to see what your experiment discovered.',30);sfx('complete');$('questTitle').textContent='A star is born!';
  AU.mood=2;sunWake=.0001;cheerFriends(4);pipJoy=.8;flash(.6);fireworks=[.2,.7,1.2,1.8,2.5,3.3];if(!celebrated){celebrated=true;celebrateIn=2.4;}}
 function updateUI(){const stages=[state.loaded===4,state.attempted,state.fused,state.complete];document.querySelectorAll('.steps span').forEach((el,i)=>el.classList.toggle('done',stages[i]));$('inventory').textContent=state.fused?`Made: 1 helium nucleus · Energy: ${state.energy} / 3`:`Chamber: ${state.loaded} / 4 H · Hands: ${state.carrying===null?'empty':'1 H'}`;let objective;
  if(state.complete)objective='You discovered hydrogen → helium + energy. Keep exploring, or open Science for a new experiment.';
@@ -340,7 +356,7 @@ function update(dt){
  if(pipJoy>0)pipJoy=Math.max(0,pipJoy-dt);const joyHop=state.calm?0:Math.sin(Math.min(1,pipJoy/.5)*Math.PI)*.45*(pipJoy>0?1:0);
  avatar.position.set(state.x,state.y+.08+joyHop,state.z);
  const squash=state.calm?0:Math.sin(elapsed*(moving?14:3))*(moving?.045:.018);avatar.scale.set(1-squash,1+squash,1-squash);shadow.position.x=state.x;shadow.position.z=state.z;
- blinkT-=dt;if(blinkT<=0){blinkDur=.13;blinkT=2.4+Math.random()*3;}if(blinkDur>0)blinkDur-=dt;const eyeY=avatar.userData.eyeScale*(blinkDur>0?.12:1);avatar.userData.eyes.forEach(e=>e.scale.y=eyeY);
+ blinkT-=dt;if(blinkT<=0){blinkDur=.13;blinkT=2.4+Math.random()*3;}if(blinkDur>0)blinkDur-=dt;avatar.userData.eyes.scale.y=blinkDur>0?.12:1;
  const earSwing=state.calm?0:(moving?Math.sin(elapsed*14)*.16:Math.sin(elapsed*1.8)*.05)+(pipJoy>0?Math.sin(elapsed*24)*.2:0);earL.rotation.z=.12+earSwing;earR.rotation.z=-.12-earSwing;
  // Chamber nuclei show the conditions: faster jiggle when hot, closer together when squeezed, and a bounce on a failed try.
  if(trial){trial.t+=dt;if(trial.t>1.3)trial=null;}
@@ -352,7 +368,7 @@ function update(dt){
  if(shock.material.opacity>0){shock.material.opacity=Math.max(0,shock.material.opacity-dt*.9);shock.scale.multiplyScalar(1+dt*2.4);}
  helium.rotation.y=state.calm?0:elapsed*.5;
  motes.forEach((m,i)=>{m.mesh.position.y=1+(state.calm?0:Math.sin(elapsed*2+i)*.15);m.mesh.rotation.y=elapsed;if(m.mesh.visible&&!state.calm&&Math.random()<dt*4)burst(m.x,1,m.z,0xffe489,1,.5,.6,.16,0);});
- if(state.complete&&!state.calm){sun.rotation.z=Math.sin(elapsed)*.08;rays.forEach((r,i)=>r.scale.y=.34*(1+Math.sin(elapsed*3+i)*.1));}
+ if(state.complete&&!state.calm){sun.rotation.z=Math.sin(elapsed)*.08;setRays(elapsed,false);}
  if(sunWake>0&&sunWake<1){sunWake=Math.min(1,sunWake+dt/2.2);skyU.glow.value=sunWake;hemi.intensity=2.1+sunWake*.35;sunHalo.material.opacity=sunWake*.9;sunHalo.scale.setScalar(.1+sunWake*7);}
  if(fireworks.length){for(let i=fireworks.length-1;i>=0;i--){fireworks[i]-=dt;if(fireworks[i]<=0){fireworks.splice(i,1);burst((Math.random()-.5)*7,5+Math.random()*2.5,-10+(Math.random()-.5)*3,[[0xff9fb8,0xffd27f],[0xc8a8ff,0xfffaf0],[0x9fdcb8,0xffe489]][Math.floor(Math.random()*3)],46,4.5,.5,.3,1.6);}}}
  if(celebrateIn>0){celebrateIn-=dt;if(celebrateIn<=0)$('celebrate').classList.remove('hidden');}
@@ -371,6 +387,8 @@ function frame(now){const dt=Math.min((now-last)/1000,.04);last=now;update(dt);r
 applyAudio();
 window.render_game_to_text=()=>JSON.stringify({coordinateSystem:'x east, z south; origin chamber; ground y=0',mode:state.mode,paused:state.paused,player:{x:+state.x.toFixed(2),z:+state.z.toFixed(2),y:+state.y.toFixed(2),cameraYaw:+state.yaw.toFixed(3)},camera:{x:+camera.position.x.toFixed(3),y:+camera.position.y.toFixed(3),z:+camera.position.z.toFixed(3)},carrying:state.carrying,loaded:state.loaded,heat:heat.on,dense:density.on,attempted:state.attempted,fused:state.fused,energy:state.energy,complete:state.complete,nuclei:nuclei.map(n=>({id:n.id,x:n.x,z:n.z,state:n.state})),motes:motes.map(m=>({x:m.x,z:m.z,collected:m.collected})),near:nearest?.type||null,objective:$('objective').textContent,message:$('message').textContent,sound,music:musicOn,calm:state.calm,celebrating:!$('celebrate').classList.contains('hidden'),friends:friends.map(f=>({name:f.name,x:+f.x.toFixed(2),z:+f.z.toFixed(2),cheering:f.cheer>0})),particles:P.alive,trial:trial?.kind||null});
 window.hybrid_project=(x,y,z)=>{const v=new THREE.Vector3(x,y,z).project(camera);return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight,visible:v.z<1};};
+// Test-only hooks: place Pip, switch the tree fade off for comparison, list trees.
+window.hybrid_test={teleport(x,z,yaw=state.yaw,pitch=state.pitch){state.x=x;state.z=z;state.yaw=yaw;state.pitch=pitch;},occlusion(on){occU.uOccOn.value=on?1:0;},trees:()=>treeSpots.map(t=>({...t}))};
 window.advanceTime=ms=>{for(let i=0;i<Math.max(1,Math.round(ms/16.667));i++)update(1/60);renderer.render(scene,camera);};
 window.hybrid_debug=()=>({fps:lastFps,draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,audio:AU.ctx?{state:AU.ctx.state,time:+AU.ctx.currentTime.toFixed(2),notes:AU.notes,master:+AU.master.gain.value.toFixed(3),music:+AU.music.gain.value.toFixed(3),mood:AU.mood}:null,joy:{x:+joy.x.toFixed(3),y:+joy.y.toFixed(3)}});
 })();

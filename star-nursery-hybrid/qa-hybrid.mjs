@@ -10,7 +10,8 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {OUT,VERSION} from './version.mjs';
 
 const dir=fileURLToPath(new URL('./qa/',import.meta.url));mkdirSync(dir,{recursive:true});
-const gameURL=pathToFileURL(fileURLToPath(new URL(OUT,import.meta.url))).href;
+// GAME_FILE=path tests another copy of the game (for example a deliberately broken one, to prove a check can fail).
+const gameURL=pathToFileURL(process.env.GAME_FILE||fileURLToPath(new URL(OUT,import.meta.url))).href;
 const pplxPath=fileURLToPath(new URL('../perplexity-prototype/Squish-Cosmos-Perplexity.html',import.meta.url));
 const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'];
 const results={version:VERSION,file:OUT,date:new Date().toISOString(),delivery:'single-file file://, browser context offline',
@@ -286,6 +287,27 @@ for(const vp of [{width:1280,height:800,tag:'desktop'},{width:375,height:667,tag
  });
 }
 
+// ---------------- L. Trees and bushes fade when they block Pip (desktop and phones) ----------------
+for(const [tag,opts] of [['desktop',{viewport:{width:1280,height:800}}],['iPhone 13',devices['iPhone 13']],['iPhone 13 landscape',devices['iPhone 13 landscape']]]){
+ await run(`L tree-fade ${tag}`,async()=>{
+  const {context,page}=await openGame({...opts,offline:true,tag:`fade ${tag}`});const h=helpers(page);await page.click('#start');await h.adv(300);
+  const trees=await page.evaluate(()=>hybrid_test.trees());check(trees.length>=4,`Rounded trees are on the island (${trees.length})`);
+  // Stand just inside a rim tree with the camera looking in from outside, so the tree sits between camera and Pip.
+  const t=trees[0],r=Math.hypot(t.x,t.z),ux=t.x/r,uz=t.z/r;
+  await page.evaluate(([x,z,yaw])=>{hybrid_test.teleport(x,z,yaw,.58);advanceTime(1500);},[ux*(r-1.6),uz*(r-1.6),Math.atan2(ux,uz)]);
+  const grab=on=>page.evaluate(on=>{hybrid_test.occlusion(on);advanceTime(16.667);const s=JSON.parse(render_game_to_text()).player;const c=document.getElementById('world');const gl=c.getContext('webgl2')||c.getContext('webgl');
+   const k=gl.drawingBufferWidth/innerWidth,pt=hybrid_project(s.x,.7,s.z),px=Math.round(pt.x*k),py=Math.round(gl.drawingBufferHeight-pt.y*k),R=Math.round(18*k);
+   const box=new Uint8Array(4*(2*R)*(2*R));gl.readPixels(px-R,py-R,2*R,2*R,gl.RGBA,gl.UNSIGNED_BYTE,box);const corner=new Uint8Array(4*400);gl.readPixels(4,4,20,20,gl.RGBA,gl.UNSIGNED_BYTE,corner);
+   return {box:[...box],corner:[...corner]};},on);
+  const off=await grab(false),on=await grab(true);
+  const frac=(a,b)=>{let n=0,d=0;for(let i=0;i<a.length;i+=4){n++;if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>30)d++;}return d/n;};
+  const pipDiff=frac(off.box,on.box),cornerDiff=frac(off.corner,on.corner);
+  check(pipDiff>.15,`The tree in front of Pip dissolves (${(pipDiff*100).toFixed(0)}% of the pixels over Pip change)`);
+  check(cornerDiff===0,'Scenery away from Pip is untouched by the fade');
+  await context.close();
+ });
+}
+
 // ---------------- J. Offline and errors (collected across every section) ----------------
 section='J offline-errors';
 check(results.externalRequests.length===0,`No network requests outside the file (${results.externalRequests.length})`);
@@ -304,7 +326,7 @@ await run('K performance',async()=>{
  if(process.env.PERF_COMPARE&&existsSync(pplxPath)){const pp=await measure(pathToFileURL(pplxPath).href,'perf-perplexity','#start');results.performance.perplexity=pp;results.performance.fpsRatioHybridToPerplexity=+(hy.fps/pp.fps).toFixed(2);console.log('Perplexity',pp);}
  console.log('Hybrid',hy);
  check(hy.updateMsPerFrame<4,`Game logic costs ${hy.updateMsPerFrame} ms per frame (budget 4 ms; a 109 fps frame is 9.2 ms)`);
- check(hy.draws<=140,`Draw calls stay modest (${hy.draws})`);
+ check(hy.draws<=80,`Draw calls stay at or below 80 (${hy.draws}; Perplexity's original uses 76)`);
 });
 }catch(error){results.failure=String(error);console.error(error);failed++;}
 finally{

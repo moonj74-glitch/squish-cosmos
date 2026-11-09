@@ -1,0 +1,72 @@
+{
+ "d1-start.png": {
+  "pctChanged": 0.018,
+  "meanDiff": 0.019,
+  "maxDiff": 83
+ },
+ "d2-sunset-low.png": {
+  "pctChanged": 0.012,
+  "meanDiff": 0.012,
+  "maxDiff": 77
+ },
+ "d3-tree-fade.png": {
+  "pctChanged": 0.013,
+  "meanDiff": 0.014,
+  "maxDiff": 60
+ },
+ "d3b-tree-nofade.png": {
+  "pctChanged": 0.013,
+  "meanDiff": 0.014,
+  "maxDiff": 60
+ },
+ "d4-fusion.png": {
+  "pctChanged": 0.04,
+  "meanDiff": 0.04,
+  "maxDiff": 70
+ },
+ "d5-helium.png": {
+  "pctChanged": 0.029,
+  "meanDiff": 0.042,
+  "maxDiff": 54
+ },
+ "d6-sun-awake.png": {
+  "pctChanged": 0.033,
+  "meanDiff": 0.023,
+  "maxDiff": 90
+ },
+ "d7-celebrate.png": {
+  "pctChanged": 0.031,
+  "meanDiff": 0.022,
+  "maxDiff": 90
+ },
+ "p1-iphone13-start.png": {
+  "pctChanged": 0.003,
+  "meanDiff": 0.013,
+  "maxDiff": 42
+ },
+ "p1-iphone13-tree-fade.png": {
+  "pctChanged": 0.004,
+  "meanDiff": 0.02,
+  "maxDiff": 61
+ },
+ "p1-iphone13-tree-nofade.png": {
+  "pctChanged": 0.004,
+  "meanDiff": 0.02,
+  "maxDiff": 61
+ },
+ "p2-landscape-start.png": {
+  "pctChanged": 0.002,
+  "meanDiff": 0.016,
+  "maxDiff": 46
+ },
+ "p2-landscape-tree-fade.png": {
+  "pctChanged": 0.002,
+  "meanDiff": 0.013,
+  "maxDiff": 46
+ },
+ "p2-landscape-tree-nofade.png": {
+  "pctChanged": 0.002,
+  "meanDiff": 0.013,
+  "maxDiff": 46
+ }
+}

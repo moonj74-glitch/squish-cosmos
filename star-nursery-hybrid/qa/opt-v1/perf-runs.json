@@ -1,0 +1,178 @@
+{
+ "desktop/before": {
+  "fpsMedian": 8.4,
+  "frameMsMedian": 179.9,
+  "draws": 125,
+  "runs": [
+   {
+    "fps": 8.5,
+    "frameMs": 187.4,
+    "draws": 125
+   },
+   {
+    "fps": 8.4,
+    "frameMs": 179,
+    "draws": 125
+   },
+   {
+    "fps": 8.3,
+    "frameMs": 179.9,
+    "draws": 125
+   }
+  ]
+ },
+ "desktop/merged": {
+  "fpsMedian": 8.6,
+  "frameMsMedian": 165.4,
+  "draws": 62,
+  "runs": [
+   {
+    "fps": 8.9,
+    "frameMs": 162.4,
+    "draws": 62
+   },
+   {
+    "fps": 8.6,
+    "frameMs": 165.4,
+    "draws": 62
+   },
+   {
+    "fps": 8.3,
+    "frameMs": 169.7,
+    "draws": 62
+   }
+  ]
+ },
+ "desktop/merged+order": {
+  "fpsMedian": 9,
+  "frameMsMedian": 165.3,
+  "draws": 62,
+  "runs": [
+   {
+    "fps": 9.5,
+    "frameMs": 165.3,
+    "draws": 62
+   },
+   {
+    "fps": 9,
+    "frameMs": 161.4,
+    "draws": 62
+   },
+   {
+    "fps": 8.7,
+    "frameMs": 209,
+    "draws": 62
+   }
+  ]
+ },
+ "desktop/perplexity": {
+  "fpsMedian": 10.3,
+  "frameMsMedian": 116.5,
+  "draws": 76,
+  "runs": [
+   {
+    "fps": 10.5,
+    "frameMs": 116.5,
+    "draws": 76
+   },
+   {
+    "fps": 10.3,
+    "frameMs": 116.5,
+    "draws": 76
+   },
+   {
+    "fps": 9.8,
+    "frameMs": 132.5,
+    "draws": 76
+   }
+  ]
+ },
+ "phone/before": {
+  "fpsMedian": 13.6,
+  "frameMsMedian": 87.2,
+  "draws": 62,
+  "runs": [
+   {
+    "fps": 13.6,
+    "frameMs": 86.3,
+    "draws": 62
+   },
+   {
+    "fps": 14.2,
+    "frameMs": 87.2,
+    "draws": 62
+   },
+   {
+    "fps": 11.9,
+    "frameMs": 96.4,
+    "draws": 62
+   }
+  ]
+ },
+ "phone/merged": {
+  "fpsMedian": 14.3,
+  "frameMsMedian": 83.5,
+  "draws": 34,
+  "runs": [
+   {
+    "fps": 14.3,
+    "frameMs": 84.3,
+    "draws": 34
+   },
+   {
+    "fps": 14.2,
+    "frameMs": 82,
+    "draws": 34
+   },
+   {
+    "fps": 14.4,
+    "frameMs": 83.5,
+    "draws": 34
+   }
+  ]
+ },
+ "phone/merged+order": {
+  "fpsMedian": 14.6,
+  "frameMsMedian": 80.6,
+  "draws": 34,
+  "runs": [
+   {
+    "fps": 14.6,
+    "frameMs": 80.7,
+    "draws": 34
+   },
+   {
+    "fps": 14.2,
+    "frameMs": 79.4,
+    "draws": 34
+   },
+   {
+    "fps": 14.6,
+    "frameMs": 80.6,
+    "draws": 34
+   }
+  ]
+ },
+ "phone/perplexity": {
+  "fpsMedian": 16,
+  "frameMsMedian": 56.8,
+  "draws": 42,
+  "runs": [
+   {
+    "fps": 15.7,
+    "frameMs": 53.9,
+    "draws": 42
+   },
+   {
+    "fps": 16.1,
+    "frameMs": 57.2,
+    "draws": 42
+   },
+   {
+    "fps": 16,
+    "frameMs": 56.8,
+    "draws": 42
+   }
+  ]
+ }
+}

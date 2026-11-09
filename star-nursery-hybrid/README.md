@@ -61,7 +61,35 @@ The suite writes `qa/results.json` (committed) and screenshots (`qa/*.png`, not 
 - **H.** Two complete playthroughs with restart in between (New experiment, then Play again).
 - **I.** HUD contrast (at least 4.5:1) and text size (at least 12 px) at desktop, small phone and landscape phone sizes; no overlaps or clipping; aria-live; named buttons; Tab trapped in help; gentle motion; Escape.
 - **J.** No network requests, and no JavaScript, console or resource errors across every page in the run.
-- **K.** Performance: game-logic cost per frame and draw calls, plus a same-browser comparison with Perplexity.
+- **K.** Performance: game-logic cost per frame and draw calls (80 or fewer), plus a same-browser comparison with Perplexity.
+- **L.** The tree and bush fade still reveals Pip on desktop and phones.
+
+## Performance pass (SC HYBRID OPTv1)
+
+One bounded pass on branch `claude/star-nursery-hybrid-opt-v1`, starting from `2b7c9b9`. Movement, camera, controls, science, fusion rules, music and the look were left as they were.
+
+What changed in `index.html`:
+
+- **`bake()` merges static parts of one object into a single draw.** Each part keeps its colour as a vertex colour, so the shading is unchanged. It's used for the island (top, rim, underside, paths and the 12 path rings), the chamber (base, rims, arch, slots), the console bases, the four nucleus ground rings, helium, the energy lights, and each character's face. Bodies that change colour (nuclei, sun) and parts that animate (Pip's and friends' eyes, ears, antenna and wings) stay separate. Eyes are merged around a pivot, so blinking still works.
+- **Scenery batches use one instanced draw per shape**, with each tree, bush or flower colour stored per instance. The tree and bush see-through fade is kept: they share one fading material.
+- **Flower stems and centres share one instanced draw.** Petals keep their own colours.
+- **The sun's 12 rays are one instanced draw** and still pulse one by one.
+- **Small rings (under 1 unit) use 32 segments around instead of 96**, and identical rings share one geometry.
+- **The sky and sea draw after the solid scenery**, so the depth test skips pixels the island already covers. The output is identical.
+
+Measured in the same headless Chromium with software WebGL. Medians of 3 alternating runs; full-frame time includes finishing the drawing.
+
+| | Draw calls | Triangles | FPS (desktop / phone) | Full frame, ms (desktop / phone) |
+|---|---|---|---|---|
+| Before (`2b7c9b9`) | 125 | 155,940 | 8.4 / 13.6 | 180 / 87 |
+| After | 62 | 131,380 | 9.0 / 14.6 | 165 / 81 |
+| Perplexity's original | 76 | – | 10.3 / 16.0 | 117 / 57 |
+
+Phone draw calls went from 62 to 34. Software rendering is limited by pixel fill, not draw calls, so a real GPU should benefit relatively more from halving the draw calls. That needs Jason's hardware to confirm.
+
+**Visual check:** 14 identical game states (desktop, iPhone 13 and landscape: start, low sunset view, tree fade on and off, fusion, helium, sun awake, celebration) were captured with animation frames frozen and randomness seeded. Before and after differ in at most 0.04% of pixels per view: hairline edges of the small rings and flower centres. See `qa/opt-v1/before-after-sheet.png` and `qa/opt-v1/pixel-diff.json`. Two "before" captures differ from each other by up to 0.037% (sparkle noise).
+
+**Tests:** the suite gained section **L**, which stands Pip behind a rim tree on desktop, iPhone 13 and landscape. It checks that the tree dissolves over Pip (87–88% of those pixels change) and that nothing else changes. It was also run against a copy with the fade disabled, and it failed as it should. Section K's draw-call limit is now 80 (it was 140). `GAME_FILE=path` runs the suite against another copy of the game. Result: 223/223.
 
 ## Custody
 
