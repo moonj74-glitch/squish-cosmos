@@ -26,7 +26,7 @@ const go = async (pg, w) => { await pg.evaluate((w) => __w.go(w), w); return wai
   {
     const ctx = await b.newContext({ viewport: { width: 960, height: 600 } });
     const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-    await pg.goto(URL + '#wtest-fresh'); await waitFor(pg, () => window.__w && __w.ticks > 5);
+    await pg.goto(URL + '#wtest-fresh'); await waitFor(pg, () => window.__w && __w.ticks > 5); await pg.evaluate(() => __w.buildAllZones()); /* E4: zones build on first visit; this suite checks every bench */
     const inv = await pg.evaluate(() => ({ defs: Object.keys(__w.BDEF), built: Object.keys(__w.BENCH), worlds: Object.keys(__w.WORLDS) }));
     check('every bench station has a bench definition and is built in its zone', benches.every((s) => inv.defs.includes(s.lesson) && inv.built.includes(s.lesson) && inv.worlds.includes(s.world)), { missing: benches.filter((s) => !inv.built.includes(s.lesson)).map((s) => s.lesson) });
     const trivial = await pg.evaluate(() => Object.entries(__w.BENCH).filter(([k, B]) => B.D.goals[0].ok(B.st, B)).map(([k]) => k));
@@ -85,11 +85,11 @@ const go = async (pg, w) => { await pg.evaluate((w) => __w.go(w), w); return wai
     check('zones: no two colliders overlap and no control or post sits inside one', ov.length === 0, ov.slice(0, 8));
     const solved = await pg.evaluate(() => ({ bench: __w.SAVE.bench, dust: __w.SAVE.dust }));
     // reload: progress stays
-    await pg.goto('about:blank'); await pg.goto(URL + '#wtest'); await waitFor(pg, () => window.__w && __w.ticks > 5);
+    await pg.goto('about:blank'); await pg.goto(URL + '#wtest'); await waitFor(pg, () => window.__w && __w.ticks > 5); await pg.evaluate(() => __w.buildAllZones()); /* E4: zones build on first visit; this suite checks every bench */
     const back = await pg.evaluate(() => ({ bench: __w.SAVE.bench, goals: Object.fromEntries(Object.entries(__w.BENCH).map(([k, B]) => [k, B.goal])), rims: Object.values(__w.BENCH).filter((B) => B.rim.material.color.getHex() === 0xffd76a).length, keys: Object.keys(localStorage) }));
     check('reload: every bench\'s solved goals come back, benches stay gold, only the prototype key is used', JSON.stringify(back.bench) === JSON.stringify(solved.bench) && Object.entries(back.goals).every(([k, g]) => g === solved.bench[k]) && back.rims === benches.length && back.keys.join() === 'sqcw1.proto', back);
     await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('sqcw1.proto')); s.bench['zz-fake'] = 3; s.bench['o2-sky'] = 'lots'; s.bench['o2-sun'] = 999; localStorage.setItem('sqcw1.proto', JSON.stringify(s)); });
-    await pg.goto('about:blank'); await pg.goto(URL + '#wtest'); await waitFor(pg, () => window.__w && __w.ticks > 5);
+    await pg.goto('about:blank'); await pg.goto(URL + '#wtest'); await waitFor(pg, () => window.__w && __w.ticks > 5); await pg.evaluate(() => __w.buildAllZones()); /* E4: zones build on first visit; this suite checks every bench */
     const cl = await pg.evaluate(() => __w.SAVE.bench);
     check('save cleaning: unknown ids and impossible values are dropped on load', !('zz-fake' in cl) && !('o2-sky' in cl) && !('o2-sun' in cl), cl);
     check('desktop: no page errors', errs.length === 0, errs);
@@ -97,7 +97,7 @@ const go = async (pg, w) => { await pg.evaluate((w) => __w.go(w), w); return wai
   }
   {
     const ctx = await b.newContext({ ...devices['iPhone 13'] }); const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
-    await pg.goto(URL + '#wtest-fresh'); await waitFor(pg, () => window.__w && __w.ticks > 5);
+    await pg.goto(URL + '#wtest-fresh'); await waitFor(pg, () => window.__w && __w.ticks > 5); await pg.evaluate(() => __w.buildAllZones()); /* E4: zones build on first visit; this suite checks every bench */
     await go(pg, 'light');
     const p = await pg.evaluate(() => { const i = __w.WORLDS.light.items.find((x) => x.id === 'bench-o3-waves-0'); return { x: i.x, z: i.z }; });
     await pg.evaluate(([x, z]) => __w.teleport(x, z + 1.05, Math.PI), [p.x, p.z]); await waitFor(pg, () => __w.near === 'bench-o3-waves-0', undefined, 3000);

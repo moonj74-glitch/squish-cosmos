@@ -124,6 +124,7 @@ Walls, roofs and tree tops between the camera and the captain fade out, so you c
 - `three.min.js`: a copy of `squish-cosmos-site/play/three.min.js` (three.js r158), so this folder runs on its own.
 - `screenshots/`: produced by the test.
 - The test is `tools/test-world-proto.js`.
+- Generated from the original game (never edit; rebuild): `curriculum.js`, `legacy.js`, `arena.js`, `lessons.js` and `speech.js` (`tools/build-world-*.js`). `benches.js` is hand-written. `sw.js` is the offline cache.
 
 ## Running it
 
@@ -296,7 +297,7 @@ Checkpoint C1 passed static integrity and syntax checks but has NOT passed a bro
 ## Known limits (prototype scope)
 
 - Explorable places: the neighbourhood, the Star Nursery, the Moon Base, the Cosmic Gateway and all eight orbit zones (Solar Walk, Stellar Garden, Light Observatory, Orbital Lab, Galaxy Hub, Cosmic Horizon, Math and Engineering Lab, Research Station).
-- Boss battles are question battles at a 3D boss in each zone, not yet the original first-person arena.
+- Boss battles: the original first-person 3D arena (WORLDv8) or the Classic question battle.
 - The camera fades blocking walls instead of moving in front of them.
 - Pets don't pathfind. They slide around obstacles, and jump to you if they fall more than 14 m behind.
 - Stardust and the Starling stay in this prototype and do not carry over to the game.
@@ -330,3 +331,15 @@ This folder has to be on the web for an iPhone to open it. GPT publishes the app
    - Would the player want more of the game to work this way?
    - Which benches were fun, and which were confusing?
    - Was the boss battle exciting enough, or should it become a first-person arena?
+
+## WORLDv9: faster start, and the original lesson pictures and labs
+
+- **Faster start (E4):** orbit zones are built the first time you go there, not at start-up. First frame went from about 1.26 s to
+  0.47 s here (desktop and emulated iPhone 13; `node tools/measure-world-startup.js`). The first trip into each zone has a short
+  build behind the fade; later trips are instant.
+- **Lesson pictures and labs (E5):** the Learning Atlas reader now shows the original game's picture for every slide (with the
+  "Chart data" text under charts), the Try-it sliders, the probe launch simulator (Orbit 4 lesson 3) and all 54 interactive labs,
+  copied unchanged from the game. The 3D stations stay as they are; a lab slide also says where its station is.
+- **Read aloud:** formulas and symbols are read as words, as in the original game (for example "F equals G times m one times m two,
+  divided by r squared").
+- **Tests:** `tools/test-world-zones.js` (E4) and `tools/test-world-lessons.js` (E5).

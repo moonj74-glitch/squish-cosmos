@@ -42,7 +42,7 @@ async function nextQ(pg, tap) { if (tap) await pg.tap('#lxBox [data-lx=qnext]');
   {
     const ctx = await b.newContext({ viewport: { width: 960, height: 600 } });
     const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
-    await pg.goto(URL + '#wtest-fresh'); await waitFor(pg, () => window.__w && __w.ticks > 5);
+    await pg.goto(URL + '#wtest-fresh'); await waitFor(pg, () => window.__w && __w.ticks > 5); await pg.evaluate(() => __w.buildAllZones()); /* E4: zones build on first visit; this suite checks every station's post */
     const d = await pg.evaluate(() => ({ counts: __w.CUR.counts, lessons: JSON.stringify(__w.CUR.lessons), bank: JSON.stringify(__w.CUR.bank), n: __w.CUR.lessons.length, nb: __w.CUR.bank.length, nx: __w.CUR.lessons.reduce((a, l) => a + l.checks.length, 0) }));
     check('A: the page carries the original curriculum verbatim (lessons and question bank identical to the fixture)', d.lessons === JSON.stringify(FIX.lessons) && d.bank === JSON.stringify(FIX.bank), { len: [d.lessons.length, JSON.stringify(FIX.lessons).length] });
     check('A: 55 lessons, 244 mission questions, 165 transfer checks', d.n === 55 && d.nb === 244 && d.nx === 165 && d.counts.lessons === 55, d.counts);
@@ -176,7 +176,7 @@ async function nextQ(pg, tap) { if (tap) await pg.tap('#lxBox [data-lx=qnext]');
     const dustSweep = await pg.evaluate(() => __w.SAVE.dust);
 
     // ---- 6. saved, reloaded, isolated ----
-    await pg.goto('about:blank'); await pg.goto(URL + '#wtest'); await waitFor(pg, () => window.__w && __w.ticks > 5);
+    await pg.goto('about:blank'); await pg.goto(URL + '#wtest'); await waitFor(pg, () => window.__w && __w.ticks > 5); await pg.evaluate(() => __w.buildAllZones()); /* E4: zones build on first visit; this suite checks every station's post */
     const rl = await pg.evaluate(() => ({ L: __w.SAVE.learn, xq: Object.keys(__w.SAVE.xq).length, att: __w.SAVE.att.length, dust: __w.SAVE.dust, keys: Object.keys(localStorage), gems: __w.POSTS.map((p) => p.s.lesson + ':' + p.gem.material.color.getHexString()) }));
     check('B save: lesson states, check results and attempts come back after a reload; stardust unchanged',
       rl.L['o1-gravity'].s === 'learned' && rl.L['o2-birth'].s === 'learned' && rl.L['o2-birth'].first === 't' && rl.L['o4-gravity'].s === 'needs' && rl.xq === 9 && rl.att === 6 && rl.dust === dustSweep, rl);
@@ -189,7 +189,7 @@ async function nextQ(pg, tap) { if (tap) await pg.tap('#lxBox [data-lx=qnext]');
     check('B save: still only the prototype\'s own key (sqcw1.proto)', rl.keys.length === 1 && rl.keys[0] === 'sqcw1.proto', rl.keys);
     // a save with unknown lesson ids or values is cleaned on load
     await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('sqcw1.proto')); s.learn['zz-fake'] = { s: 'learned' }; s.learn['o1-sun'] = { s: 'hacked', act: 'yes' }; s.xq['x-fake'] = { ok: true }; localStorage.setItem('sqcw1.proto', JSON.stringify(s)); });
-    await pg.goto('about:blank'); await pg.goto(URL + '#wtest'); await waitFor(pg, () => window.__w && __w.ticks > 5);
+    await pg.goto('about:blank'); await pg.goto(URL + '#wtest'); await waitFor(pg, () => window.__w && __w.ticks > 5); await pg.evaluate(() => __w.buildAllZones()); /* E4: zones build on first visit; this suite checks every station's post */
     const cl = await pg.evaluate(() => ({ fake: 'zz-fake' in __w.SAVE.learn, sun: __w.SAVE.learn['o1-sun'], xf: 'x-fake' in __w.SAVE.xq }));
     check('B save: unknown lesson or check ids and unknown values are dropped on load', !cl.fake && !cl.xf && cl.sun && !cl.sun.s && cl.sun.act === 1, cl);
     check('desktop: no page errors', errs.length === 0, errs);
@@ -198,7 +198,7 @@ async function nextQ(pg, tap) { if (tap) await pg.tap('#lxBox [data-lx=qnext]');
   // ---- 7. iPhone 13: by touch only ----
   {
     const ctx = await b.newContext({ ...devices['iPhone 13'] }); const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
-    await pg.goto(URL + '#wtest-fresh'); await waitFor(pg, () => window.__w && __w.ticks > 5);
+    await pg.goto(URL + '#wtest-fresh'); await waitFor(pg, () => window.__w && __w.ticks > 5); await pg.evaluate(() => __w.buildAllZones()); /* E4: zones build on first visit; this suite checks every station's post */
     await pg.evaluate(() => __w.travel('moon')); await waitFor(pg, () => __w.world === 'moon' && !__w.busy, undefined, 9000);
     await pg.evaluate(() => __w.teleport(12, 18.6, Math.PI)); await waitFor(pg, () => __w.near === 'lesson-o4-gravity', undefined, 3000);
     await pg.tap('#bUse'); const op = await waitFor(pg, () => __w.lx && __w.lx.view === 'home', undefined, 3000);

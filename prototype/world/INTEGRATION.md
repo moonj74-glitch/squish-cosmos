@@ -35,10 +35,10 @@ Line numbers are in `squish-cosmos-site/play/index.html` at main 97b9fc7.
 | Mission questions | `const Q=` (519) | Done (WORLDv7): Mission Control in every zone, original spaced repetition (boxes 0–5, weights), Hydrogen per right answer, banking on leave. |
 | Orbits | `const ORBITS=` (641) | Orbit numbers and lesson order are used in the Atlas. Orbit unlocking is not used yet. |
 | Lessons (v7) | `const V7DATA` (3946), `v7Build` (4232) | All 55 can be read, checked and tested out in the Atlas. Nine have physical stations (all seven Orbit 1, one each in Orbits 2 and 4). |
-| Lesson pictures and labs | `V7-O1:BEGIN` (4265) … `V7-O8:END` (8130), `LABS` (3383), `PILOT` (3313) | **Not ported.** A slide that has a picture says the original picture is in the game. The lab slide points to the 3D activity, where one exists. |
+| Lesson pictures and labs | `V7-O1:BEGIN` (4265) … `V7-O8:END` (8130), `LABS` (3383), `PILOT` (3313) | Done (WORLDv9 E5): copied unchanged into `lessons.js` by `tools/build-world-lessons.js` and shown in the Atlas reader: every slide picture, chart text, Try-it slider, the probe simulator and all 54 labs. The 3D stations stay; a lab slide also points to its station. |
 | Reward rules (13.3) | `v7Award` (4256), `lqFinish` (3189) | Same rules in `learnAward()`:<br>• first clear by checks: +60<br>• first clear by test-out: +40<br>• later re-check: +10<br>• later test-out: 0<br>• fail: 0<br>Each attempt pays once (`SAVE.att`). |
 | Luminary cards on a clear | `LUM` (3065), `lumUnlock` | Done (WORLDv6): lesson clears and boss wins unlock the original 22 cards. |
-| Narration | `speakChunks` (3074), `speakClean` (3972) | A plain "Read aloud" button using the device voice. `speakClean` (spoken formulas) is **not ported yet**. |
+| Narration | `speakChunks` (3074), `speakClean` (3972) | Done (WORLDv9 E5): the original `speakClean` and `speakChunks`, copied unchanged into `speech.js`, so "Read aloud" reads formulas, units and symbols as words, in short pieces. |
 | Eggs, odds, hatch reveal | `EGGS` (670), `ODDS_BY_SCORE` (669), `renderHatch` (1914) | Done: eggs, Egg Exam, odds (WORLDv6) and the original three-phase reveal (WORLDv7 E2). |
 | Creatures (111) | `const CR=` (677) | Done: 99 creatures with original art + 8 elements; the 4 crew (family) entries left out for privacy. |
 | Outfits, Nova Lab, needs | v2 block (353), Nova Lab (2005), `RECIPES` (989), `FITS` (3214) | Done (WORLDv7): Nova Lab, needs and ages (E1); the 12 original outfits at the Boutique, worn in 3D (E2). |
@@ -140,3 +140,21 @@ No lesson text is touched.
 - **Pet needs and ages:** the active pet gains a need (from the original `NEEDS`). Walking it to the matching place (`NEED_PLACE`) pays 25 ✦ and 1 growth point. Ages follow `AGE_AT` (0/2/5/9/14/20).
 - **Save fields:** `q`, `el`, `elSeen`, `recipes`, `stats`, and pet `age`/`xp`/`nova`/`needs`. All are validated on load.
 - **Tests:** `tools/test-world-missions.js` and `tools/test-world-iphone.js` (one continuous iPhone journey, plus a check that all 46 bench models are distinct).
+
+## 9. WORLDv9 E4 (zones built on first visit) and E5 (original lesson pictures and labs)
+
+**E4.** At start-up only the five home worlds are built (neighbourhood, Star Nursery, Moon Base, Solar Walk, Cosmic Gateway).
+An orbit zone is built the first time the player goes there (`ensureWorld`, called by `goWorld` behind the fade): benches, 📘 posts,
+boss pod, Mission Control, and in Orbit 2 the Fusion Core and Nova Lab, then petting, cue rings and merged scenery, exactly what the
+start-up build used to do. A zone is never built twice. A pet need in a zone that is not built yet can still be given (`ZONE_NAMES`).
+Test-only: `__w.buildAllZones()` (suites that check every bench, boss pod or terminal call it after start). Measured with
+`node tools/measure-world-startup.js` (5 fresh loads each, this container's software renderer): first frame 1255 → 475 ms on desktop,
+1253 → 462 ms on an emulated iPhone 13; meshes at start 2011 → 484; JS heap 41 → 22–25 MB. Test: `tools/test-world-zones.js`.
+
+**E5.** `tools/build-world-lessons.js` copies, unchanged, the game's scene kit, Orbit 1–3 lessons, probe model and pilot lesson, lab
+engine, Orbit 4 scenes and lessons, and the whole v7.0 block (V7DATA, narration, K7, task kinds, V7LAB, V7SLIDES, Orbits 1–8) into
+`lessons.js`, inside `SQC_LESSONART(host)`; the lesson-player CSS is scoped under `.lessonart`. The host gives only sfx, buzz, shuffle,
+the save, renderLP and the question bank; `esc` is the game's own. One redirect outside the copied code: `#lxBox` stands in for the
+game's `#overlay` scroller. `lessons.js` (1.1 MB) loads the first time a lesson is read; `speech.js` (narration only, 6 KB) at start.
+The reader shows a picture only when the original slide's words equal the world's slide words (all 55 lessons do). The lab's
+"done" mark is saved as `learn[id].lab`. Labs remain practice; clearing is still the quick check. Test: `tools/test-world-lessons.js`.

@@ -56,7 +56,7 @@ const lxText = (pg) => pg.evaluate(() => document.querySelector('#lxBox').innerT
     const ctx = await b.newContext({ viewport: { width: 800, height: 500 } }); const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
     await pg.goto(URL + '#wtest-sw'); await ready(pg); const reg = await waitFor(pg, () => navigator.serviceWorker && navigator.serviceWorker.controller !== undefined && navigator.serviceWorker.ready.then(() => true), undefined, 15000);
     await pg.reload(); await ready(pg); const ctl = await waitFor(pg, () => !!navigator.serviceWorker.controller, undefined, 15000);
-    await ctx.setOffline(true); await pg.reload(); const off = await ready(pg); const n = off ? await pg.evaluate(() => ({ L: __w.CUR.lessons.length, C: __w.LEG.creatures.length, B: Object.keys(__w.BENCH).length })) : null;
+    await ctx.setOffline(true); await pg.reload(); const off = await ready(pg); const n = off ? await pg.evaluate(() => ({ L: __w.CUR.lessons.length, C: __w.LEG.creatures.length, B: (__w.buildAllZones(), Object.keys(__w.BENCH).length) })) /* E4: zones build on first visit; built offline here */ : null;
     check('D3: after one visit, the world opens with the network switched off (lessons, creatures and benches all there)', reg && ctl && off && n && n.L === 55 && n.C === 99 && n.B === 46, { reg, ctl, off, n });
     await ctx.setOffline(false); check('offline: no page errors', errs.length === 0, errs); await ctx.close();
   }

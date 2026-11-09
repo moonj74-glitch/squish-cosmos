@@ -376,15 +376,18 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
     - A real win by aiming and firing, then first-win rewards; a rematch +150; the chest gives +1 shield for 3 right answers.
     - A loss by hits (nothing taken); all 8 bosses open and close (heap flat).
     - Save/reload; iPhone Fire, pause and leave.
-  - **Continuation point (E4, then E5):**
-    - **E4:** build orbit zones only when first visited. `buildZone` runs at start-up now. Posts, benches, `BOSS3D`, Mission Control, the Fusion Core and the Nova Lab are created inside it.
-      - Make `goWorld`/`go` build on demand.
-      - Make `buildPosts` per world.
-      - Give tests a `__w.buildAllZones()` hook. Several suites expect all 46 benches at start: benches, iPhone signature, settings offline check, bosses `BOSS3D`, missions terminals.
-      - Keep `NEED_PLACE` working (it checks `WORLDS[...]`).
-      - Measure start-up before and after (`test-world-iphone.js` prints it).
-    - **E5:** the original per-slide pictures (`V7SLIDES`/`SCN`/`renderScene`), the 2D labs (`V7LAB`) and `speakClean` in the lesson reader, copied with a build script like arena.js. Mind the K7 scene kit's dependencies.
-    - **Then:** the full regression, Vibe's review, and an isolated playtest copy for Jason. Save migration still needs his approval.
+- **WORLDv9 E4 (Nov 9): orbit zones are built on the first visit.**
+  - Start-up builds only outdoor, nursery, moon, solar and hub. `ensureWorld(name)` (called by `goWorld`, behind the fade) runs `buildZone`, then `buildPosts(name)`, `petItem`, `cueRings`, `mergeStatic`, `zoneRefresh` (and `fcPaint` for Orbit 2). `ZONE_NAMES` lists the zones; `zonesBuilt` counts them. Never built twice.
+  - `stepNeeds` also offers needs whose place is an unbuilt zone. `fcPaint` waits for the Fusion Core to exist.
+  - Test-only `__w.buildAllZones()`; the benches, bosses, missions, curriculum, iPhone-signature and settings-offline suites call it after start (they check every zone's contents).
+  - Measured (`node tools/measure-world-startup.js`, 5 fresh loads, SwiftShader): first frame 1255 → 475 ms desktop, 1253 → 462 ms emulated iPhone 13; meshes at start 2011 → 484; heap 41 → 22–25 MB.
+  - Test: `tools/test-world-zones.js` (26 checks: two rounds through all eight orbits on desktop and iPhone 13, pets, bench save across reload, a need in an unbuilt zone, Fusion Core/Nova Lab, arena from a zone and back, the hook).
+- **WORLDv9 E5 (Nov 9): the original lesson pictures, diagrams and 2D labs in the Atlas reader.**
+  - `tools/build-world-lessons.js` copies the game's scene kit + Orbit 1–3 lessons, probe + pilot + lab engine + Orbit 4 scenes/lessons, and the whole v7.0 block (to `V7-O8:END`) unchanged into `prototype/world/lessons.js` (`SQC_LESSONART(host)`, CSS scoped under `.lessonart`), and the narration block + `speakChunks` into `speech.js`. Host: sfx, buzz, shuffle, save, learnClear1, renderLP, ALLQ, S={learn}. The game's own `esc` is copied. A `document` proxy maps `getElementById('overlay')` to `#lxBox` (the only redirect). `--check` verifies both files; the build fails on family/child names.
+  - World: `artLoad()` loads lessons.js on the first lesson read; `artHTML` shows the stage, Try-it slider, chart text, optional-math box, probe controls and lab panel; a picture is shown only when the original slide's words equal the world's. Clicks on `.lessonart [data-act]` go to `labAct`/`lpProbeAct`; inputs to `labInput`/Try-it/probe speed (the game's handlers). `speak()` uses `speakClean` + `speakChunks`. Loader keeps `learn[id].lab`. `sw.js` cache `sqc-world-v9-1` adds speech.js and lessons.js.
+  - Reduced motion: the game's reduced-motion CSS rule is copied (scoped); SVG (SMIL) scene animations run as in the original game.
+  - Test: `tools/test-world-lessons.js` (fidelity against the real game page: every slide SVG and lab opening view; all 55 lessons read; every lab task played with the original lab-test steps; probe; narration; iPhone SE/13; keyboard; reduced motion; offline; stations unchanged).
+  - **Next:** the full regression on one release-candidate commit, fingerprints, feature inventory, Vibe review request, isolated playtest candidate. Save migration still needs Jason's approval. Not ported yet: station modules/galaxy places (`MODS`, `LOCS`), creature chat, family boss cast (`BOSS_CAST`, waiting on Jason), the original's player profiles/PIN.
 
 **Save Code:** base64 JSON of one player's state. It moves a save between devices or hosts (and between Safari and the iOS Home Screen app, which have separate storage). Any save-format change must stay backward compatible: old Save Codes must import cleanly (`decodeSave`, then `save('create')` as a new player).
 

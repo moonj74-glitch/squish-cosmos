@@ -65,7 +65,7 @@ body.touch #tc{display:block}
 body.touch #benchCard{top:calc(96px + var(--sat))}
 #lx{position:fixed;z-index:9;inset:0;background:rgba(10,6,30,.78);display:none;place-items:center;padding:calc(10px + var(--sat)) calc(10px + var(--sar)) calc(10px + var(--sab)) calc(10px + var(--sal))}#lx.on{display:grid}
 #lx .box{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px 16px;width:min(96vw,560px);max-height:calc(100dvh - 24px - var(--sat) - var(--sab));overflow:auto;-webkit-overflow-scrolling:touch}
-#lx h2{margin:2px 34px 8px 0;font-size:20px}#lx h3{font-size:15px;margin:12px 0 4px}#lx .eyebrow{font-size:12px;font-weight:800;letter-spacing:.03em}
+#lx h2{margin:2px 34px 8px 0;font-size:20px}#lx h3{font-size:15px;margin:12px 0 4px}#lx .eyebrow{font-size:12px;font-weight:800;letter-spacing:.03em;margin-right:40px}
 #lx .x{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:20px}
 #lx .act{background:var(--mint);color:#0b2a20;border:0;border-radius:12px;padding:10px 14px;font-weight:800;min-height:44px;font-size:15px}#lx .act.alt{background:transparent;border:2px solid var(--line);color:inherit}#lx .act.sm{min-height:44px;padding:6px 12px;font-size:14px;margin-top:8px}#lx .act[disabled]{opacity:.4}
 #lx .lxbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#lx .lxslide{font-size:17px;line-height:1.5;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)}#lx .lxprog{font-size:12px;color:var(--muted);margin-bottom:6px}
@@ -137,6 +137,7 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
 <div id="perf"></div>
 <script src="three.min.js"></script>
 <script src="curriculum.js"></script>
+<script src="speech.js"></script>
 <script src="legacy.js"></script>
 <script src="benches.js"></script>
 <script src="arena.js"></script>
@@ -165,7 +166,7 @@ if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKE
  // WORLDv5 lessons: only ids that exist in the generated curriculum, only known values (older saves have none)
  const C0=window.SQC_CURRICULUM||{lessons:[]},LIDS=new Set(C0.lessons.map(l=>l.id)),XIDS=new Set(C0.lessons.flatMap(l=>l.checks.map(c=>c.id)));
  if(r.learn&&typeof r.learn==='object')for(const [id,v] of Object.entries(r.learn)){if(!LIDS.has(id)||!v||typeof v!=='object')continue;const o={};
-  if(['tested','learned','needs'].includes(v.s))o.s=v.s;if(v.first==='n'||v.first==='t')o.first=v.first;if(v.last==='pass'||v.last==='fail')o.last=v.last;if(v.act)o.act=1;if(v.read)o.read=1;if(+v.at>0)o.at=+v.at;SAVE.learn[id]=o;}
+  if(['tested','learned','needs'].includes(v.s))o.s=v.s;if(v.first==='n'||v.first==='t')o.first=v.first;if(v.last==='pass'||v.last==='fail')o.last=v.last;if(v.act)o.act=1;if(v.read)o.read=1;if(v.lab)o.lab=1;if(+v.at>0)o.at=+v.at;SAVE.learn[id]=o;}
  if(r.xq&&typeof r.xq==='object')for(const [id,v] of Object.entries(r.xq))if(XIDS.has(id)&&v&&typeof v==='object')SAVE.xq[id]={ok:!!v.ok,at:+v.at||0};
  if(Array.isArray(r.att))SAVE.att=r.att.filter(x=>typeof x==='string'&&x.length<60).slice(-30);
  // WORLDv6 benches: goals solved per lesson bench (only known lesson ids, small whole numbers)
@@ -1374,7 +1375,7 @@ function buildFusionCore(W,x,z){FC.W=W;FC.x=x;FC.z=z;const g=new T.Group();g.pos
   for(;k<12;k++)FC.orbs[k].visible=false;if(FC.flash>0){FC.flash-=.016;FC.glowS.material.opacity=.15+FC.flash*1.2;FC.glowS.scale.setScalar(2.4+FC.flash*6);}else{FC.glowS.material.opacity=.15;FC.glowS.scale.setScalar(2.4);}});}
 const fcCount=()=>Object.values(FC.chamber).reduce((a,b)=>a+b,0);
 const fcText=()=>Object.entries(FC.chamber).filter(([k,n])=>n).map(([k,n])=>`${n} ${ELK[k].name}`).join(' + ');
-function fcPaint(){let k=0;for(const [el,n] of Object.entries(FC.chamber)){const c=new T.Color(ELK[el].body[0]);for(let j=0;j<n&&k<12;j++,k++){FC.orbs[k].material=FC.orbs[k].material.clone();FC.orbs[k].material.color.copy(c);FC.orbs[k].material.emissive.copy(c);}}}
+function fcPaint(){if(!FC.orbs)return;let k=0;for(const [el,n] of Object.entries(FC.chamber)){const c=new T.Color(ELK[el].body[0]);for(let j=0;j<n&&k<12;j++,k++){FC.orbs[k].material=FC.orbs[k].material.clone();FC.orbs[k].material.color.copy(c);FC.orbs[k].material.emissive.copy(c);}}}
 function fcLoad(){const e=ELS[FC.sel];if((SAVE.el[e.k]||0)<1){toast(`You have no ${e.name}. ${e.k==='H'?'Fly a mission at any Mission Control to earn Hydrogen.':'Fuse lighter elements to make it.'}`,5200);SFX.fizzle();return;}
  if(fcCount()>=12){toast('The chamber is full.',3000);return;}SAVE.el[e.k]--;FC.chamber[e.k]=(FC.chamber[e.k]||0)+1;persist();fcPaint();SFX.gas();}
 function fcEmpty(say){let n=0;for(const [k,c] of Object.entries(FC.chamber)){SAVE.el[k]=(SAVE.el[k]||0)+c;n+=c;}FC.chamber={};persist();fcPaint();if(say&&n)toast(`${n} nuclei went back to your elements.`,3000);}
@@ -1412,7 +1413,7 @@ const NEED_PLACE={hungry:{w:'solar',x:0,z:4,r:5,where:'the Sun in the Solar Walk
  sick:{w:'research',x:0,z:20,r:6,where:'the Research Station (Orbit 8)'},stargaze:{w:'stars',x:12,z:-6,r:4.5,where:'the Night Sky Dome bench (Orbit 2)'},curious:{w:null,where:'answer a mission question right, at any Mission Control'}};
 const activePet=()=>SAVE.pets.find(p=>p.u===SAVE.active);
 let needClock=0;
-function stepNeeds(dt){const p=activePet();if(!p)return;needClock+=dt;if(p.needs.length<2&&needClock>(p.needs.length?180:90)){needClock=0;const opts=Object.keys(NEEDS).filter(n=>!p.needs.includes(n)&&(NEED_PLACE[n].w===null||WORLDS[NEED_PLACE[n].w]));const n=opts[Math.floor(Math.random()*opts.length)];if(n){p.needs.push(n);persist();needChip();softToast(`🐾 ${petLabel(p)}: ${NEEDS[n].label}! Go to ${NEED_PLACE[n].where}.`,6000);}}
+function stepNeeds(dt){const p=activePet();if(!p)return;needClock+=dt;if(p.needs.length<2&&needClock>(p.needs.length?180:90)){needClock=0;const opts=Object.keys(NEEDS).filter(n=>!p.needs.includes(n)&&(NEED_PLACE[n].w===null||WORLDS[NEED_PLACE[n].w]||ZONE_NAMES.includes(NEED_PLACE[n].w)));const n=opts[Math.floor(Math.random()*opts.length)];if(n){p.needs.push(n);persist();needChip();softToast(`🐾 ${petLabel(p)}: ${NEEDS[n].label}! Go to ${NEED_PLACE[n].where}.`,6000);}}
  for(const n of p.needs){const pl=NEED_PLACE[n];if(pl.w&&pl.w===W.name&&Math.hypot(P.x-pl.x,P.z-pl.z)<pl.r){needDone(n);break;}}}
 function needDone(n){const p=activePet();if(!p||!p.needs.includes(n))return false;p.needs=p.needs.filter(x=>x!==n);p.xp=(p.xp||0)+1;SAVE.dust+=25;$('#dust').textContent=SAVE.dust;SAVE.stats.tasks=(SAVE.stats.tasks||0)+1;
  let na=p.age||0;while(na<5&&p.xp>=AGE_AT[na+1])na++;const aged=na>(p.age||0);p.age=na;persist();needChip();if(petFollower)petFollower.o.g.scale.setScalar(.8+.08*p.age);SFX.coin();
@@ -1487,7 +1488,8 @@ function arenaGo(o){const A=arenaHost();if(!A)return false;if(LX)lxClose();hideC
 
 /* ---------- player, pets, worlds ---------- */
 const WORLDS={outdoor:buildOutdoor(),nursery:buildNursery(),moon:buildMoon(),solar:buildSolarWalk(),hub:buildHub()};
-for(const z of Object.keys(ZONES))if(CUR.stations.some(q=>q.world===z&&q.slot!=null))WORLDS[z]=buildZone(z);
+/* E4: orbit zones are built the first time the player goes there (ensureWorld), not at start-up */
+const ZONE_NAMES=Object.keys(ZONES).filter(z=>CUR.stations.some(q=>q.world===z&&q.slot!=null));let zonesBuilt=0;
 WORLDS.solar.entries.hub=WORLDS.solar.spawn;buildBossPod(WORLDS.solar,1,0,-16);buildMissionTerminal(WORLDS.solar,1,-5,21);zoneRefresh();
 let W=WORLDS.outdoor;
 /* ---------- WORLDv5 curriculum bridge: the original v7 lessons, unchanged, met at 3D stations ----------
@@ -1506,7 +1508,7 @@ function learnAct(kind){for(const s of CUR.stations){if(s.activity!==kind||s.wor
  if(W.name!=='solar'&&!kind.startsWith('bench-'))setTimeout(()=>toast(`📘 That connects to the lesson "${LES[s.lesson].title}". Its post is nearby, if you want it.`,5200),900);}}
 // lesson posts: a small lectern with a gem that shows the state (new, tried, read, cleared)
 const POSTS=[];
-function buildPosts(){for(const s of CUR.stations){const Wd=WORLDS[s.world],L=LES[s.lesson];if(!Wd||!L)continue;const g=new T.Group();g.position.set(s.x,0,s.z);Wd.scene.add(g);
+function buildPosts(only){for(const s of CUR.stations){if(only&&s.world!==only)continue;const Wd=WORLDS[s.world],L=LES[s.lesson];if(!Wd||!L)continue;const g=new T.Group();g.position.set(s.x,0,s.z);Wd.scene.add(g);
   mesh(new T.CylinderGeometry(.42,.5,.18,16),mat(0x3a2f7a),0,.09,0,g);mesh(new T.CylinderGeometry(.09,.11,1.05,10),mat(0xcfc3ff),0,.7,0,g);
   const book=mesh(new T.BoxGeometry(.62,.08,.46),mat(0x5aaeff),0,1.26,0,g);book.rotation.x=-.5;mesh(new T.BoxGeometry(.56,.085,.4),mat(0xffffff),0,1.3,.01,g).rotation.x=-.5;
   const gem=mesh(new T.OctahedronGeometry(.17),new T.MeshBasicMaterial({color:0x9aa0c8}),0,1.78,0,g);const lb=label('📘 '+L.title,{h:.42});lb.position.set(0,2.25,0);g.add(lb);
@@ -1518,9 +1520,40 @@ function stepPosts(t){for(const p of POSTS)if(p.W===W){p.gem.rotation.y=t*1.2;p.
 /* the lesson panel: home, read (slides), check (3 transfer checks), test (2 mission questions), done, about, atlas */
 let LX=null;const lxOn=()=>!!LX;
 function lxOpen(id,view){if(!LES[id])return;if(cardBench)benchCardShow(null);hideCard();speakStop();LX={id,view:view||'home',i:0,atlasO:LES[id].o};$('#lx').classList.add('on');lxRender();}
-function lxClose(){speakStop();if(LX&&LX.view==='exam'&&SAVE.pendEgg)refundEgg();if(LX&&(LX.view==='mission'||LX.view==='boss')){if(LX.view==='boss')LX.m=LX.boss;const h=bankMission();if(h)toast(`+${h} Hydrogen from this round was saved.`,4000);}LX=null;$("#lx").classList.remove("on");usePressed=false;useBuf=0;P.jbuf=0;postRefresh();}
+function lxClose(){speakStop();artStop();if(LX&&LX.view==='exam'&&SAVE.pendEgg)refundEgg();if(LX&&(LX.view==='mission'||LX.view==='boss')){if(LX.view==='boss')LX.m=LX.boss;const h=bankMission();if(h)toast(`+${h} Hydrogen from this round was saved.`,4000);}LX=null;$("#lx").classList.remove("on");usePressed=false;useBuf=0;P.jbuf=0;postRefresh();}
 function speakStop(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
-function speak(t){try{if(!window.speechSynthesis)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u);return true;}catch(e){return false;}}
+// E5: narration as in the original game: speakClean reads formulas, units and symbols as words; speakChunks keeps each piece short
+function speakParts(t){const V=window.SQC_SPEECH;return V?V.speakChunks(V.speakClean(t)):[String(t)];}
+function speak(t){try{if(!window.speechSynthesis)return false;speechSynthesis.cancel();for(const p of speakParts(t)){const u=new SpeechSynthesisUtterance(p);u.lang='en-US';u.rate=1;u.pitch=1.05;speechSynthesis.speak(u);}return true;}catch(e){return false;}}
+/* ---------- E5: the original lesson pictures, diagrams and 2D labs (lessons.js, generated by tools/build-world-lessons.js) ----------
+   Loaded the first time a lesson is read. The slide text shown is still the world's own copy (curriculum.js); a picture is
+   shown only when the original slide's caption is exactly the same text. The 3D stations stay as they are. */
+let ART=null,artP=null;
+function artLoad(){if(ART)return Promise.resolve(ART);if(artP)return artP;
+ artP=new Promise((res)=>{const sc=document.createElement('script');sc.src='lessons.js';sc.onload=()=>{try{
+  const st=document.createElement('style');st.textContent=window.SQC_LESSONS_CSS||'';document.head.appendChild(st);
+  const ALLQ={};for(let o=1;o<=8;o++)ALLQ[o]=JSON.parse(JSON.stringify(CUR.bank.filter(q=>q.id.split('-')[0]===String(o))));
+  const SFXMAP={good:'coin',bad:'fizzle',tap:'lever',win:'hatch'};
+  ART=window.SQC_LESSONART({esc,shuffle:shuf,sfx:(n)=>{const k=SFXMAP[n]||n;if(SFX[k])SFX[k]();},buzz:()=>{},save:()=>persist(),learnClear1:id=>learnClear(id),
+   renderLP:()=>lxRender(),ALLQ,S:{learn:SAVE.learn},scroller:'lxBox'});}catch(e){console.error('lessons',e);ART=null;}res(ART);};
+  sc.onerror=()=>{artP=null;res(null);};document.head.appendChild(sc);});return artP;}
+// the original slide behind a world slide (same lesson, same number, same words), or null
+function artSlide(L,s){if(!ART||!s||s.refresher)return null;const GL=ART.LESSON[L.id],sl=GL&&GL.slides[s.n-1];return sl&&sl[2]===s.cap?sl:null;}
+function artSetLP(L,s){const GL=ART.LESSON[L.id];let lp=ART.LP;if(!lp||lp.L!==GL){if(lp&&lp.simM)lp.simM.destroy();lp={L:GL,i:0,tv:{},timer:null,tok:0};ART.LP=lp;}
+ if(lp.i!==s.n-1&&lp.simM){lp.simM.destroy();lp.simM=null;}lp.i=s.n-1;return lp;}
+function artStop(){if(ART&&ART.LP){if(ART.LP.simM)ART.LP.simM.destroy();ART.LP=null;}}
+// the original game's input handlers for lab sliders, the Try-it slider and the probe speed (same behaviour, world elements)
+document.addEventListener('input',e=>{const t=e.target,LP=ART&&ART.LP;if(!t||!LP||!t.closest||!t.closest('#lxBox'))return;
+ if(t.id&&t.id.startsWith('labr-')){ART.labInput(t);}
+ else if(t.id==='lpRange'){LP.tv[LP.i]=+t.value;const st=$('#lpStage');if(st)st.innerHTML=ART.renderScene(LP.L.slides[LP.i][0],ART.lpParams());const al=$('#lpAlt');if(al)al.innerHTML=ART.lpAltHTML();}
+ else if(t.id==='lpProbeV'&&LP.sim){LP.sim.v=+t.value;LP.sim.pred=null;LP.sim.msg='';const b=document.getElementById('lpProbeVal');if(b)b.textContent=LP.sim.v.toFixed(2);if(LP.simM){LP.simM.reset();LP.simM.setV(LP.sim.v);}
+  document.querySelectorAll('[data-act="ppred"],[data-act="psetv"]').forEach(x=>{x.classList.remove('mint');x.classList.add('ghost');x.disabled=false;});const lb=document.querySelector('[data-act="plaunch"]');if(lb)lb.disabled=true;const rs=document.getElementById('lpProbeRes');if(rs)rs.innerHTML='';}});
+// the picture part of a reader slide: the original stage, Try-it slider, chart text, optional math box, probe controls, lab panel
+function artHTML(L,s){const sl=artSlide(L,s);if(!sl)return null;const lp=artSetLP(L,s),tr=sl[3]&&sl[3].k?sl[3]:null,lab=!!(sl[3]&&sl[3].lab),probe=sl[0]==='probe',more=sl[1]&&sl[1].more;
+ const stage=probe?'<canvas class="probe-cv" id="lpProbe" aria-label="Probe launch simulation"></canvas>':lab?ART.labViewHTML():ART.renderScene(sl[0],ART.lpParams());
+ return {top:`<div class="lp-stage${probe?' sim':''}${lab?' lab':''}" id="lpStage">${stage}</div>`+(tr?`<label class="lp-try"><span><b>Try it:</b> ${esc(tr.label)}</span><input type="range" id="lpRange" min="${tr.min}" max="${tr.max}" step="${tr.step}" value="${lp.tv[lp.i]!=null?lp.tv[lp.i]:tr.v}"></label>`:'')+(probe?'':`<div id="lpAlt">${ART.lpAltHTML()}</div>`),
+  bottom:(more?`<details class="lp-more fact"><summary><b>${esc(more.title)}</b> <span class="small muted">(not read aloud)</span></summary><p>${esc(more.text)}</p></details>`:'')+(probe?ART.lpProbeHTML():'')+(lab?`<div class="lp-lab" id="lpLab">${ART.labPanelHTML()}</div>`:''),probe,lab};}
+
 function lxPages(L){const r=L.refresher,txt=typeof r==='string'?r:(r&&r.text)||'',ttl=(r&&typeof r==='object'&&r.title)||'Quick refresher';return (txt?[{refresher:true,cap:txt,title:ttl}]:[]).concat(L.slides);}  // Orbits 1-3 and 5-8 store the refresher as text, Orbit 4 as {title,text}
 function lxStatus(id){const r=SAVE.learn[id]||{},st=STN[id];return `<div class="lxpips">${st?`<span class="pip ${r.act?'on':''}">🧪 ${r.act?'Tried it':'Try it in the world'}</span>`:''}<span class="pip ${r.read?'on':''}">📖 ${r.read?'Read':'Not read yet'}</span><span class="pip ${learnClear(id)?'gold':''}">${r.s==='tested'?'⚡ Tested out':r.s==='learned'?'✓ Cleared':r.s==='needs'?'↻ Try the check again':'✓ Not cleared yet'}</span></div>`;}
 function lxRender(){if(!LX)return;const L=LES[LX.id],st=STN[LX.id],box=$('#lxBox');let h=`<button class="x" aria-label="Close" data-lx="close">✕</button>`;
@@ -1546,9 +1579,11 @@ function lxRender(){if(!LX)return;const L=LES[LX.id],st=STN[LX.id],box=$('#lxBox
   if(st&&!(SAVE.learn[LX.id]||{}).act)h+=`<p class="try">Try it (optional): ${esc(st.try)}</p>`;else if(st)h+=`<p class="try">${esc(st.why)}</p>`;
   h+=`<div class="lxbtns"><button class="act" data-lx="read">▶ Read the lesson</button><button class="act alt" data-lx="check">✓ Quick check (3)</button><button class="act alt" data-lx="test">⚡ Test out (2)</button><button class="act alt" data-lx="about">Sources and limits</button><button class="act alt" data-lx="atlas">📘 Learning Atlas</button></div>`;}
  else if(LX.view==='read'){const pg=lxPages(L),i=LX.i,s=pg[i];
-  h+=eb+`<h2 id="lxT">${esc(L.title)}</h2><div class="lxprog">${s.refresher?'Before you start':`Slide ${s.n} of ${L.slides.length}`}</div><div class="lxslide" data-n="${s.refresher?0:s.n}">${s.refresher?`<b>${esc(s.title)}</b><br>`:''}${esc(s.cap)}</div>`;
-  if(s.scene==='lab')h+=`<p class="try">${st?'In the 3D world, the hands-on part is here: '+esc(st.try):'This lesson\'s interactive lab is in the original game; it is not in the 3D world yet.'}</p>`;
-  if(!s.refresher&&s.scene&&!['title','lab'].includes(s.scene))h+=`<p class="model">The original picture for this slide ("${esc(s.scene)}") is in the original game; the 3D world shows this idea at the station instead.</p>`;
+  if(!s.refresher&&!ART){h+=eb+`<h2 id="lxT">${esc(L.title)}</h2><p class="lxprog">Loading the lesson pictures…</p>`;artLoad().then(()=>{if(LX&&LX.view==='read')lxRender();});}
+  const A=s.refresher?null:artHTML(L,s);LX.art=A;
+  h+=eb+`<h2 id="lxT">${esc(L.title)}</h2><div class="lxprog">${s.refresher?'Before you start':`Slide ${s.n} of ${L.slides.length}`}</div><div class="lessonart">${A?A.top:''}<div class="lxslide" data-n="${s.refresher?0:s.n}">${s.refresher?`<b>${esc(s.title)}</b><br>`:''}${esc(s.cap)}</div>${A?A.bottom:''}</div>`;
+  if(s.scene==='lab'&&st)h+=`<p class="try">Also in the 3D world: ${esc(st.try)}</p>`;
+  if(!s.refresher&&ART&&!A)h+=`<p class="model">This slide's picture could not be matched to the original lesson, so only its text is shown.</p>`;
   h+=`<div class="lxbtns"><button class="act alt" data-lx="prev" ${i===0?'disabled':''}>◀ Back</button><button class="act alt" data-lx="say">🔊 Read aloud</button>${i<pg.length-1?'<button class="act" data-lx="next">Next ▶</button>':'<button class="act" data-lx="check">✓ Quick check</button>'}</div><button class="act alt sm" data-lx="home">Lesson home</button>`;}
  else if(LX.view==='check'||LX.view==='test'||LX.view==='exam'||LX.view==='boss'||LX.view==='mission'){const Q=LX.q,q=Q.qs[Q.i],ans=Q.pick!=null,ok=ans&&Q.opts[Q.pick]===q.a,last=LX.view==='boss'?(LX.boss.hp<=0||LX.boss.sh<=0):Q.i===Q.qs.length-1;
   h+=LX.view==='mission'?`<div class="eyebrow" style="color:${ORB_COL[LX.o]}">Orbit ${LX.o} · Mission Control</div><h2 id="lxT">Orbit ${LX.o} mission</h2><div class="lxprog">Question ${Q.i+1} of ${Q.qs.length}</div>${streakHTML(LX.m)}`:LX.view==='boss'?`<div class="eyebrow" style="color:#ff4d6d">Orbit ${LX.o} boss battle</div><h2 id="lxT">${esc(LEG.bosses[LX.o].name)}</h2><div class="hpbar"><span style="width:${100*Math.max(0,LX.boss.hp)/LX.boss.max}%"></span></div><div class="lxprog">Boss HP ${Math.max(0,LX.boss.hp)}/${LX.boss.max} · Your shields ${'🛡'.repeat(Math.max(0,LX.boss.sh))}${'·'.repeat(LX.boss.maxSh-Math.max(0,LX.boss.sh))}</div>${streakHTML(LX.boss)}`:LX.view==='exam'?`<div class="eyebrow" style="color:${LEG.eggs[LX.egg].c[0]}">Orbit ${LEG.eggs[LX.egg].orbit} · Egg Exam</div><h2 id="lxT">${esc(LEG.eggs[LX.egg].name)}</h2><div class="lxprog">Question ${Q.i+1} of ${Q.qs.length} · ${Q.res.filter(Boolean).length} right so far${Q.i===0?' · a better score means better odds for a rare pet':''}</div>`:eb+`<h2 id="lxT">${LX.view==='check'?'Quick check':'Test out'}: ${esc(L.title)}</h2><div class="lxprog">Question ${Q.i+1} of ${Q.qs.length}${LX.view==='check'?' · 2 of 3 clears the lesson':' · both right to test out'}</div>`;
@@ -1561,7 +1596,7 @@ function lxRender(){if(!LX)return;const L=LES[LX.id],st=STN[LX.id],box=$('#lxBox
   if(!D.pass)h+=`<ul>${D.miss.map(m=>`<li>${esc(m.q)} <i>${esc(m.ex||'')}</i>${m.n?` <button class="act alt sm" data-lx="review" data-n="${m.n}">Review this (slide ${m.n})</button>`:''}</li>`).join('')}</ul>`;
   h+=lxLimits(L)+`<div class="lxbtns">${D.pass?'':`<button class="act" data-lx="${D.mode==='test'?'test':'check'}">${D.mode==='test'?'Try the test-out again':'Try the checks again'}</button><button class="act alt" data-lx="read">Watch again</button>`}<button class="act alt" data-lx="home">Lesson home</button><button class="act alt" data-lx="close">Keep exploring</button></div>`;}
  else if(LX.view==='about'){h+=eb+`<h2 id="lxT">${esc(L.title)}: sources and limits</h2>`+lxLimits(L)+`<button class="act alt" data-lx="home">Lesson home</button>`;}
- box.innerHTML=h;box.scrollTop=0;const f=box.querySelector('.lxfb .act:last-child')||box.querySelector('[data-lx=next],[data-lx=read],[data-lx=exam],[data-lx=equip]');if(f&&!TOUCH)f.focus({preventScroll:true});}
+ box.innerHTML=h;box.scrollTop=0;if(LX&&LX.view==='read'&&LX.art&&LX.art.probe&&ART)ART.lpProbeMount();if(!(LX&&LX.view==='read'))artStop();const f=box.querySelector('.lxfb .act:last-child')||box.querySelector('[data-lx=next],[data-lx=read],[data-lx=exam],[data-lx=equip]');if(f&&!TOUCH)f.focus({preventScroll:true});}
 function lxLimits(L){return `<h3>Assumptions and limits</h3><ul>${(L.limits||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Sources</h3><ul class="lxsrc">${(L.sources||[]).map(s=>`<li>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}${s.tag?` <span class="proto">[${esc(s.tag)}]</span>`:''}${s.note?` <i>${esc(s.note)}</i>`:''}</li>`).join('')}</ul>`;}
 function lxAtlas(){const lessons=CUR.lessons;let h=`<h2 id="lxT">📘 Learning Atlas</h2><p class="model">All ${lessons.length} lessons of the original curriculum. Read any of them, try the quick check or test out. ${CUR.stations.length} also have a station in the 3D world (📍); more places are coming.</p>`;
  for(let o=1;o<=8;o++){const ls=lessons.filter(l=>l.o===o),done=ls.filter(l=>learnClear(l.id)).length;
@@ -1574,7 +1609,9 @@ function lxFinish(){const Q=LX.q;if(!Q||Q.finished)return;Q.finished=true;if(SAV
  const good=Q.res.filter(Boolean).length,pass=Q.mode==='test'?good===Q.qs.length:good>=Math.min(2,Q.qs.length);
  const dust=learnAward(LX.id,Q.mode,pass),lumNew=pass&&lumUnlock(LES[LX.id].lum)?LES[LX.id].lum:null;SAVE.att.push(Q.aid);SAVE.att=SAVE.att.slice(-30);SAVE.dust+=dust;$('#dust').textContent=SAVE.dust;persist();if(pass)SFX.crystal();
  LX.done={mode:Q.mode,pass,good,n:Q.qs.length,dust,lumNew,miss:Q.qs.filter((q,k)=>!Q.res[k]).map(q=>({q:q.q,ex:q.ex,n:(q.teaches||[])[0]}))};LX.view='done';lxRender();}
-$('#lx').addEventListener('click',e=>{if(!LX)return;const b=e.target.closest('[data-lx]');if(!b||b.disabled)return;const a=b.dataset.lx,L=LES[LX.id];
+$('#lx').addEventListener('click',e=>{if(!LX)return;const ab=e.target.closest('.lessonart [data-act]');if(ab&&ART&&!ab.disabled){const a=ab.dataset.act;
+  if(ART.LABK.includes(a)){ART.labAct(a,ab.dataset);return;}if(['psetv','ppred','plaunch','preset'].includes(a)){ART.lpProbeAct(a,ab.dataset);return;}}
+ const b=e.target.closest('[data-lx]');if(!b||b.disabled)return;const a=b.dataset.lx,L=LES[LX.id];
  if(a==='close')return lxClose();if(a!=='say')speakStop();
  if(a==='home'||a==='about'||a==='atlas'){LX.view=a;if(a==='atlas')LX.atlasO=L.o;}
  else if(a==='lesson'){LX.id=b.dataset.id;LX.view='home';}
@@ -1724,10 +1761,15 @@ petsRefresh();refundEgg();if(!SAVE.pets.length&&(SAVE.free.solar||0)>0&&!SAVE.eg
 // pets can be petted
 Object.values(WORLDS).forEach(world=>world.items.push(petItem()));
 Object.values(WORLDS).forEach(cueRings);Object.values(WORLDS).forEach(mergeStatic);
+// E4: an orbit zone is built once, on the first visit, with everything the start-up build used to give it
+// (benches, 📘 posts, boss pod, Mission Control, Fusion Core and Nova Lab in Orbit 2, petting, cue rings, merged scenery)
+function ensureWorld(name){if(WORLDS[name])return WORLDS[name];if(!ZONE_NAMES.includes(name))return null;
+ const Wz=buildZone(name);WORLDS[name]=Wz;zonesBuilt++;buildPosts(name);postRefresh();Wz.items.push(petItem());cueRings(Wz);mergeStatic(Wz);zoneRefresh();if(FC.W===Wz)fcPaint();return Wz;}
 function petItem(){return {id:'pet',dyn:true,get x(){return pets[0].x;},get z(){return pets[0].z;},size:.4,reach:.85,r:1.25,label:()=>`Pet ${mochi.name}`+(starling?' and Starling':''),ok:()=>true,act:()=>{for(const p of pets){p.cheer=1.2;heart(p);}SFX.pet();}};}
 function heart(p){const h=label('♥',{bg:'rgba(255,127,191,.95)',border:'#ffffff',h:.42});h.position.set(p.x,p.y+1.3,p.z);W.scene.add(h);p.hearts.push({h,t:0});}
 function petCheer(){for(const p of pets){p.cheer=1.4;heart(p);}}
-function goWorld(name){if(busy||!WORLDS[name])return;busy=true;SFX.door();fadeSwitch(name);}
+function goWorld(name){if(busy||!(WORLDS[name]||ZONE_NAMES.includes(name)))return;busy=true;SFX.door();
+ if(WORLDS[name])return fadeSwitch(name);$('#fade').classList.add('on');setTimeout(()=>{ensureWorld(name);fadeSwitch(name);},40); /* first visit: build behind the fade */}
 // one switch for doors and rockets: the captain and every pet move together; each pet group lives in exactly one scene
 function fadeSwitch(name,after){const to=WORLDS[name];if(cardBench)benchCardShow(null);if(HELD)releaseHeld(true);useBuf=0;usePressed=false; /* a Use press never carries over to the next place */$('#fade').classList.add('on');
  setTimeout(()=>{for(const p of pets){W.scene.remove(p.o.g,p.o.shadow);p.hearts.forEach(h=>W.scene.remove(h.h));p.hearts=[];}W.scene.remove(cap.g,cap.shadow);
@@ -1896,7 +1938,7 @@ if(!TEST)setTimeout(()=>toast(TOUCH?'Drag on the left to walk, on the right to l
 canvas.focus({preventScroll:true});
 
 /* ---------- test hook (only with #wtest in the address) ---------- */
-if(TEST)window.__w={P,cam,pets,SAVE,WORLDS,get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
+if(TEST)window.__w={get ART(){return ART;},artLoad,speakParts,P,cam,pets,SAVE,WORLDS,ZONE_NAMES,get zonesBuilt(){return zonesBuilt;},ensureWorld,buildAllZones(){for(const z of ZONE_NAMES)ensureWorld(z);return Object.keys(WORLDS).length;},get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
  teleport(x,z,f){P.x=x;P.z=z;P.vx=P.vz=0;P.y=groundAt(W,x,z,99);if(f!=null)P.f=f;cam.yaw=P.f+PI;cam.tx=x;cam.tz=z;pets.forEach((p,i)=>{p.x=x+(i?-1:1);p.z=z+1;p.follow=false;});near=pickNear();},
  setMode,perf(){const i=renderer.info.render;return {fps:+PF.fps.toFixed(1),avgMs:+PF.avg.toFixed(2),calls:i.calls,triangles:i.triangles,ratio:renderer.getPixelRatio(),frames};},
  camDist(){return Math.hypot(camera.position.x-cam.tx,camera.position.y-cam.ty,camera.position.z-cam.tz);},camPos(){return camera.position.toArray();},

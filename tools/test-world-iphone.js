@@ -31,7 +31,7 @@ const fits = (pg, sel) => pg.evaluate((s) => { const e = document.querySelector(
   const server = await serve(); const URL = `http://127.0.0.1:${server.address().port}/index.html`;
   const b = await chromium.launch({ args: ARGS });
   { // the 46 bench models are different builds
-    const ctx = await b.newContext({ viewport: { width: 800, height: 500 } }); const pg = await ctx.newPage(); await pg.goto(URL + '#wtest-fresh'); await ready(pg);
+    const ctx = await b.newContext({ viewport: { width: 800, height: 500 } }); const pg = await ctx.newPage(); await pg.goto(URL + '#wtest-fresh'); await ready(pg); await pg.evaluate(() => __w.buildAllZones()); /* E4: zones build on first visit; this check needs every bench */
     const sig = await pg.evaluate(() => Object.fromEntries(Object.entries(__w.BENCH).map(([id, B]) => { const parts = []; B.model.traverse((m) => { if (m.isMesh || m.isLine || m.isSprite) parts.push((m.isLine ? 'L' : m.isSprite ? 'S' : m.geometry.type.replace('Geometry', '')) + ':' + (m.material.color ? m.material.color.getHexString() : '')); }); return [id, parts.sort().join('|')]; })));
     const vals = Object.values(sig), dup = vals.filter((v, i) => vals.indexOf(v) !== i);
     check('all 46 bench models are distinct builds (no two share the same set of shapes and colours)', vals.length === 46 && dup.length === 0, { n: vals.length, dup: dup.length });
@@ -47,7 +47,7 @@ const fits = (pg, sel) => pg.evaluate((s) => { const e = document.querySelector(
   // Solar Egg by taps
   await tapAt(pg, 'egg-solar'); await waitFor(pg, () => __w.lx && __w.lx.view === 'egg'); await pg.tap('#lxBox [data-lx=exam]');
   for (let i = 0; i < 5; i++) { await answerTap(pg, i !== 2); await pg.tap('#lxBox [data-lx=qnext]'); await sleep(60); }
-  for (let i = 0; i < 3; i++) { await pg.tap('#lxBox [data-lx=eggtap]'); await sleep(60); } await waitFor(pg, () => __w.lx.view === 'hatch', undefined, 6000);
+  for (let i = 0; i < 3; i++) { await pg.tap('#lxBox [data-lx=eggtap]', { force: true }); await sleep(60); } /* after tap 2 the egg wobbles without end, so Playwright's 'stand still' wait is skipped; it is still a real touch on the egg */ await waitFor(pg, () => __w.lx.view === 'hatch', undefined, 6000);
   const hatch = await pg.evaluate(() => ({ v: __w.lx.view, pets: __w.SAVE.pets.length })); const hfit = await fits(pg, '#lxBox');
   await pg.screenshot({ path: path.join(SHOTS, 'v7-iphone-hatch.png') });
   check('iPhone: the Solar Egg exam by tap (4/5) hatches a pet; the panel fits', hatch.v === 'hatch' && hatch.pets === 1 && hfit, hatch);

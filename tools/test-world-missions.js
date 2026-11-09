@@ -14,7 +14,8 @@ let pass = 0, fail = 0;
 const check = (name, ok, extra) => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (extra !== undefined && !ok ? ' ' + JSON.stringify(extra).slice(0, 900) : '')); ok ? pass++ : fail++; };
 const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 async function waitFor(pg, fn, arg, ms = 10000) { const t = Date.now(); while (Date.now() - t < ms) { if (await pg.evaluate(fn, arg).catch(() => false)) return true; await sleep(120); } return false; }
-const ready = (pg) => waitFor(pg, () => window.__w && __w.ticks > 3, undefined, 20000);
+// E4: orbit zones are built on first visit; this suite checks zone contents, so it builds them all (test-only hook)
+const ready = async (pg) => { const ok = await waitFor(pg, () => window.__w && __w.ticks > 3, undefined, 20000); if (ok) await pg.evaluate(() => __w.buildAllZones()); return ok; };
 const settle = async (pg, n = 3) => { const t0 = await pg.evaluate(() => __w.ticks); await waitFor(pg, (t) => __w.ticks >= t, t0 + n, 5000); };
 const go = async (pg, w) => { await pg.evaluate((w) => __w.go(w), w); return waitFor(pg, (w) => __w.world === w && !__w.busy, w, 8000); };
 const lxText = (pg) => pg.evaluate(() => document.querySelector('#lx').classList.contains('on') ? document.querySelector('#lxBox').innerText : '');
