@@ -1,0 +1,68 @@
+import {chromium} from 'playwright';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+const dir=fileURLToPath(new URL('./qa/',import.meta.url));
+mkdirSync(dir,{recursive:true});
+const browser=await chromium.launch({headless:true,channel:'chromium',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const context=await browser.newContext({viewport:{width:1280,height:800},offline:true});
+const page=await context.newPage();
+const results={date:new Date().toISOString(),delivery:'single-file file://, network offline',inputMethod:'Playwright keyboard/mouse; deterministic advanceTime for long traversal; separate real-time input check',checks:[],errors:[],performance:[],limitations:['Software-rendered performance does not establish smooth play on a hardware-accelerated device.','Audio output is not audibly verified.','No physical phone, Firefox, Safari, Edge, gamepad or screen-reader test.']};
+page.on('pageerror',e=>results.errors.push(String(e)));
+page.on('console',m=>{if(m.type()==='error')results.errors.push(m.text());});
+const check=(condition,label)=>{results.checks.push({label,passed:!!condition});console.log(`${condition?'PASS':'FAIL'} ${label}`);if(!condition)throw Error(label);};
+const state=async()=>JSON.parse(await page.evaluate(()=>render_game_to_text()));
+const step=async(key,ms)=>{await page.keyboard.down(key);await page.evaluate(t=>advanceTime(t),ms);await page.keyboard.up(key);};
+const go=async(x,z)=>{await page.locator('#world').focus();for(let i=0;i<3;i++){let s=await state(),dx=x-s.player.x;if(Math.abs(dx)>.12)await step(dx>0?'d':'a',Math.min(Math.abs(dx),10)/4.4*1000);s=await state();let dz=z-s.player.z;if(Math.abs(dz)>.12)await step(dz>0?'s':'w',Math.min(Math.abs(dz),10)/4.4*1000);}};
+const shot=async name=>page.screenshot({path:dir+name+'.png'});
+try{
+ await page.goto(new URL('./Squish-Cosmos-Perplexity.html',import.meta.url).href);
+ await page.waitForFunction(()=>typeof render_game_to_text==='function');
+ check((await state()).mode==='welcome','Offline file opens into welcome');
+ await page.click('#start');
+ await page.waitForTimeout(2000);
+ await shot('desktop-start');
+ check((await state()).mode==='explore','Start enters rendered game');
+ let s=await state();await page.keyboard.down('w');
+ await page.waitForFunction(z=>JSON.parse(render_game_to_text()).player.z<z-.35,s.player.z,{timeout:15000});
+ await page.keyboard.up('w');check((await state()).player.z<s.player.z,'Real-time W input moves forward without deterministic stepping');
+ for(const [key,axis,sign]of [['s','z',1],['a','x',-1],['d','x',1]]){s=await state();await step(key,250);check(((await state()).player[axis]-s.player[axis])*sign>.5,`${key.toUpperCase()} moves in intended opposite direction`);}
+ await step('Space',200);check((await state()).player.y>0,'Space hop leaves ground');await page.evaluate(()=>advanceTime(1400));check((await state()).player.y===0,'Hop lands safely');
+ await step('ArrowLeft',250);check((await state()).player.cameraYaw>0,'Left arrow rotates camera left');await step('ArrowRight',250);check(Math.abs((await state()).player.cameraYaw)<.02,'Right arrow reverses turn');
+ await page.mouse.move(800,400);await page.mouse.down();await page.mouse.move(940,430,{steps:5});await page.mouse.up();check((await state()).player.cameraYaw<-.5,'Mouse drag changes camera yaw');
+ await page.mouse.move(940,430);await page.mouse.down();await page.mouse.move(800,400,{steps:5});await page.mouse.up();check(Math.abs((await state()).player.cameraYaw)<.02,'Opposite mouse drag restores camera direction');
+ await page.mouse.wheel(0,120);await page.mouse.wheel(0,-120);
+ await go(-5,5);await page.keyboard.press('e');check((await state()).carrying===0,'E picks up nearby hydrogen');
+ await page.keyboard.press('x');check((await state()).carrying===null,'X safely drops hydrogen');await page.keyboard.press('e');check((await state()).carrying===0,'Dropped hydrogen is recoverable');
+ await go(0,2.3);await page.keyboard.press('e');await page.keyboard.press('e');check((await state()).loaded===1,'Incomplete chamber trial does not consume hydrogen');
+ for(const [x,z]of [[5,5],[-7,-5],[7,-5]]){await go(x,z);await page.keyboard.press('e');check((await state()).carrying!==null,`Pickup at ${x},${z}`);await go(0,2.3);await page.keyboard.press('e');}
+ check((await state()).loaded===4,'Four hydrogen nuclei loaded by walking and interacting');
+ await page.keyboard.press('e');s=await state();check(s.attempted&&!s.fused&&s.loaded===4&&s.message.includes('bounce'),'Cold trial teaches repulsion and preserves nuclei');
+ await go(-5,0);await page.keyboard.press('e');check((await state()).heat,'Heat console sets star-hot condition');await page.keyboard.press('e');check(!(await state()).heat,'Heat console reverses');await page.keyboard.press('e');
+ await go(0,2.3);await page.keyboard.press('e');check((await state()).message.includes('spread out'),'Hot but loose trial gives density feedback');
+ await go(5,0);await page.click('#action');check((await state()).dense,'Yellow action button sets dense condition');await page.click('#action');check(!(await state()).dense,'Density console reverses');await page.click('#action');
+ await go(0,2.3);await page.keyboard.press('e');check((await state()).mode==='fusing','Hot and dense full chamber starts fusion');
+ await page.evaluate(()=>advanceTime(3500));await shot('fusion-in-progress');
+ await page.click('#help');s=await state();await page.evaluate(()=>advanceTime(1000));check((await state()).mode===s.mode&&(await state()).paused,'Help pauses fusion progression');
+ await page.click('#calmToggle');check(await page.getAttribute('#calmToggle','aria-pressed')==='true','Gentle motion toggle enables');await page.click('#calmToggle');check(await page.getAttribute('#calmToggle','aria-pressed')==='false','Gentle motion toggle disables');await page.keyboard.press('Escape');check(!(await state()).paused,'Escape closes help and resumes');
+ await page.evaluate(()=>advanceTime(4000));check((await state()).fused,'Fusion ends with helium and energy lights');await shot('helium');
+ for(const p of [[-3,-4],[0,-6],[3,-8]])await go(...p);
+ check((await state()).energy===3&&(await state()).complete,'Walking through three energy lights completes game');
+ await shot('completed');
+ await go(0,-18);s=await state();check(Math.hypot(s.player.x,s.player.z)<=14.81,'Boundary keeps explorer safely on island');
+ await page.click('#sound');check(await page.getAttribute('#sound','aria-pressed')==='true','Sound enables');await page.click('#sound');check(await page.getAttribute('#sound','aria-pressed')==='false','Sound disables');
+ await page.click('#science');check(await page.locator('#modalTitle').isVisible(),'Science opens with title in view');await shot('science');
+ check(await page.locator('#modalBody').textContent().then(t=>t.includes('not four hydrogen nuclei colliding at once')),'Science qualifies abbreviated reaction model');
+ await page.click('#closeModal');
+ await page.setViewportSize({width:375,height:844});await shot('mobile');
+ check(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth),'375px viewport has no horizontal overflow');
+ check(await page.evaluate(()=>{const a=document.querySelector('#action').getBoundingClientRect();return [...document.querySelectorAll('#touch button')].every(e=>{const b=e.getBoundingClientRect();return b.right<=a.left||b.bottom<=a.top||b.top>=a.bottom;});}),'Touch controls do not overlap action button');
+ await page.locator('#world').focus();s=await state();const b=page.locator('[data-key="KeyS"]');const box=await b.boundingBox();await page.mouse.move(box.x+20,box.y+20);await page.mouse.down();await page.evaluate(()=>advanceTime(300));await page.mouse.up();check((await state()).player.z>s.player.z,'On-screen movement button responds to pointer input');
+ await page.setViewportSize({width:1280,height:540});await shot('short-window');
+ check(await page.locator('#action').isVisible(),'Action remains present in short desktop window');
+ await page.setViewportSize({width:1280,height:800});check(await page.locator('#touch').isHidden(),'Returning to desktop hides touch pad');
+ await page.click('#science');await page.click('#reset');await page.waitForFunction(()=>JSON.parse(render_game_to_text()).mode==='welcome');check((await state()).loaded===0,'New experiment resets all lesson progress');
+ await page.click('#start');await page.waitForTimeout(3000);results.performance.push(await page.locator('#perf').textContent());
+ await shot('final-start');check(results.errors.length===0,'No browser JavaScript or resource errors in offline delivery');
+ results.finalState=await state();
+}catch(error){results.failure=String(error);console.error(error);process.exitCode=1;}
+finally{writeFileSync(dir+'results.json',JSON.stringify(results,null,2));await browser.close();}
