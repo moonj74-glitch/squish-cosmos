@@ -312,6 +312,7 @@ function buildOutdoor(){const W=newWorld('outdoor'),s=W.scene;
  const pathM=mat(0x8f80d6);const path=(x0,z0,x1,z1,w)=>{const L=Math.hypot(x1-x0,z1-z0),p=mesh(new T.PlaneGeometry(w,L),pathM,(x0+x1)/2,.02,(z0+z1)/2,s);p.rotation.x=-PI/2;p.rotation.z=-Math.atan2(x1-x0,z1-z0);
   const e=mesh(new T.PlaneGeometry(w+.5,L+.5),mat(0x3e3280),(x0+x1)/2,.012,(z0+z1)/2,s);e.rotation.copy(p.rotation);};
  path(0,24,0,-13.6,3.4);path(0,22,-7,22,2.6);path(0,22,7,22,2.6);
+ path(0,-8,11,-13,2.6); // visible route to the Solar Walk portal
  for(const [x,z] of [[0,24],[0,22],[0,-13.6]]){const c=mesh(new T.CircleGeometry(2.1,24),pathM,x,.021,z,s);c.rotation.x=-PI/2;}
  // captain's home pod
  const pod=mesh(new T.SphereGeometry(3.2,32,18,0,TAU,0,PI/2),fmat(0xe6daff),-10,0,22,s);W.fade.push(pod);pillar(W,3.1,3.2,-10,22);
@@ -345,6 +346,16 @@ function buildOutdoor(){const W=newWorld('outdoor'),s=W.scene;
  // signpost
  mesh(new T.CylinderGeometry(.1,.1,2.2,8),mat(0x3a2a8a),2.6,1.1,15,s);W.circles.push({x:2.6,z:15,r:.15,top:2.2});
  const sg=label('Star Nursery ↑',{border:'#ff7fbf'});sg.position.set(2.6,2.6,15);s.add(sg);
+ // The Solar Walk is a separate explorable classroom, not a menu of lessons.
+ const sw=new T.Group();sw.position.set(11,0,-13);s.add(sw);
+ mesh(new T.CylinderGeometry(1.4,1.5,.2,24),mat(0x6658b5),0,.1,0,sw);
+ mesh(new T.TorusGeometry(1.35,.14,10,32),TM({color:0xffd76a,emissive:0xffa94b,emissiveIntensity:.45}),0,2,0,sw);
+ const swGlow=glow(0xffd76a,3.2,.6);swGlow.position.set(0,2,0);sw.add(swGlow);
+ const swLabel=label('☀ Solar Walk',{border:'#ffd76a',h:.52});swLabel.position.set(0,4,0);sw.add(swLabel);
+ W.items.push({id:'solar-gate',x:11,z:-13,size:1.35,reach:1.7,cue:true,top:3.6,
+  label:()=>'Enter the Solar Walk: explore planets, seasons and eclipses',
+  ok:()=>true,act:()=>goWorld('solar')});
+ W.entries=Object.assign(W.entries||{},{solar:{x:11,z:-9.4,f:PI}});
  // stardust sparkles
  const sp=[[0,16],[0,10],[0,4],[0,-2],[0,-8],[-7,22],[7,22],[13.6,4.6,2.4],[11.8,6.6,1.8],[-10,4],[-4,26],[15,14]];
  sp.forEach(([x,z,y=0],i)=>{const g=new T.Group();g.position.set(x,y+.9,z);s.add(g);const st=mesh(new T.OctahedronGeometry(.28,0),new T.MeshBasicMaterial({color:0xffd76a}),0,0,0,g);g.add(glow(0xffd76a,1.3,.8));W.sparkles.push({g,st,x,z,y:y+.9,got:false,id:i});});
@@ -953,8 +964,105 @@ function stepApollo(W,dt,t){const A=W.apollo;if(!A)return;const F=A.flag;
  // bootprints clue: walking the trail and leaving your own prints
  if(!SAVE.moon.clues.includes('prints')&&W.printN>12&&A.trailPts.some(([x,z])=>Math.hypot(P.x-x,P.z-z)<1.2)){clue('prints');toast('These astronaut bootprints are a recreation. Look behind you: your own prints stay sharp too, with no wind or rain to wipe them away.',6000);}}
 
+/* ---------- Solar Walk: six distinct physical models for Orbit 1 ----------
+   Each is a little experiment: use the knob to change the model, observe the
+   change in 3D, and optionally visit the matching original lesson post.
+   These observations are new world directions; no curriculum text is rewritten.
+   The seventh Orbit 1 activity (gravity) remains at the Moon Drop Tower. */
+function buildSolarWalk(){
+ const W=newWorld('solar'),s=W.scene;sky(W,0x120b39,0x24165c,45,130);
+ s.add(new T.HemisphereLight(0xcfc5ff,0x38306d,1.7));
+ const sunlight=new T.DirectionalLight(0xffe1aa,1.5);sunlight.position.set(-15,22,7);s.add(sunlight);
+ const floor=mesh(new T.PlaneGeometry(62,62),mat(0x35285e),0,0,0,s);floor.rotation.x=-PI/2;
+ const path=mesh(new T.RingGeometry(8,11,64),mat(0x7260ae,{side:T.DoubleSide}),0,.015,4,s);path.rotation.x=-PI/2;
+ for(const z of [12,-4]){const p=mesh(new T.PlaneGeometry(29,2.5),mat(0x7260ae),0,.018,z,s);p.rotation.x=-PI/2;}
+ for(const z of [19,12,-4]){const line=mesh(new T.PlaneGeometry(2.5,Math.abs(z-4)+.1),mat(0x7260ae),0,.019,(z+4)/2,s);line.rotation.x=-PI/2;}
+ W.bound={x:0,z:3,r:29};W.spawn={x:0,z:19.5,f:PI};W.entries={outdoor:W.spawn};
+ const center=mesh(new T.SphereGeometry(2.2,28,18),TM({color:0xffb54d,emissive:0xffa02e,emissiveIntensity:.6}),0,7,4,s);
+ const halo=glow(0xffba54,8,.58);halo.position.set(0,7,4);s.add(halo);
+ W.anim.push(t=>{center.rotation.y=t*.13;halo.material.opacity=.50+.07*Math.sin(t*1.8);});
+ const exit=mesh(new T.CylinderGeometry(1.4,1.4,.2,24),mat(0x6a59b8),0,.1,24,s);
+ const exitLabel=label('↩ Neighbourhood',{h:.5,border:'#45d6a6'});exitLabel.position.set(0,2.2,24);s.add(exitLabel);
+ W.items.push({id:'solar-home',x:0,z:24,size:1.2,reach:1.5,cue:true,top:2.4,label:()=>'Return to the neighbourhood',
+  ok:()=>true,act:()=>goWorld('outdoor')});
+ const labs=[
+  {id:'sun',kind:'solar-sun',x:-12,z:12,title:'The Sun Runs the Show',color:0xffc05a,
+   readout:['1× DISTANCE · 100%','2× DISTANCE · 25%','3× DISTANCE · 11%'],
+   obs:['The probe is 1 unit away: its light meter reads 100%.','Move it twice as far: the same light spreads across four times the area. The meter reads 25%.','Move it three times as far: only about 11% of the first reading reaches the same area.'],
+   why:'Light spreads out as it travels. In this simple model, light received per unit area goes as 1 / distance squared. The Sun supplies the energy that drives weather and photosynthesis on Earth.'},
+  {id:'rocky',kind:'solar-rocky',x:0,z:12,title:'The Rocky Planets',color:0x5aaeff,
+   readout:['MERCURY · ALMOST NO AIR','VENUS · DENSE AIR','EARTH · OCEANS','MARS · THIN AIR'],
+   obs:['Mercury: a small rocky world with almost no atmosphere.','Venus: thick atmosphere, powerful greenhouse heating; hotter at the surface than Mercury.','Earth: liquid surface water, an atmosphere and life.','Mars: cold, thin atmosphere and evidence of ancient water.'],
+   why:'The inner four planets are made mainly of rock and metal, but their atmospheres and surface conditions differ. Planet size and distance alone do not tell the whole story.'},
+  {id:'giants',kind:'solar-giants',x:12,z:12,title:'The Giant Planets',color:0xff9cc5,
+   readout:['JUPITER · GAS GIANT','SATURN · BRIGHT RINGS','URANUS · TILTED','NEPTUNE · ICE GIANT'],
+   obs:['Jupiter: gas giant, powerful storms and a faint ring system.','Saturn: gas giant with a broad, bright system of icy rings.','Uranus: ice giant, a strongly tilted spin axis and dark rings.','Neptune: ice giant, distant and windy, with faint rings.'],
+   why:'Jupiter and Saturn are gas giants; Uranus and Neptune are ice giants. All four have rings, although Saturn’s are by far the most conspicuous. The displayed planets are not to scale.'},
+  {id:'spin',kind:'solar-spin',x:-12,z:-4,title:'Days, Years and Seasons',color:0x45d6a6,
+   readout:['DAY / NIGHT','NORTHERN SUMMER','NORTHERN WINTER'],
+   obs:['The spinning Earth has day and night because different sides face the Sun.','Northern summer: the tilted northern axis points more toward sunlight.','Northern winter: that same axis points away; daylight is shorter and sunlight less direct.'],
+   why:'Earth’s rotation produces days. Its orbit and a roughly 23.4° axial tilt produce seasons. The changing Earth–Sun distance is not the cause of our seasons.'},
+  {id:'moon',kind:'solar-moon',x:0,z:-4,title:'The Moon and Eclipses',color:0xcfc3ff,
+   readout:['NEW MOON · USUALLY NO ECLIPSE','FULL MOON · USUALLY NO ECLIPSE','NODE · ECLIPSE POSSIBLE'],
+   obs:['New Moon: the Moon is toward the Sun, but its tilted orbit usually misses a perfect alignment.','Full Moon: the Moon is opposite the Sun, but it usually passes above or below Earth’s shadow.','At a node, close alignment makes an eclipse possible; it does not happen every month.'],
+   why:'Moon phases come from how much of the sunlit half we can see. An eclipse also needs the Sun, Earth and Moon to align near a node of the Moon’s tilted orbit.'},
+  {id:'small',kind:'solar-small',x:12,z:-4,title:'Small Worlds',color:0xb58cff,
+   readout:['ASTEROID','DWARF PLANET','COMET · TAIL AWAY FROM SUN'],
+   obs:['Asteroid: an irregular rocky leftover of Solar System formation.','Dwarf planet: a world rounded by its own gravity that has not cleared its orbital neighbourhood.','Comet: icy material warms near the Sun, developing gas and dust tails that generally point away from the Sun.'],
+   why:'Asteroids, comets and dwarf planets tell different parts of Solar System history. A comet tail is driven mainly by sunlight and the solar wind, not simply left behind by the comet’s motion.'}
+ ];
+ W.solarLabs={};
+ for(const a of labs){
+  const base=new T.Group();base.position.set(a.x,0,a.z);s.add(base);
+  mesh(new T.CylinderGeometry(2.15,2.3,.28,28),mat(0x594c92),0,.14,0,base);
+  const lit=mesh(new T.TorusGeometry(2.05,.07,8,32),new T.MeshBasicMaterial({color:a.color}),0,.32,0,base);lit.rotation.x=PI/2;
+  const heading=label(a.title,{border:'#'+a.color.toString(16).padStart(6,'0'),h:.43});heading.position.set(0,4.7,-.2);base.add(heading);
+  const model=new T.Group();model.position.y=2.15;base.add(model);
+  const main=mesh(new T.SphereGeometry(.91,22,16),TM({color:a.color,emissive:a.color,emissiveIntensity:.08}),0,0,0,model);
+  const ring=mesh(new T.RingGeometry(1.15,1.47,36),new T.MeshBasicMaterial({color:0xffe6a8,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false}),0,0,0,model);ring.rotation.x=.6;
+  const orb=mesh(new T.SphereGeometry(.25,14,10),TM({color:0x7bc6ff}),2,0,0,model);
+  if(a.id==='spin'){
+   mesh(new T.CylinderGeometry(.045,.045,2.5,8),mat(0xffe6a8),0,0,0,main);
+   mesh(new T.SphereGeometry(.14,10,8),mat(0xffffff),0,.96,0,main);
+   const sunlet=mesh(new T.SphereGeometry(.32,14,10),TM({color:0xffd76a,emissive:0xffb240,emissiveIntensity:.7}),-2.2,0,0,model);
+  }
+  const shell=mesh(new T.SphereGeometry(1.05,18,12),new T.MeshBasicMaterial({color:0xbadfff,transparent:true,opacity:0,depthWrite:false}),0,0,0,model);
+  const tail=mesh(new T.ConeGeometry(.38,2,12),new T.MeshBasicMaterial({color:0x9ad7ff,transparent:true,opacity:0,depthWrite:false}),1.35,0,0,model);tail.rotation.z=-PI/2;
+  const tip=mesh(new T.CylinderGeometry(.13,.22,1.5,12),mat(0x2a1f66),0,.75,2.8,base);
+  const knob=mesh(new T.SphereGeometry(.28,12,10),TM({color:0xffd76a,emissive:0xffaa55,emissiveIntensity:.35}),0,1.55,2.8,base);
+  const read=document.createElement('canvas');read.width=640;read.height=120;
+  const readCtx=read.getContext('2d'),readTex=new T.CanvasTexture(read);readTex.colorSpace=T.SRGBColorSpace;
+  mesh(new T.PlaneGeometry(3.8,.72),new T.MeshBasicMaterial({map:readTex,transparent:true,side:T.DoubleSide,depthWrite:false}),0,3.65,1.4,base);
+  const drawReadout=str=>{readCtx.fillStyle='#251850';readCtx.fillRect(0,0,640,120);readCtx.strokeStyle='#ffd76a';readCtx.lineWidth=7;readCtx.strokeRect(6,6,628,108);
+   readCtx.fillStyle='#ffffff';readCtx.textAlign='center';readCtx.textBaseline='middle';readCtx.font='bold 35px system-ui';readCtx.fillText(str,320,62,600);readTex.needsUpdate=true;};
+  drawReadout('TURN THE GOLD KNOB');
+  const roundGeo=main.geometry,rockGeo=a.id==='small'?new T.DodecahedronGeometry(.93,0):null;
+  const lab={...a,mode:-1,main,ring,orb,shell,tail,knob,model,seen:[],roundGeo,rockGeo};W.solarLabs[a.id]=lab;
+  // Only the physical apparatus cycles settings; the book post remains optional.
+  const adjust=()=>{
+   lab.mode=(lab.mode+1)%lab.obs.length;const k=lab.mode;
+   if(a.id==='sun'){main.material.color.setHex(0xffc05a);main.scale.setScalar(1);orb.visible=true;orb.position.x=1.5*(k+1);orb.scale.setScalar(k===0?1:k===1?.7:.5);ring.material.opacity=0;shell.material.opacity=0;tail.material.opacity=0;}
+   if(a.id==='rocky'){const colors=[0x8f8c85,0xefbb7a,0x397bc5,0xc26c4b];main.material.color.setHex(colors[k]);main.scale.setScalar([.6,.95,1,.75][k]);shell.material.opacity=[0,.24,.16,.07][k];orb.visible=false;ring.material.opacity=0;tail.material.opacity=0;}
+   if(a.id==='giants'){main.material.color.setHex([0xd7ab7d,0xf4d5a2,0x9cdee3,0x437acf][k]);main.scale.setScalar([1.2,1.1,.88,.85][k]);ring.material.opacity=[.14,.85,.28,.12][k];orb.visible=false;shell.material.opacity=0;tail.material.opacity=0;}
+   if(a.id==='spin'){main.material.color.setHex(0x397bc5);main.scale.setScalar(.85);main.rotation.set(.41,0,k===1?.41:k===2?-.41:0);orb.visible=true;orb.position.set(-2,0,0);orb.material.color.setHex(0xffd76a);ring.material.opacity=0;shell.material.opacity=.12;tail.material.opacity=0;}
+   if(a.id==='moon'){main.material.color.setHex(0x397bc5);main.scale.setScalar(.9);orb.visible=true;orb.position.set(k===1?1.75:-1.75,k===2?0:.36,0);orb.material.color.setHex(0xcfc3ff);orb.scale.setScalar(.8);ring.material.opacity=.22;ring.rotation.x=.09;shell.material.opacity=.08;tail.material.opacity=0;}
+   if(a.id==='small'){main.material.color.setHex([0x8b8282,0xbf9688,0x8fa9c9][k]);main.geometry=k===0?rockGeo:roundGeo;main.scale.setScalar([.65,.9,.55][k]);orb.visible=false;ring.material.opacity=0;shell.material.opacity=0;tail.material.opacity=k===2?.72:0;}
+   drawReadout(a.readout[k]);knob.rotation.y+=PI/3;SFX.lever();if(!lab.seen.includes(k))lab.seen.push(k);
+   learnAct(a.kind);toast(a.obs[k],5800);
+  };
+  W.items.push({id:'solar-'+a.id,x:a.x,z:a.z+2.8,size:.3,reach:1.3,cue:true,top:2.1,
+   label:()=>a.title+': turn the model knob (setting '+((lab.mode+1)%lab.obs.length+1)+' of '+lab.obs.length+')',
+   ok:()=>true,act:adjust});
+  W.items.push({id:'solar-why-'+a.id,x:a.x-2.8,z:a.z,size:.2,reach:1.3,cue:true,top:2.5,
+   label:()=>'Optional: why does the '+a.title+' model behave this way?',
+   ok:()=>true,act:()=>cardOpen('<button class="x" aria-label="Close" data-c="close">✕</button><h2>'+a.title+'</h2><p>'+a.why+'</p><p class="model">These are simplified, not-to-scale teaching models. Try another knob setting to compare observations.</p><div class="row"><button class="act" data-c="close">Back to exploring</button></div>')});
+  W.anim.push(t=>{model.rotation.y=t*.10;knob.position.y=1.55+Math.sin(t*2+a.x)*.04;});
+ }
+ return W;
+}
+
 /* ---------- player, pets, worlds ---------- */
-const WORLDS={outdoor:buildOutdoor(),nursery:buildNursery(),moon:buildMoon()};
+const WORLDS={outdoor:buildOutdoor(),nursery:buildNursery(),moon:buildMoon(),solar:buildSolarWalk()};
 let W=WORLDS.outdoor;
 /* ---------- WORLDv5 curriculum bridge: the original v7 lessons, unchanged, met at 3D stations ----------
    Text, checks and questions come only from curriculum.js, which tools/build-world-curriculum.js copies from
@@ -1054,7 +1162,7 @@ function hatchStarling(F,Wd){SFX.hatch();const col=SAVE.starlingColor||'#ffe08a'
  toast('The egg hatched! A Starling joined you. It glows the colour of the star that warmed it.',5200);}
 if(SAVE.hatched){starling=makeStarling(SAVE.starlingColor||'#ffe08a');pets.push({o:starling,x:P.x-1.2,z:P.z+1.4,y:.6,f:P.f,hop:0,side:-1,dist:1.9,cheer:0,hearts:[],fly:true});W.scene.add(starling.g,starling.shadow);}
 // pets can be petted
-WORLDS.outdoor.items.push(petItem());WORLDS.nursery.items.push(petItem());WORLDS.moon.items.push(petItem());
+Object.values(WORLDS).forEach(world=>world.items.push(petItem()));
 Object.values(WORLDS).forEach(cueRings);Object.values(WORLDS).forEach(mergeStatic);
 function petItem(){return {id:'pet',dyn:true,get x(){return pets[0].x;},get z(){return pets[0].z;},size:.4,reach:.85,r:1.25,label:()=>`Pet ${mochi.name}`+(starling?' and Starling':''),ok:()=>true,act:()=>{for(const p of pets){p.cheer=1.2;heart(p);}SFX.pet();}};}
 function heart(p){const h=label('♥',{bg:'rgba(255,127,191,.95)',border:'#ffffff',h:.42});h.position.set(p.x,p.y+1.3,p.z);W.scene.add(h);p.hearts.push({h,t:0});}
@@ -1079,7 +1187,7 @@ function stepRockets(dt){
  if(launch){const L=launch;L.t+=dt;L.R.position.y=L.y0+Math.max(0,L.t-.15)**2*10;const f=L.R.userData.flame;f.material.opacity=Math.min(1,L.t*4);const fs=2+Math.random()*.6;f.scale.set(fs,fs*1.6,1);
   if(L.t>.75&&!L.switched){L.switched=true;fadeSwitch(L.to,()=>{L.R.position.y=L.y0;f.material.opacity=0;launch=null;const R2=W.rocket;if(R2){landing={R:R2,t:0,y0:R2.position.y};SFX.land();puff(W,R2.position.x,.4,R2.position.z,0xffe6c2);}});}}
  if(landing){const L=landing;L.t+=dt;const k=clamp(L.t/.8,0,1);L.R.position.y=L.y0+(1-k)*(1-k)*1.2;L.R.userData.flame.material.opacity=1-k;if(k>=1){L.R.position.y=L.y0;L.R.userData.flame.material.opacity=0;landing=null;}}}
-const LOCN={outdoor:'Neighbourhood',nursery:'Star Nursery',moon:'Moon Base'};
+const LOCN={outdoor:'Neighbourhood',nursery:'Star Nursery',moon:'Moon Base',solar:'Solar Walk'};
 function setLoc(){const el=$('#loc');if(!el)return;const f=inField();el.textContent=f?`🌀 Gravity field: ${GP_MODES[W.gp.mode].name}${W.gp.mode===2?' (game only)':''}`:W.name==='moon'?`🌙 Moon Base · gravity ⅙ · ◆ ${SAVE.moon.got.length}/3`:'📍 '+LOCN[W.name];}
 function inField(){const gp=W&&W.gp;return !!(gp&&Math.hypot(P.x-gp.cx,P.z-gp.cz)<gp.r);}
 let wasInField=false;
@@ -1232,3 +1340,4 @@ if(TEST)window.__w={P,cam,pets,SAVE,WORLDS,get world(){return W.name;},get near(
 </script>
 </body>
 </html>
+
