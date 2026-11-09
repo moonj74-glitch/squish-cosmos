@@ -2,7 +2,7 @@
 
 Built by `tools/build-world-curriculum.js` from `tools/v7-content.json` (sha256 `2b143190794556ea…`). Do not edit by hand.
 
-- **Lessons:** 55 (in the 3D world: 3)
+- **Lessons:** 55 (in the 3D world: 9)
 - **Mission questions:** 244 (ids and order equal main main 73)
 - **Transfer checks:** 165
 
@@ -12,13 +12,13 @@ Every lesson's text, quick check and test-out can be opened from the Learning At
 
 | Lesson | Title | Questions | Checks | 3D station |
 |---|---|---|---|---|
-| `o1-sun` | The Sun Runs the Show | 5 | 3 | Not yet (text, checks and test-out in the Atlas) |
-| `o1-rocky` | The Rocky Planets | 7 | 3 | Not yet (text, checks and test-out in the Atlas) |
-| `o1-giants` | The Giant Planets | 6 | 3 | Not yet (text, checks and test-out in the Atlas) |
+| `o1-sun` | The Sun Runs the Show | 5 | 3 | In the world: Solar Walk, Sunlight Probe |
+| `o1-rocky` | The Rocky Planets | 7 | 3 | In the world: Solar Walk, Rocky Worlds Table |
+| `o1-giants` | The Giant Planets | 6 | 3 | In the world: Solar Walk, Giant Planet Orrery |
 | `o1-gravity` | Gravity and Orbits | 4 | 3 | In the world: Moon Base, beside the Lunar Drop Tower |
-| `o1-spin` | Days, Years and Seasons | 3 | 3 | Not yet (text, checks and test-out in the Atlas) |
-| `o1-moon` | The Moon and Eclipses | 5 | 3 | Not yet (text, checks and test-out in the Atlas) |
-| `o1-small` | Small Worlds | 7 | 3 | Not yet (text, checks and test-out in the Atlas) |
+| `o1-spin` | Days, Years and Seasons | 3 | 3 | In the world: Solar Walk, Tilt and Seasons Model |
+| `o1-moon` | The Moon and Eclipses | 5 | 3 | In the world: Solar Walk, Moon and Eclipse Model |
+| `o1-small` | Small Worlds | 7 | 3 | In the world: Solar Walk, Small Worlds Exhibit |
 
 ## Orbit 2: Star Nursery (planned zone)
 
