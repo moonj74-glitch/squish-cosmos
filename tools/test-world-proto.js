@@ -578,8 +578,8 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     await touch('touchStart', [[80, 640, 6]]); await touch('touchMove', [[80, 585, 6]]);
     const entered = await waitFor(pg, () => __w.world === 'nursery', undefined, 15000); await touch('touchEnd', []); await sleep(900);
     check('iPhone: walking with the joystick through the doorway enters the Nursery', entered);
-    await pg.evaluate(() => __w.teleport(-6, -2.2, Math.PI)); await sleep(400);
-    const ready = await pg.evaluate(() => document.querySelector('#bUse').classList.contains('ready'));
+    await pg.evaluate(() => __w.teleport(-6, -2.2, Math.PI));
+    const ready = await waitFor(pg, () => document.querySelector('#bUse').classList.contains('ready'), undefined, 3000);   // lights up (waits on the page, not a fixed pause)
     const uc = await pg.evaluate(() => { const r = document.querySelector('#bUse').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
     await touch('touchStart', [[uc[0], uc[1], 7]]); await sleep(80); await touch('touchEnd', []);
     const got = await waitFor(pg, () => __w.forge.units === 10, undefined, 8000);

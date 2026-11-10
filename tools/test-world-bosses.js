@@ -60,9 +60,9 @@ async function battle(pg, rights) { for (let k = 0; k < 60; k++) { const v = awa
     // a lesson clear unlocks its scientist card (o1-sun -> Carl Sagan in the original)
     await pg.evaluate(() => __w.lxOpen('o1-sun', 'home')); await click(pg, '[data-lx=check]'); for (let i = 0; i < 3; i++) { await answer(pg, true); await click(pg, '[data-lx=qnext]'); await sleep(40); }
     const lc = await pg.evaluate(() => ({ lum: __w.SAVE.lum, t: document.querySelector('#lxBox').innerText }));
-    check('D2: clearing "The Sun Runs the Show" unlocks its original scientist card (Carl Sagan)', lc.lum.includes('sagan') && /New scientist card: Carl Sagan/.test(lc.t), lc.lum);
+    check('D2: clearing "The Sun Runs the Show" unlocks its original scientist card (Carl Sagan)', lc.lum.includes('sagan') && /VIEW YOUR NEW CARD[\s\S]*Carl Sagan/.test(lc.t), lc.lum);
     await pg.evaluate(() => __w.lxOpen('o1-sun', 'book')); await click(pg, '[data-lx=cards]'); const cards = await lxText(pg);
-    check('D2: the scientist cards list shows Carl Sagan and tells how to find the others', /1 of 22 found/.test(cards) && /Carl Sagan/.test(cards) && /Beat the Orbit 4 boss|Clear the lesson/.test(cards), cards.slice(0, 200));
+    check('D2: the scientist cards list shows Carl Sagan and tells how to find the others', /1 of 22 collected/.test(cards) && /Carl Sagan/.test(cards) && /Orbit 4 boss/.test(cards) && /Orbit \d lesson/.test(cards), cards.slice(0, 200));
     await pg.goto('about:blank'); await pg.goto(URL + '#wtest'); await ready(pg);
     const rl = await pg.evaluate(() => ({ beaten: __w.SAVE.beaten, lum: __w.SAVE.lum, star: __w.orbitOpen(2), free: __w.SAVE.free }));
     check('D2: progress survives a reload (boss beaten, card, Orbit 2 open, free Star Egg)', rl.beaten.join() === '1' && rl.lum.includes('sagan') && rl.star && rl.free.star === 1, rl);
