@@ -235,7 +235,7 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     const ma = await pg.evaluate(() => ({ y: +__w.P.y.toFixed(2), got: [...__w.SAVE.moon.got] }));
     check('moon: a running moon-jump from the ground lands on top of the 5 m mesa, and walking over collects its crystal', Math.abs(ma.y - 5) < .05 && ma.got.includes('mA'), ma);
     // crystal B: top of the pillar path (stand on the top pillar)
-    await pg.evaluate(() => __w.teleport(11.5, -19, 0)); await sleep(400);
+    await pg.evaluate(() => __w.teleport(11.5, -19, 0)); await waitFor(pg, () => __w.SAVE.moon.got.includes('mB'), undefined, 3000); await sleep(150);   // waits on the game, not a fixed pause
     const mb = await pg.evaluate(() => ({ y: __w.P.y, got: [...__w.SAVE.moon.got], loc: document.querySelector('#loc').innerText }));
     check('moon: the crystal on the top pillar (6.5 m) is collected there, and the counter reads 2/3', mb.got.includes('mB') && /2\/3/.test(mb.loc), mb);
     // a missed jump: walk off the 6.5 m pillar and land safely; nothing is lost
