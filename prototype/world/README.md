@@ -345,3 +345,32 @@ This folder has to be on the web for an iPhone to open it. GPT publishes the app
 - **Tests:** `tools/test-world-zones.js` (E4) and `tools/test-world-lessons.js` (E5).
 - **Release candidate `73f9a62`:** all 13 world suites passed on the unchanged commit (878 checks, 0 failed), and the four
   bridges match the original game. Emulated iPhone 13 journey start: 479 ms. Chromium only; not Safari or a real phone.
+
+## WORLDv10 NAVv2: finding the Gateway, and scientist cards you can see
+
+After Jason's WORLDv9 playtest: the Cosmic Gateway was too hard to find, and the Sally Ride card earned for "The Rocky
+Planets" had no visible place to look at it.
+
+- **Finding the Gateway:**
+  - The portal is now a big glowing purple ring facing the path, with a light beacon into the sky and a large overhead
+    sign ("🌌 COSMIC GATEWAY · All 8 orbits · eggs · bosses").
+  - A signpost at the start says "follow the glowing path"; purple chevrons, with lights running along them, lead from the
+    start to the portal.
+  - Until the Gateway has been entered once, a chip under the place name points along the path with the distance
+    ("Cosmic Gateway · 38 m"). It is saved as `hubSeen`, so it goes away after the first visit.
+- **Inside the Gateway:**
+  - Walking in, Orbits 1–4 are on the LEFT and 5–8 on the RIGHT, nearest first. Each arch has an "ORBIT n" plate in its own
+    colour, its zone name and a coloured floor strip; each egg stands beside its arch.
+  - Eye-level signposts ("◀ ORBITS 1–4", "ORBITS 5–8 ▶") stand where the aisle starts, with large banners above each side.
+  - ★ NEXT (a gold marker and a pulsing floor ring) shows the lowest open orbit whose boss isn't beaten yet.
+  - Every arch can always be entered. The Gateway camera looks a little flatter so the arches are in view.
+- **Scientist cards:**
+  - A 🃏 Scientist Cards tab sits next to Lessons, Missions and Elements in the journal (📘 button).
+  - The collection shows all 22 cards; locked ones show "???" and how to earn them.
+  - Each card opens as a collectible card with the original game's emblem art, name, dates, biography, facts and quote.
+    Nothing is invented.
+  - The lesson and boss reward screens show a big **VIEW YOUR NEW CARD** button that opens the card just earned.
+  - The card has ◀ All cards and Keep exploring. Saves are unchanged (`lum` as before).
+- **Test:** `tools/test-world-nav.js`. The player finds the Gateway by following only the pointer, checks left/right on
+  screen with the real camera, enters all 8 arches, earns Sally Ride through the real quick check, views her card,
+  reopens it after a reload, and the 22-card mapping is compared with the original game.

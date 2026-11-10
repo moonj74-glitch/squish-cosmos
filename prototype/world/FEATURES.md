@@ -9,7 +9,7 @@ Branch `claude/world-prototype` (draft PR #17). This folder is a separate protot
 | Neighbourhood | Walking, jumping, follow camera (High / Close, saved), the Star Nursery door, the rocket to the Moon, the Boutique, the portal to the Cosmic Gateway |
 | Star Nursery | Gas taps, Gravity lever, Star Forge (gas mass decides the star: brown dwarf to blue giant), Star Log, the Starling egg |
 | Moon Base | Moon gravity (1/6 of home), Lunar Drop Tower, Gravity Playground (Moon / Earth / 3× Earth dial, scale, stairs, Squeeze Press, apples and balls), rock samples (3 kinds × 3) and the Sample Lab, Apollo Evidence Trail, crystals, rocket home |
-| Cosmic Gateway | Eight arches (one per orbit, shows benches done), the eight original egg pedestals |
+| Cosmic Gateway | Found by a glowing path, a big portal with a sky beacon and sign, and a pointer chip until the first visit. Inside: Orbits 1–4 on the left and 5–8 on the right, each with its number, name and colour; ★ NEXT marks the next orbit; the eight original egg pedestals stand beside their arches |
 | Orbit 1: Solar Walk | Six Solar Walk models and stations (GPT's PR #19), boss pod, Mission Control |
 | Orbits 2–8 zones | Stellar Garden, Light Observatory, Orbital Lab, Galaxy Hub, Cosmic Horizon, Math and Engineering Lab, Research Station. Each: experiment benches, 📘 posts, boss pod, Mission Control. Orbit 2 also has the Fusion Core and the Nova Lab. Built on the first visit (WORLDv9 E4). |
 
@@ -25,7 +25,7 @@ Branch `claude/world-prototype` (draft PR #17). This folder is a separate protot
 | Original 2D labs | All 54 labs, every task kind (predict, choose, build, sort, match, order, keypad), Try-it sliders, the probe launch simulator (O4-L3) |
 | Read aloud | Original `speakClean` + `speakChunks`: formulas, units and symbols read as words |
 | Rewards | Original 13.3 rules (+60 / +40 / +10 / 0 / 0), each attempt paid once |
-| Scientist cards | 22 original cards, unlocked by lesson clears and boss wins |
+| Scientist cards | 22 original cards, unlocked by lesson clears and boss wins. A 🃏 Scientist Cards tab in the journal; collectible card view with the original emblem art; VIEW YOUR NEW CARD on reward screens |
 | Missions and spaced repetition | Mission Control in every orbit, original boxes 0–5 and weights, streak tiers, Hydrogen |
 
 ## Collecting and pets

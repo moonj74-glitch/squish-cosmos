@@ -20,6 +20,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 #hudR{top:calc(10px + var(--sat));right:calc(10px + var(--sar))}
 #hudLoc{top:calc(60px + var(--sat));left:calc(10px + var(--sal));flex-direction:column;align-items:flex-start}#needChip{font-size:.85rem;max-width:min(60vw,320px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 #loc{font-size:.85rem;min-height:32px;padding:4px 10px}
+#gwPtr{font-size:.85rem;min-height:36px;padding:4px 12px;border-color:#b58cff;background:rgba(58,40,130,.92);font-weight:800}#gwArrow{display:inline-block;transition:transform .15s linear;color:#d9c4ff}
 .chip{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;display:flex;gap:6px;align-items:center;min-height:40px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .chip.btn{min-width:44px;min-height:44px;justify-content:center}
 .chip.btn[aria-pressed=true]{border-color:var(--mint);color:#cbffea}
@@ -79,7 +80,22 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
 #lx .eggstage{display:grid;place-items:center;margin:8px auto;width:190px;height:190px;border:0;border-radius:50%;background:radial-gradient(circle,var(--gc) 0%,transparent 65%);color:inherit;position:relative}#lx .eggstage svg{width:150px;height:150px}
 #lx .eggstage.hl1{animation:wob .5s ease-in-out 2}#lx .eggstage.hl2{animation:wob .3s ease-in-out infinite;filter:drop-shadow(0 0 16px var(--gc))}#lx .eggstage.rainbow{filter:drop-shadow(0 0 16px #ff7ad9) hue-rotate(40deg)}@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 #lx .eggstage.charge{animation:wob .12s linear infinite}#lx .eggstage .rays{position:absolute;inset:-20px;border-radius:50%;background:repeating-conic-gradient(var(--gc) 0 10deg,transparent 10deg 30deg);opacity:.55;animation:spin 1.2s linear infinite;z-index:-1}@keyframes spin{to{transform:rotate(360deg)}}
-#lx .fitgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}#lx .fitcard{display:grid;gap:4px;justify-items:center;text-align:center;padding:8px;border:2px solid var(--line);border-radius:12px}#lx .fitcard.on{border-color:var(--mint)}#lx .fitcard .sq{width:80px;height:80px}#lx .tabs{display:flex;gap:6px;margin:0 34px 8px 0;flex-wrap:wrap}#lx .tabs button{min-height:44px;border-radius:999px;border:2px solid var(--line);background:transparent;color:inherit;font-weight:800;padding:4px 12px}#lx .tabs button.on{border-color:var(--mint);background:rgba(69,214,166,.15)}#lx .stk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:4px 0}#lx .stk span{padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}#lx .stk span.on{border-color:#ff9a5c;color:#ffd2a0}#lx .stk .h{border-color:var(--sky);color:var(--ink)}#lx .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}#lx .mrow .bar{flex-basis:100%;height:6px;border-radius:3px;background:#3a2f6a;overflow:hidden}#lx .mrow .bar span{display:block;height:100%;background:var(--mint)}#lx textarea.code{width:100%;min-height:70px;font-size:16px;font-family:ui-monospace,monospace;background:#120b33;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:6px;box-sizing:border-box}#lx .no{color:#ff9cc5;font-weight:700}#lx .hpbar{height:12px;border-radius:6px;background:#3a2f6a;overflow:hidden;margin:4px 0}#lx .hpbar span{display:block;height:100%;background:linear-gradient(90deg,#ff4d6d,#ff9a5c)}#lx .lum{margin:6px 0}#lx .lum.locked{color:var(--muted)}#lx .diploma{border:3px double var(--gold);border-radius:14px;padding:12px;text-align:center}.sq{position:relative;display:inline-block;width:var(--s,96px);aspect-ratio:1;max-width:100%}.sq svg{width:100%;height:100%;display:block;overflow:visible}
+#lx .fitgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}#lx .fitcard{display:grid;gap:4px;justify-items:center;text-align:center;padding:8px;border:2px solid var(--line);border-radius:12px}#lx .fitcard.on{border-color:var(--mint)}#lx .fitcard .sq{width:80px;height:80px}#lx .tabs{display:flex;gap:6px;margin:0 34px 8px 0;flex-wrap:wrap}#lx .tabs button{min-height:44px;border-radius:999px;border:2px solid var(--line);background:transparent;color:inherit;font-weight:800;padding:4px 12px}#lx .tabs button.on{border-color:var(--mint);background:rgba(69,214,166,.15)}
+@media (max-width:540px){#lx .tabs{gap:5px}#lx .tabs button{font-size:13px;padding:3px 9px}}
+.lumgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:10px 0}
+.lumtile{display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.06);border:2px solid #ffd76a;border-radius:14px;padding:8px 4px;color:inherit;font-weight:800;font-size:12px;line-height:1.2;min-height:44px;cursor:pointer}
+.lumtile.locked{border-color:#3a3070;color:#8f86c2}.lumtile .lumart svg{width:62px;height:62px}.lumnm{text-align:center}
+.lumcard{border-radius:20px;padding:14px;margin-top:4px;background:linear-gradient(160deg,hsl(var(--h),55%,28%),#1c1446 62%);border:3px solid #ffd76a;box-shadow:0 0 0 3px hsla(var(--h),80%,60%,.35),0 10px 28px rgba(0,0,0,.45);text-align:center}
+.lumcard.locked{border-color:#3a3070;background:#1c1446;box-shadow:none}.lumcard h2{margin:6px 0!important}
+.lumbig svg{width:150px;height:150px;filter:drop-shadow(0 6px 18px rgba(255,215,106,.35))}
+.lumnew{display:inline-block;background:#ffd76a;color:#1a1036;font-weight:900;border-radius:999px;padding:4px 14px;letter-spacing:.04em;animation:lumpop .6s ease-out}
+@keyframes lumpop{0%{transform:scale(.6)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+.lumwho{font-weight:700;margin:4px 0 8px}.lumfact{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;margin:6px 0;text-align:left}
+.lq{margin:10px 0 0;padding:10px 12px;border-left:4px solid #ffd76a;background:rgba(255,215,106,.08);border-radius:10px;text-align:left;font-style:italic}
+.lq cite{display:block;margin-top:6px;font-style:normal;font-size:12px;opacity:.85}
+.viewcard{display:flex;align-items:center;gap:12px;width:100%;justify-content:center;background:#ffd76a;color:#1a1036;border:0;border-radius:16px;padding:10px 14px;font-weight:900;font-size:18px;min-height:60px;margin:10px 0;cursor:pointer;box-shadow:0 0 18px rgba(255,215,106,.55);animation:lumpop .6s ease-out}
+.viewcard .lumart svg{width:48px;height:48px}.viewcard small{display:block;font-size:13px;font-weight:800}
+@media (prefers-reduced-motion:reduce){.lumnew,.viewcard{animation:none}}#lx .stk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:4px 0}#lx .stk span{padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}#lx .stk span.on{border-color:#ff9a5c;color:#ffd2a0}#lx .stk .h{border-color:var(--sky);color:var(--ink)}#lx .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}#lx .mrow .bar{flex-basis:100%;height:6px;border-radius:3px;background:#3a2f6a;overflow:hidden}#lx .mrow .bar span{display:block;height:100%;background:var(--mint)}#lx textarea.code{width:100%;min-height:70px;font-size:16px;font-family:ui-monospace,monospace;background:#120b33;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:6px;box-sizing:border-box}#lx .no{color:#ff9cc5;font-weight:700}#lx .hpbar{height:12px;border-radius:6px;background:#3a2f6a;overflow:hidden;margin:4px 0}#lx .hpbar span{display:block;height:100%;background:linear-gradient(90deg,#ff4d6d,#ff9a5c)}#lx .lum{margin:6px 0}#lx .lum.locked{color:var(--muted)}#lx .diploma{border:3px double var(--gold);border-radius:14px;padding:12px;text-align:center}.sq{position:relative;display:inline-block;width:var(--s,96px);aspect-ratio:1;max-width:100%}.sq svg{width:100%;height:100%;display:block;overflow:visible}
 #lx .eggart{display:grid;place-items:center;margin:6px 0}#lx .eggart>svg,#lx .eggart .sq{width:140px;height:140px}#lx .eggart.hatch .sq{width:180px;height:180px}#lx .bk .sq{width:64px;height:64px}#lx .eggart.big{filter:drop-shadow(0 0 18px #ffd76a)}#lx .eggart.hatch{animation:pop .7s ease-out}@keyframes pop{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.15)}100%{transform:none}}
 #lx .odds{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}#lx .odds th,#lx .odds td{padding:3px 2px;text-align:center;border-bottom:1px solid var(--line)}
 #lx .book{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}#lx .bk{display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:12px;border:2px solid var(--rc,var(--line));background:rgba(255,255,255,.05);color:inherit;font-size:11px;min-height:44px}#lx .bk.sil svg{filter:brightness(0);opacity:.35}#lx .bk.sil{border-style:dashed;opacity:.8}.sronly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -101,7 +117,7 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
  <span class="chip" title="Star types made in the Star Forge"><span class="ic">★</span><span id="stars">0/5</span></span>
  <span class="proto">World prototype</span>
 </div>
-<div class="hud" id="hudLoc"><span class="chip" id="loc" aria-live="polite">Neighbourhood</span><button class="chip btn" id="needChip" style="display:none" aria-label="Your pet needs something">🐾</button></div>
+<div class="hud" id="hudLoc"><span class="chip" id="loc" aria-live="polite">Neighbourhood</span><button class="chip btn" id="needChip" style="display:none" aria-label="Your pet needs something">🐾</button><button class="chip btn" id="gwPtr" style="display:none"><span id="gwArrow" aria-hidden="true">⬆</span> 🌌 Cosmic Gateway <span id="gwDist"></span></button></div>
 <div class="hud" id="hudR">
  <button class="chip btn" id="bPets" title="Pet Book (B)" aria-label="Pet Book">🐾</button>
  <button class="chip btn" id="bAtlas" title="Learning Atlas: all 55 lessons (L)" aria-label="Learning Atlas">📘</button>
@@ -177,7 +193,7 @@ if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKE
  if(r.cr&&typeof r.cr==='object')for(const [id,v] of Object.entries(r.cr))if(CIDS.has(id)&&v&&int(v.n,1,1e5))SAVE.cr[id]={n:v.n,s:int(v.s,0,v.n)?v.s:0};
  SAVE.nu=Math.max(1,...SAVE.pets.map(p=>p.u+1),int(r.nu,1,1e7)?r.nu:1);if(SAVE.pets.some(p=>p.u===r.active))SAVE.active=r.active;
  if(r.free&&typeof r.free==='object'){SAVE.free={};for(const [k,v] of Object.entries(r.free))if(EIDS.has(k)&&int(v,0,5))SAVE.free[k]=v;}
- if(r.pendEgg&&EIDS.has(r.pendEgg.egg))SAVE.pendEgg={egg:r.pendEgg.egg,free:!!r.pendEgg.free};if(r.eggTip)SAVE.eggTip=1;const MK=Object.keys((L0.music)||{});if(MK.includes(r.music))SAVE.music=r.music;
+ if(r.pendEgg&&EIDS.has(r.pendEgg.egg))SAVE.pendEgg={egg:r.pendEgg.egg,free:!!r.pendEgg.free};if(r.eggTip)SAVE.eggTip=1;if(r.hubSeen)SAVE.hubSeen=1;const MK=Object.keys((L0.music)||{});if(MK.includes(r.music))SAVE.music=r.music;
  // WORLDv7: question boxes (original spaced repetition), elements, recipes found, stats
  const QIDS=new Set(C0.bank?C0.bank.map(q=>q.id):[]);if(r.q&&typeof r.q==='object')for(const [id,v] of Object.entries(r.q))if(QIDS.has(id)&&v&&int(v.b,0,5))SAVE.q[id]={b:v.b,r:int(v.r,0,1e6)?v.r:0,w:int(v.w,0,1e6)?v.w:0};
  const ELKS=new Set((L0.elements||[]).map(e=>e.k));if(r.el&&typeof r.el==='object')for(const [k,v] of Object.entries(r.el))if(ELKS.has(k)&&int(v,0,1e6))SAVE.el[k]=v;
@@ -232,7 +248,7 @@ function label(text,{bg='rgba(42,31,102,.92)',fg='#ffffff',border='#ffd76a',h=.6
  const c=document.createElement('canvas'),g=c.getContext('2d'),fs=44;g.font=`800 ${fs}px system-ui,-apple-system,"Segoe UI",sans-serif`;
  const w=Math.ceil(g.measureText(text).width)+fs*1.1;c.width=w;c.height=Math.round(fs*1.7);g.font=`800 ${fs}px system-ui,-apple-system,"Segoe UI",sans-serif`;
  rrect(g,3,3,w-6,c.height-6,c.height/2-3);g.fillStyle=bg;g.fill();g.lineWidth=5;g.strokeStyle=border;g.stroke();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,c.height/2+2);
- const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(h*w/c.height,h,1);s.renderOrder=5;s.userData.base=s.scale.clone();LABELS.push(s);return s;}
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(h*w/c.height,h,1);s.renderOrder=5;s.userData.base=s.scale.clone();s.userData.text=text;LABELS.push(s);return s;}
 const LABELS=[];const _lp=new T.Vector3();
 // signs never grow bigger on screen than they look from 6 m away (no giant labels in the close camera)
 function fadeLabels(){for(const l of LABELS){if(!l.parent)continue;l.getWorldPosition(_lp);const d=_lp.distanceTo(camera.position),f=Math.min(1,d/6),b=l.userData.base;l.scale.set(b.x*f,b.y*f,1);l.material.opacity=clamp((d-1)/1.5,0,1);}}
@@ -393,12 +409,39 @@ function buildOutdoor(){const W=newWorld('outdoor'),s=W.scene;
   label:()=>'Enter the Solar Walk: explore planets, seasons and eclipses',
   ok:()=>true,act:()=>goWorld('solar')});
  W.entries=Object.assign(W.entries||{},{solar:{x:11,z:-9.4,f:PI}});
- // the Cosmic Gateway: one portal to every orbit's zone
- const cg=new T.Group();cg.position.set(-11,0,-13);s.add(cg);mesh(new T.CylinderGeometry(1.4,1.5,.2,24),mat(0x6658b5),0,.1,0,cg);
- mesh(new T.TorusGeometry(1.35,.14,10,32),TM({color:0xb58cff,emissive:0x8a5cff,emissiveIntensity:.5}),0,2,0,cg);const cgG=glow(0xb58cff,3.2,.6);cgG.position.set(0,2,0);cg.add(cgG);
- const cgL=label('🌌 Cosmic Gateway: all 8 orbits',{border:'#b58cff',h:.5});cgL.position.set(0,4,0);cg.add(cgL);
- W.items.push({id:'hub-gate',x:-11,z:-13,size:1.35,reach:1.7,cue:true,top:3.6,label:()=>'Enter the Cosmic Gateway: experiments for all 8 orbits',ok:()=>true,act:()=>goWorld('hub')});
- W.entries.hub={x:-11,z:-9.4,f:PI};path(0,-8,-11,-13,2.6);
+ // the Cosmic Gateway: one portal to every orbit's zone. WORLDv10 NAVv2: made impossible to miss from the start —
+ // a big standing portal facing the path, a light beacon in the sky, a large overhead sign, a signpost at the start
+ // and a glowing chevron path (with travelling lights) from the start to the portal.
+ path(0,-8,-11,-13,2.6);
+ const GX=-11,GZ=-13,gry=Math.atan2(11,5),gdx=Math.sin(gry),gdz=Math.cos(gry);   // the portal faces the path coming from (0,-8)
+ const cg=new T.Group();cg.position.set(GX,0,GZ);cg.rotation.y=gry;s.add(cg);
+ mesh(new T.CylinderGeometry(3.3,3.5,.24,32),mat(0x6658b5),0,.12,0,cg);
+ const gRingM=TM({color:0xc9a6ff,emissive:0x8a5cff,emissiveIntensity:.75});
+ mesh(new T.TorusGeometry(2.5,.3,12,48),gRingM,0,3.1,0,cg);
+ for(const sx of [-2.75,2.75]){mesh(new T.CylinderGeometry(.34,.42,3.4,12),mat(0x3a2f7a),sx,1.7,0,cg);const lw=GX+sx*Math.cos(gry),lz=GZ-sx*Math.sin(gry);W.circles.push({x:lw,z:lz,r:.45,top:9});}
+ const gFilm=DYN(mesh(new T.CircleGeometry(2.25,40),new T.MeshBasicMaterial({color:0x9b7bff,transparent:true,opacity:.42,side:T.DoubleSide,depthWrite:false}),0,3.1,0,cg));
+ const gSwirl=DYN(mesh(new T.TorusGeometry(1.4,.07,8,40,PI*1.5),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7}),0,3.1,.02,cg));
+ const cgG=glow(0xb58cff,9,.75);cgG.position.set(0,3.1,0);cg.add(cgG);
+ const beam=DYN(mesh(new T.CylinderGeometry(.7,1.1,70,16,1,true),new T.MeshBasicMaterial({color:0xb58cff,transparent:true,opacity:.22,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,fog:false}),GX,35,GZ,s));
+ const bTop=glow(0xd9c4ff,10,.8);bTop.material.fog=false;bTop.position.set(GX,22,GZ);s.add(bTop);
+ const cgL=label('🌌 COSMIC GATEWAY',{border:'#b58cff',h:1.5});cgL.position.set(0,8.4,0);cg.add(cgL);
+ const cgL2=label('All 8 orbits · eggs · bosses',{border:'#b58cff',h:.7});cgL2.position.set(0,6.7,0);cg.add(cgL2);
+ W.anim.push(t=>{gSwirl.rotation.z=-t*1.6;gFilm.material.opacity=.36+Math.sin(t*2.2)*.1;beam.material.opacity=.18+Math.sin(t*1.3)*.06;cgG.material.opacity=.6+Math.sin(t*2.2)*.15;});
+ W.items.push({id:'hub-gate',x:GX,z:GZ,size:2.4,reach:1.7,cue:true,top:6,label:()=>'Enter the Cosmic Gateway: all 8 orbits, eggs and bosses',ok:()=>true,act:()=>goWorld('hub')});
+ W.entries.hub={x:GX+gdx*4.2,z:GZ+gdz*4.2,f:gry};
+ // the glowing path: purple chevrons from the start to the portal, and lights that travel along it toward the portal
+ const GPATH=[[0,20.5],[0,-8],[GX+gdx*3.6,GZ+gdz*3.6]],chevM=TM({color:0xd2b8ff,emissive:0x9b6bff,emissiveIntensity:.9});
+ const chev=new T.Shape();chev.moveTo(-.55,-.25);chev.lineTo(0,.3);chev.lineTo(.55,-.25);chev.lineTo(.55,-.02);chev.lineTo(0,.53);chev.lineTo(-.55,-.02);chev.closePath();
+ const chevG=new T.ShapeGeometry(chev),seg=[];let total=0;
+ for(let k=0;k<GPATH.length-1;k++){const [x0,z0]=GPATH[k],[x1,z1]=GPATH[k+1],L=Math.hypot(x1-x0,z1-z0);seg.push({x0,z0,x1,z1,L,at:total});total+=L;}
+ const along=d=>{for(const q of seg)if(d<=q.at+q.L||q===seg[seg.length-1]){const f=clamp((d-q.at)/q.L,0,1);return {x:q.x0+(q.x1-q.x0)*f,z:q.z0+(q.z1-q.z0)*f,a:Math.atan2(q.x1-q.x0,q.z1-q.z0)};}};
+ let nChev=0;for(let d=1.2;d<total-.5;d+=2){const p=along(d),m=mesh(chevG,chevM,p.x,.035,p.z,s);m.rotation.x=-PI/2;m.rotation.z=p.a+PI;nChev++;}
+ W.gpath={seg,total,along,n:nChev};
+ const runners=[0,1,2,3,4,5].map(()=>{const g2=glow(0xc9a6ff,1.5,.85);s.add(g2);return g2;});
+ W.anim.push(t=>{runners.forEach((g2,k)=>{const d=((t*4.5)+k*total/6)%total,p=along(d);g2.position.set(p.x,.45,p.z);});});
+ // a signpost at the start that points the way
+ mesh(new T.CylinderGeometry(.1,.1,2.6,8),mat(0x3a2a8a),-3.4,1.3,20,s);W.circles.push({x:-3.4,z:20,r:.15,top:2.6});
+ const gs=label('🌌 Cosmic Gateway: follow the glowing path ↑',{border:'#b58cff',h:.55});gs.position.set(-3.4,3,20);s.add(gs);
  buildBoutique(W,-7,6);
  // stardust sparkles
  const sp=[[0,16],[0,10],[0,4],[0,-2],[0,-8],[-7,22],[7,22],[13.6,4.6,2.4],[11.8,6.6,1.8],[-10,4],[-4,26],[15,14]];
@@ -1221,31 +1264,48 @@ function buildZone(name){const Z=ZONES[name],W=newWorld(name),s=W.scene;sky(W,Z.
 const ARCH=[];
 function buildHub(){const W=newWorld('hub'),s=W.scene;sky(W,0x0d0828,0x251a5c,40,120);
  s.add(new T.HemisphereLight(0xdcd2ff,0x2a2350,1.8));const sun=new T.DirectionalLight(0xfff0d0,1.3);sun.position.set(10,25,8);s.add(sun);
- const fl=mesh(new T.CircleGeometry(24,64),mat(0x2b2160),0,0,0,s);fl.rotation.x=-PI/2;const rg=mesh(new T.RingGeometry(10.5,13.5,64),mat(0x4a3a9a),0,.015,0,s);rg.rotation.x=-PI/2;
+ const fl=mesh(new T.CircleGeometry(24,64),mat(0x2b2160),0,0,0,s);fl.rotation.x=-PI/2;
+ for(const sx of [-1,1]){const sd=mesh(new T.PlaneGeometry(8,24),mat(0x3a2d80),sx*9,.012,0,s);sd.rotation.x=-PI/2;}
  const core=mesh(new T.IcosahedronGeometry(1.4,1),TM({color:0xffd76a,emissive:0xffa94b,emissiveIntensity:.6}),0,4.2,0,s);const cg=glow(0xffd76a,7,.55);cg.position.set(0,4.2,0);s.add(cg);mesh(new T.CylinderGeometry(1.2,1.5,.5,24),mat(0x594c92),0,.25,0,s);W.circles.push({x:0,z:0,r:1.5,top:9});
  W.anim.push(t=>{core.rotation.y=t*.4;core.rotation.x=t*.2;});
- W.bound={x:0,z:0,r:23};W.spawn={x:0,z:19,f:PI};W.entries={outdoor:W.spawn};
+ W.bound={x:0,z:0,r:23};W.spawn={x:0,z:16.5,f:PI};W.entries={outdoor:W.spawn};W.camPitch=-.3;
  const pad=mesh(new T.CylinderGeometry(1.4,1.4,.2,24),mat(0x6a59b8),0,.1,21.5,s);const pl=label('↩ Neighbourhood',{h:.5,border:'#45d6a6'});pl.position.set(0,2.2,21.5);s.add(pl);
  W.items.push({id:'hub-home',x:0,z:21.5,size:1.2,reach:1.5,cue:true,top:2.4,label:()=>'Back to the neighbourhood',ok:()=>true,act:()=>goWorld('outdoor')});
- for(let o=1;o<=8;o++){const a=-PI*.92+(o-1)*(PI*1.84/7),r=12,x=Math.sin(a)*r,z=-Math.cos(a)*r,col=parseInt(ORB_COL[o].slice(1),16),zone=ZONE_OF_ORBIT[o];
-  const g=new T.Group();g.position.set(x,0,z);g.rotation.y=-a;s.add(g);
-  for(const sx of [-1.25,1.25]){mesh(new T.CylinderGeometry(.22,.26,3.2,10),mat(0x3a2f7a),sx,1.6,0,g);}
-  const ar=mesh(new T.TorusGeometry(1.25,.16,10,32,PI),TM({color:col,emissive:col,emissiveIntensity:.45}),0,3.2,0,g);
-  const film=mesh(new T.PlaneGeometry(2.3,3.1),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.22,side:T.DoubleSide,depthWrite:false}),0,1.6,0,g);
-  const lb=label(`Orbit ${o}`,{h:.5,border:ORB_COL[o]});lb.position.set(0,5,0);g.add(lb);
-  const nm=label(o===1?'Solar Walk':ZONES[zone].name,{h:.36,border:ORB_COL[o]});nm.position.set(0,4.4,0);g.add(nm);
-  W.circles.push({x:x+Math.cos(a)*1.25,z:z+Math.sin(a)*1.25,r:.3,top:9},{x:x-Math.cos(a)*1.25,z:z-Math.sin(a)*1.25,r:.3,top:9});
-  const ex=x*0.78,ez=z*0.78;W.entries[zone]={x:ex,z:ez,f:Math.atan2(-ex,-ez)};
-  W.items.push({id:'arch-'+o,x,z,size:1.2,reach:1.5,cue:true,top:3.6,label:()=>`Enter Orbit ${o}: ${o===1?'Solar Walk':ZONES[zone].name} (${zoneCount(o)})`,ok:()=>true,act:()=>goWorld(zone)});
-  ARCH.push({o,film});
-  const ek=EGG_KEYS.find(k=>LEG.eggs[k].orbit===o);if(ek){const E=LEG.eggs[ek],px=Math.sin(a)*6.6,pz=-Math.cos(a)*6.6;mesh(new T.CylinderGeometry(.55,.65,.6,18),mat(0x4a3a9a),px,.3,pz,s);
+ // WORLDv10 NAVv2: two clearly labelled sides. Walking in (facing the golden core): Orbits 1–4 on the LEFT, 5–8 on the
+ // RIGHT, the lowest number nearest the door. Each arch is angled toward the entrance, with its number and name on a plate
+ // in its own colour and a floor strip in that colour. Every arch can always be entered; ★ NEXT marks where to go now.
+ const ZS=[9,3,-3,-9],hexA=(h,al)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${al})`;};
+ for(const [sx,txt,c] of [[-1,'◀ ORBITS 1–4','#ffb347'],[1,'ORBITS 5–8 ▶','#b48cff']]){const b=label(txt,{h:1.15,border:c});b.position.set(sx*9.5,7.6,0);s.add(b);
+  // and at eye level where the aisle starts, so both sides are named the moment you walk in
+  mesh(new T.CylinderGeometry(.1,.1,2.4,8),mat(0x3a2a8a),sx*3.4,1.2,14.5,s);W.circles.push({x:sx*3.4,z:14.5,r:.15,top:2.4});
+  const sp=label(txt,{h:.62,border:c});sp.position.set(sx*3.4,2.9,14.5);s.add(sp);}
+ const ent=label('Left: Orbits 1–4 · Right: Orbits 5–8 · ★ = your next orbit',{h:.5,border:'#45d6a6'});ent.position.set(0,6.2,12.5);s.add(ent);
+ for(let o=1;o<=8;o++){const left=o<=4,side=left?-1:1,x=side*9.5,z=ZS[(o-1)%4],a=Math.atan2(-x,5),col=parseInt(ORB_COL[o].slice(1),16),zone=ZONE_OF_ORBIT[o];
+  const g=new T.Group();g.position.set(x,0,z);g.rotation.y=a;s.add(g);
+  for(const lx of [-1.4,1.4]){mesh(new T.CylinderGeometry(.24,.28,3.7,10),mat(0x3a2f7a),lx,1.85,0,g);W.circles.push({x:x+lx*Math.cos(a),z:z-lx*Math.sin(a),r:.32,top:9});}
+  const ar=mesh(new T.TorusGeometry(1.4,.2,10,32,PI),TM({color:col,emissive:col,emissiveIntensity:.55}),0,3.7,0,g);
+  const film=mesh(new T.PlaneGeometry(2.6,3.6),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.22,side:T.DoubleSide,depthWrite:false}),0,1.8,0,g);
+  const lb=label(`ORBIT ${o}`,{h:.62,border:ORB_COL[o],bg:hexA(ORB_COL[o],.95),fg:'#1a1036'});lb.position.set(0,5.9,0);g.add(lb);
+  const nm=label(o===1?'Solar Walk':ZONES[zone].name,{h:.46,border:ORB_COL[o]});nm.position.set(0,5.15,0);g.add(nm);
+  const st=mesh(new T.PlaneGeometry(6,1.6),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.34,depthWrite:false}),side*5.6,.02,z,s);st.rotation.x=-PI/2;
+  const ex=side*6.8,ez=z;W.entries[zone]={x:ex,z:ez,f:Math.atan2(-side,0)};
+  W.items.push({id:'arch-'+o,x,z,size:1.3,reach:1.6,cue:true,top:4.2,label:()=>`Enter Orbit ${o}: ${o===1?'Solar Walk':ZONES[zone].name} (${zoneCount(o)})`,ok:()=>true,act:()=>goWorld(zone)});
+  ARCH.push({o,film,x,z});
+  const ek=EGG_KEYS.find(k=>LEG.eggs[k].orbit===o);if(ek){const E=LEG.eggs[ek],px=side*5.8,pz=z+2.5;mesh(new T.CylinderGeometry(.55,.65,.6,18),mat(0x4a3a9a),px,.3,pz,s);
    const egg=mesh(new T.SphereGeometry(.42,20,16),TM({color:new T.Color(E.c[0]),emissive:new T.Color(E.c[1]),emissiveIntensity:.25}),px,1.12,pz,s);egg.scale.set(1,1.3,1);
    for(let k=0;k<5;k++)mesh(new T.SphereGeometry(.07,8,6),TM({color:new T.Color(E.spot)}),px+Math.cos(k*1.3)*.36,1.0+((k*.37)%1)*.45,pz+Math.sin(k*1.3)*.36,s);
    const el=label(`🥚 ${E.name}`,{h:.38,border:E.c[0]});el.position.set(px,2.2,pz);s.add(el);W.circles.push({x:px,z:pz,r:.65,top:9});W.anim.push(t=>{egg.rotation.y=t*.6;egg.position.y=1.12+Math.sin(t*1.7+o)*.05;});
    W.items.push({id:'egg-'+ek,x:px,z:pz,size:.6,reach:1.2,cue:true,top:2.1,label:()=>`${E.name}: ${!orbitOpen(o)?`opens after the Orbit ${o-1} boss`:(SAVE.free[ek]||0)>0?'free!':E.cost+' ✦'} (USE to look)`,ok:()=>true,act:()=>{LX={id:CUR.lessons.find(l=>l.o===o).id,view:'egg',i:0,egg:ek};hideCard();$('#lx').classList.add('on');lxRender();}});}}
+ HUBNEXT.lb=label('★ NEXT',{h:.6,border:'#ffffff',bg:'rgba(255,215,106,.97)',fg:'#1a1036'});HUBNEXT.gl=glow(0xffd76a,3.4,.7);s.add(HUBNEXT.lb,HUBNEXT.gl);
+ HUBNEXT.ring=DYN(mesh(new T.RingGeometry(.85,1.15,40),new T.MeshBasicMaterial({color:0xffd76a,transparent:true,opacity:.8,depthWrite:false}),0,.04,0,s));HUBNEXT.ring.rotation.x=-PI/2;
+ W.anim.push(t=>{const y=6.75+Math.sin(t*3)*.15;HUBNEXT.lb.position.y=y;HUBNEXT.gl.position.y=y;HUBNEXT.ring.scale.setScalar(1+Math.sin(t*3.4)*.12);HUBNEXT.ring.material.opacity=.55+Math.sin(t*3.4)*.25;});
  return W;}
+// the orbit to do next: the lowest open orbit whose boss is not beaten yet (all eight beaten: no marker)
+const HUBNEXT={o:0,lb:null,gl:null,ring:null};
+function nextOrbit(){for(let o=1;o<=8;o++)if(orbitOpen(o)&&!SAVE.beaten.includes(o))return o;return 0;}
+function hubNextRefresh(){if(!HUBNEXT.lb)return;const o=nextOrbit(),A=ARCH.find(q=>q.o===o);HUBNEXT.o=o;HUBNEXT.lb.visible=HUBNEXT.gl.visible=HUBNEXT.ring.visible=!!A;if(A){HUBNEXT.lb.position.x=HUBNEXT.gl.position.x=A.x;HUBNEXT.lb.position.z=HUBNEXT.gl.position.z=A.z;HUBNEXT.ring.position.x=A.x*.72;HUBNEXT.ring.position.z=A.z;}}
 function zoneCount(o){const ls=CUR.lessons.filter(l=>l.o===o),bz=SAVE.beaten.includes(o)?', boss beaten ✓':'';const done=ls.filter(l=>BDEF[l.id]&&(SAVE.bench[l.id]||0)>=BDEF[l.id].goals.length).length,has=ls.filter(l=>STN[l.id]).length;return `${has}/${ls.length} lessons here${done?`, ${done} benches solved`:''}${bz}`;}
-function zoneRefresh(){for(const a of ARCH){const ls=CUR.lessons.filter(l=>l.o===a.o),all=ls.every(l=>!BDEF[l.id]||(SAVE.bench[l.id]||0)>=BDEF[l.id].goals.length)&&ls.some(l=>BDEF[l.id]);a.film.material.opacity=all?.5:.22;}}
+function zoneRefresh(){hubNextRefresh();for(const a of ARCH){const ls=CUR.lessons.filter(l=>l.o===a.o),all=ls.every(l=>!BDEF[l.id]||(SAVE.bench[l.id]||0)>=BDEF[l.id].goals.length)&&ls.some(l=>BDEF[l.id]);a.film.material.opacity=all?.5:.22;}}
 
 /* ---------- WORLDv6 D2: bosses, orbit progression, scientist cards and graduation (the original game's rules) ----------
    Orbit N's egg and boss open when Orbit N−1's boss is beaten (Orbit 1 is open from the start). A boss also needs about
@@ -1286,19 +1346,27 @@ function finishBossBattle(){const o=LX.o,Bt=LX.boss,Bd=LEG.bosses[o],win=Bt.hp<=
   if(nx){SAVE.free[nx]=(SAVE.free[nx]||0)+1;res.rewards.push(`Orbit ${o+1} is open, and you got a free ${LEG.eggs[nx].name}!`);}
   else{SAVE.free.phd=(SAVE.free.phd||0)+2;res.rewards.push('2 free PhD Eggs!');}
   if(Bd.prize&&CRE[Bd.prize]){const r=SAVE.cr[Bd.prize]||{n:0,s:0};r.n++;SAVE.cr[Bd.prize]=r;SAVE.pets.push({u:SAVE.nu++,id:Bd.prize,sh:0,at:Date.now(),age:0,xp:0,nova:0,needs:[]});res.rewards.push(`The ${CRE[Bd.prize].name} joined your pets!`);}
-  const lid=LUM_BOSS[o];if(lumUnlock(lid))res.rewards.push(`New scientist card: ${LUMC[lid].name}`);
+  const lid=LUM_BOSS[o];if(lumUnlock(lid)){res.rewards.push(`New scientist card: ${LUMC[lid].name}`);res.lumNew=lid;}
   if(SAVE.beaten.length>=8&&!SAVE.grad){SAVE.grad=Date.now();res.grad=true;}
   $('#dust').textContent=SAVE.dust;persist();SFX.crystal();zoneRefresh();}
  bossLook(o);LX.view='bossdone';LX.bres=res;lxRender();}
 function bossDonePanel(){const o=LX.o,Bd=LEG.bosses[o],r=LX.bres;
  return `<div class="eyebrow" style="color:${r.win?'#45d6a6':'#ff9cc5'}">Orbit ${o} boss</div><h2 id="lxT">${r.win?'Victory!':'Not this time'}</h2><p>“${esc(r.win?Bd.win:Bd.lose)}”</p>
  ${r.rewards.length?`<ul class="reward">${r.rewards.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:r.win?'<p class="model">Already beaten before: this was practice.</p>':'<p class="model">Nothing lost. Every miss shows the right answer to learn from.</p>'}
- <div class="lxbtns">${r.grad?'<button class="act" data-lx="diploma">🎓 See your diploma</button>':''}${r.win?'':'<button class="act" data-lx="bossgo">⚔ Try again</button>'}<button class="act alt" data-lx="close">Keep exploring</button></div>`;}
-function cardsPanel(){let h=`<h2 id="lxT">🃏 Scientist cards</h2><p class="model">${SAVE.lum.length} of ${LEG.lums.length} found. Clearing lessons and beating bosses unlocks real scientists.</p>`;
- for(const l of LEG.lums){const got=SAVE.lum.includes(l.id),fromL=CUR.lessons.find(x=>x.lum===l.id),fromB=Object.keys(LUM_BOSS).find(k=>LUM_BOSS[k]===l.id);
-  h+=got?`<details class="lum"><summary><b>${esc(l.name)}</b> <span class="proto">${esc(l.years||'')}</span></summary><p>${esc(l.who||'')}</p><ul>${(l.facts||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${l.quote?`<p class="model">“${esc(l.quote)}”</p>`:''}</details>`
-   :`<p class="lum locked">??? <span class="model">${fromL?`Clear the lesson "${esc(fromL.title)}"`:fromB?`Beat the Orbit ${fromB} boss`:'Keep exploring'}</span></p>`;}
- return h+'<button class="act alt" data-lx="book">🐾 Pet Book</button>';}
+ ${r.lumNew?viewCardBtn(r.lumNew):''}<div class="lxbtns">${r.grad?'<button class="act" data-lx="diploma">🎓 See your diploma</button>':''}${r.win?'':'<button class="act" data-lx="bossgo">⚔ Try again</button>'}<button class="act alt" data-lx="close">Keep exploring</button></div>`;}
+// WORLDv10 NAVv2: scientist cards are a collection of their own (a journal tab), and each one opens as a collectible card.
+// The emblem art, names, dates, biography, facts and quotes are the original game's (legacy.js); nothing is invented.
+function lumSvg(l,locked){return String((locked?l.svgLocked:l.svg)||'').replace(/\bls(\d+)/g,'lc$1');}
+function lumHowW(id){const L=CUR.lessons.find(x=>x.lum===id);if(L)return `Clear the lesson “${L.title}” (Orbit ${L.o}) in the Learning Atlas.`;const b=Object.keys(LUM_BOSS).find(k=>LUM_BOSS[k]===id);return b?`Beat the Orbit ${b} boss.`:'Keep exploring.';}
+function cardsPanel(){const n=SAVE.lum.length;
+ return `<h2 id="lxT">🃏 Scientist cards</h2><p class="model">Real astronomers and space scientists who changed what we know. Quotes are their real words. <b>${n} of ${LEG.lums.length}</b> collected. Tap a card to look at it.</p>
+ <div class="lumgrid">${LEG.lums.map(l=>{const got=SAVE.lum.includes(l.id);return `<button class="lumtile${got?'':' locked'}" data-lx="card" data-id="${l.id}" aria-label="${got?esc(l.name)+', '+esc(l.years):'Locked card. '+esc(lumHowW(l.id))}"><span class="lumart">${lumSvg(l,!got)}</span><span class="lumnm">${got?esc(l.name):'???'}</span></button>`;}).join('')}</div>
+ <div class="lxbtns"><button class="act" data-lx="close">Keep exploring</button></div>`;}
+function cardView(){const l=LUMC[LX.card];if(!l)return cardsPanel();const has=SAVE.lum.includes(l.id),isNew=has&&LX.cardNew===l.id;
+ return `<div class="lumcard${has?'':' locked'}" style="--h:${+l.h||0}">${isNew?'<div class="lumnew">NEW SCIENTIST CARD!</div>':'<div class="eyebrow">Scientist card</div>'}<div class="lumbig">${lumSvg(l,!has)}</div><h2 id="lxT">${has?esc(l.name):'Locked card'}</h2>
+ ${has?`<p class="lumwho">${esc(l.years||'')} · ${esc(l.who||'')}</p>${(l.facts||[]).map(f=>`<div class="lumfact">${esc(f)}</div>`).join('')}${l.quote?`<blockquote class="lq">“${esc(l.quote)}”<cite>${esc(l.name)}${l.src?', '+esc(l.src):''}</cite></blockquote>`:''}`:`<p class="lumwho">${esc(lumHowW(l.id))}</p>`}</div>
+ <div class="lxbtns"><button class="act alt" data-lx="cards">◀ All cards</button><button class="act" data-lx="close">Keep exploring</button></div>`;}
+function viewCardBtn(id){const l=LUMC[id];return l?`<button class="viewcard" data-lx="viewcard" data-id="${id}"><span class="lumart">${lumSvg(l,false)}</span><span>🃏 VIEW YOUR NEW CARD<small>${esc(l.name)}</small></span></button>`:'';}
 function diplomaPanel(){const benches=Object.keys(BDEF).filter(id=>(SAVE.bench[id]||0)>=BDEF[id].goals.length).length,cleared=CUR.lessons.filter(l=>learnClear(l.id)).length;
  return `<div class="diploma"><div class="eyebrow">Squish Cosmos Space Academy</div><h2 id="lxT">🎓 Diploma</h2><p>All eight orbit bosses beaten, from the Solar System to the research frontier.</p>
  <p>${new Date(SAVE.grad).toLocaleDateString()}</p><ul><li>${cleared} of 55 lessons cleared</li><li>${benches} of ${Object.keys(BDEF).length} experiment benches solved</li><li>${Object.keys(SAVE.cr).length} of ${LEG.creatures.length} creatures found</li><li>${SAVE.lum.length} of ${LEG.lums.length} scientist cards</li></ul>
@@ -1346,7 +1414,7 @@ function missionDonePanel(){const r=LX.mres,o=LX.o,m=orbitMastery(o);
  <p class="model">Spend Hydrogen at the Fusion Core in the Orbit 2 Stellar Garden. Missed questions will come back more often.</p>
  <div class="lxbtns"><button class="act" data-lx="missiongo">🚀 Another mission</button><button class="act alt" data-lx="close">Keep exploring</button></div>`;}
 // ---- the journal tabs: lessons (Atlas), missions, elements ----
-function journalTabs(cur){return `<div class="tabs" role="tablist">${[['atlas','📘 Lessons'],['missions','🚀 Missions'],['elements','⚛ Elements']].map(([k,n])=>`<button role="tab" aria-selected="${cur===k}" class="${cur===k?'on':''}" data-lx="journal" data-tab="${k}">${n}</button>`).join('')}</div>`;}
+function journalTabs(cur){return `<div class="tabs" role="tablist">${[['atlas','📘 Lessons'],['missions','🚀 Missions'],['elements','⚛ Elements'],['cards',`🃏 Scientist Cards (${SAVE.lum.length})`]].map(([k,n])=>`<button role="tab" aria-selected="${cur===k}" class="${cur===k?'on':''}" data-lx="journal" data-tab="${k}">${n}</button>`).join('')}</div>`;}
 function missionsJournal(){let h=`<h2 id="lxT">🚀 Mission journal</h2><p class="model">Each orbit zone has a Mission Control terminal near its entrance. ⚛ ${SAVE.el.H||0} Hydrogen · ${SAVE.stats.rounds||0} missions flown · best streak ${SAVE.stats.bestStreak||0}.</p>`;
  for(let o=1;o<=8;o++){const m=orbitMastery(o),open=orbitOpen(o);h+=`<div class="mrow"><b style="color:${ORB_COL[o]}">Orbit ${o}</b> ${open?`<span>${m.learned}/${m.n} learned · ${m.mastered} mastered${m.due?` · ${m.due} to review`:''}</span>`:'<span class="model">opens after the previous boss</span>'}<div class="bar"><span style="width:${100*m.learned/m.n}%"></span></div></div>`;}
  return h;}
@@ -1564,7 +1632,8 @@ function lxRender(){if(!LX)return;const L=LES[LX.id],st=STN[LX.id],box=$('#lxBox
  else if(LX.view==='hatch')h+=hatchPanel();
  else if(LX.view==='bossintro')h+=bossIntroPanel();
  else if(LX.view==='bossdone')h+=bossDonePanel();
- else if(LX.view==='cards')h+=cardsPanel();
+ else if(LX.view==='cards')h+=journalTabs('cards')+cardsPanel();
+ else if(LX.view==='card')h+=cardView();
  else if(LX.view==='diploma')h+=diplomaPanel();
  else if(LX.view==='settings')h+=settingsPanel();
  else if(LX.view==='missionintro')h+=missionIntroPanel();
@@ -1592,7 +1661,7 @@ function lxRender(){if(!LX)return;const L=LES[LX.id],st=STN[LX.id],box=$('#lxBox
   if(ans){const why=!ok&&q.fb&&q.fb[Q.opts[Q.pick]];const tch=(q.teaches||[])[0];
    h+=`<section class="lxfb ${ok?'ok':'no'}"><b>${ok?'Nice!':'Not quite.'}</b>${ok?'':`<p class="rightans">The right answer: ${esc(q.a)}</p>`}${why?`<p>Why not "${esc(Q.opts[Q.pick])}"? ${esc(why)}</p>`:''}<p>${esc(q.ex||'')}</p>${!ok&&(LX.view==='mission'||LX.view==='boss')?practiceLine(q):''}
    ${!ok&&tch&&LX.view==='check'?`<button class="act alt sm" data-lx="review" data-n="${tch}">Review this (slide ${tch})</button>`:''}<button class="act" data-lx="qnext">${last?(LX.view==='exam'?'Hatch the egg!':LX.view==='boss'?'See the result':'See results'):'Next question'}</button></section>`;}}
- else if(LX.view==='done'){const D=LX.done;h+=eb+`<h2 id="lxT">${D.pass?(D.mode==='test'?'Tested out!':'Lesson cleared!'):'Not cleared yet'}</h2><p>${D.good} of ${D.n} right.</p>${D.lumNew?`<p class="reward">🃏 New scientist card: ${esc(LUMC[D.lumNew].name)}</p>`:''}<p class="reward">${D.dust?`+${D.dust} ✦ stardust`:D.pass?(D.mode==='test'?'Already cleared, so no stardust this time.':''):'No stardust lost. Try again any time.'}</p>`;
+ else if(LX.view==='done'){const D=LX.done;h+=eb+`<h2 id="lxT">${D.pass?(D.mode==='test'?'Tested out!':'Lesson cleared!'):'Not cleared yet'}</h2><p>${D.good} of ${D.n} right.</p>${D.lumNew?viewCardBtn(D.lumNew):''}<p class="reward">${D.dust?`+${D.dust} ✦ stardust`:D.pass?(D.mode==='test'?'Already cleared, so no stardust this time.':''):'No stardust lost. Try again any time.'}</p>`;
   if(!D.pass)h+=`<ul>${D.miss.map(m=>`<li>${esc(m.q)} <i>${esc(m.ex||'')}</i>${m.n?` <button class="act alt sm" data-lx="review" data-n="${m.n}">Review this (slide ${m.n})</button>`:''}</li>`).join('')}</ul>`;
   h+=lxLimits(L)+`<div class="lxbtns">${D.pass?'':`<button class="act" data-lx="${D.mode==='test'?'test':'check'}">${D.mode==='test'?'Try the test-out again':'Try the checks again'}</button><button class="act alt" data-lx="read">Watch again</button>`}<button class="act alt" data-lx="home">Lesson home</button><button class="act alt" data-lx="close">Keep exploring</button></div>`;}
  else if(LX.view==='about'){h+=eb+`<h2 id="lxT">${esc(L.title)}: sources and limits</h2>`+lxLimits(L)+`<button class="act alt" data-lx="home">Lesson home</button>`;}
@@ -1631,6 +1700,7 @@ $('#lx').addEventListener('click',e=>{if(!LX)return;const ab=e.target.closest('.
  else if(a==='fitbuy'||a==='fitwear'||a==='fitoff'){fitAct(a,b.dataset.f);}
  else if(a==='makenova'){const np=makeNova(b.dataset.k);if(np)LX.novaNew=np;}
  else if(a==='cards'||a==='diploma'){LX.view=a;}
+ else if(a==='card'||a==='viewcard'){LX.view='card';LX.card=b.dataset.id;LX.cardNew=a==='viewcard'?b.dataset.id:null;}
  else if(a==='music'){musicSet(b.dataset.k);}
  else if(a==='mkcode'){LX.set=Object.assign(LX.set||{},{code:makeSaveCode()});}
  else if(a==='copycode'){const c=(LX.set||{}).code;if(c&&navigator.clipboard)navigator.clipboard.writeText(c).then(()=>toast('Save Code copied. Paste it somewhere safe.',4000),()=>toast('Select the code and copy it by hand.',4000));return;}
@@ -1757,7 +1827,7 @@ function hatchStarling(F,Wd){SFX.hatch();const col=SAVE.starlingColor||'#ffe08a'
  const bur=glow(new T.Color(col),5,1);bur.position.set(e.x,1,e.z);Wd.scene.add(bur);let k=1;const fade=()=>{k-=.05;bur.material.opacity=k;bur.scale.setScalar(5+(1-k)*4);if(k>0)requestAnimationFrame(fade);else Wd.scene.remove(bur);};fade();
  toast('The egg hatched! A Starling joined you. It glows the colour of the star that warmed it.',5200);}
 if(SAVE.hatched){starling=makeStarling(SAVE.starlingColor||'#ffe08a');pets.push({o:starling,x:P.x-1.2,z:P.z+1.4,y:.6,f:P.f,hop:0,side:-1,dist:1.9,cheer:0,hearts:[],fly:true});W.scene.add(starling.g,starling.shadow);}
-petsRefresh();refundEgg();if(!SAVE.pets.length&&(SAVE.free.solar||0)>0&&!SAVE.eggTip)softToast('🥚 A free Solar Egg waits in the Cosmic Gateway. Its portal is in the neighbourhood.',6000,()=>{SAVE.eggTip=1;persist();});
+petsRefresh();refundEgg();if(!SAVE.pets.length&&(SAVE.free.solar||0)>0&&!SAVE.eggTip)softToast('🥚 A free Solar Egg waits in the Cosmic Gateway. Follow the glowing purple path to its portal.',6000,()=>{SAVE.eggTip=1;persist();});
 // pets can be petted
 Object.values(WORLDS).forEach(world=>world.items.push(petItem()));
 Object.values(WORLDS).forEach(cueRings);Object.values(WORLDS).forEach(mergeStatic);
@@ -1776,9 +1846,11 @@ function fadeSwitch(name,after){const to=WORLDS[name];if(cardBench)benchCardShow
   const from=W.name;W=to;const sp=(W.entries&&W.entries[from])||W.spawn;P.x=sp.x;P.z=sp.z;P.f=sp.f;P.vx=P.vz=P.vy=0;P.y=groundAt(W,P.x,P.z,0);P.ground=true;P.jbuf=0;
   pets.forEach((p,i)=>{p.x=P.x-Math.sin(sp.f)*1.4+Math.cos(sp.f)*(i?-1:1)*1.1;p.z=P.z-Math.cos(sp.f)*1.4-Math.sin(sp.f)*(i?-1:1)*1.1;p.y=groundAt(W,p.x,p.z,0);});attach();
   cap.g.visible=cap.shadow.visible=true;pets.forEach(p=>{p.o.g.visible=p.o.shadow.visible=true;});
-  cam.yaw=P.f+PI;cam.tx=P.x;cam.ty=P.y+1;cam.tz=P.z;cam.focusT=0;hideCard();$('#prompt').style.display='none';setLoc();if(after)after();
+  cam.yaw=P.f+PI;cam.tx=P.x;cam.ty=P.y+1;cam.tz=P.z;cam.focusT=0;hideCard();$('#prompt').style.display='none';setLoc();gwPtrTick();if(after)after();
   setTimeout(()=>{$('#fade').classList.remove('on');busy=false;useBuf=0;usePressed=false;},60);
   if(name==='nursery'&&!visited.nursery){visited.nursery=1;setTimeout(()=>toast('A cold gas cloud! Feed it gas at the taps, then pull the Gravity lever.',6000),300);}
+  if(name==='hub'&&!SAVE.hubSeen){SAVE.hubSeen=1;persist();}
+  if(name==='hub'&&!visited.hub){visited.hub=1;setTimeout(()=>toast(`Orbits 1–4 are on your left, 5–8 on your right.${HUBNEXT.o?` ★ NEXT marks Orbit ${HUBNEXT.o}.`:''}`,6000),300);}
   if(name==='moon'&&!visited.moon){visited.moon=1;setTimeout(()=>toast('Moon Base! Everything feels lighter here. Try a big jump.',5500),300);}},230);}
 // rockets: board, lift off (captain and pets ride inside), fade, and land at the other pad
 let launch=null,landing=null;
@@ -1799,12 +1871,22 @@ const visited={};let busy=false;
 const MODES={high:{d:13,pitch:.86,look:.2},close:{d:5,pitch:.3,look:.9}};
 const cam={mode:'high',yaw:0,zoom:1,pitchAdj:0,d:13,pitch:.86,tx:P.x,ty:1,tz:P.z,lastDrag:-9,dragging:false,focusYaw:0,focusT:0,watchT:0,watchY:0};
 cam.yaw=P.f+PI;
+// WORLDv10 NAVv2: until the Gateway has been entered once, a chip points to it from anywhere in the neighbourhood
+const GW={x:-11,z:-13};let gwLast=-1;
+function gwPtrTick(){const el=$('#gwPtr'),on=W.name==='outdoor'&&!SAVE.hubSeen&&!LX;if(!on){if(gwLast!==-1){el.style.display='none';gwLast=-1;}return;}
+ // the arrow follows the glowing path: it points 5 m further along it (or back to it, if you wander more than 6 m away)
+ const G=WORLDS.outdoor.gpath;let best=1e9,bd=0;for(const q of G.seg){const vx=q.x1-q.x0,vz=q.z1-q.z0,f=clamp(((P.x-q.x0)*vx+(P.z-q.z0)*vz)/(q.L*q.L),0,1),px=q.x0+vx*f,pz=q.z0+vz*f,e=Math.hypot(P.x-px,P.z-pz);if(e<best){best=e;bd=q.at+f*q.L;}}
+ const tg=Math.hypot(GW.x-P.x,GW.z-P.z)<7?{x:GW.x,z:GW.z}:G.along(best>6?bd:Math.min(G.total,bd+5));
+ const dx=tg.x-P.x,dz=tg.z-P.z,dist=Math.hypot(GW.x-P.x,GW.z-P.z),fx=cam.tx-camera.position.x,fz=cam.tz-camera.position.z,fl=Math.hypot(fx,fz)||1,ux=fx/fl,uz=fz/fl;
+ const ang=Math.atan2(dx*(-uz)+dz*ux,dx*ux+dz*uz)*180/Math.PI,dm=Math.round(dist);if(gwLast===-1)el.style.display='';
+ $('#gwArrow').style.transform=`rotate(${ang.toFixed(0)}deg)`;if(dm!==gwLast){$('#gwDist').textContent=dm>3?`· ${dm} m`:'· here!';el.setAttribute('aria-label',`The Cosmic Gateway is ${dm} metres away. Follow the glowing purple path.`);gwLast=dm;}}
+$('#gwPtr').addEventListener('click',()=>{audio();toast('Follow the glowing purple path to the big purple portal, then press USE (E) to enter the Cosmic Gateway.',5000);});
 function setMode(m){if(m!=='close')m='high';cam.mode=m;$('#camLbl').textContent=m==='high'?'High':'Close';$('#bCam').setAttribute('aria-pressed',m==='close');if(SAVE.cam!==m){SAVE.cam=m;persist();}}
 function updateCamera(dt,now){const M=MODES[cam.mode];const k=1-Math.exp(-dt*9);cam.tx=lerp(cam.tx,P.x,k);cam.tz=lerp(cam.tz,P.z,k);if(cam.watchT>0)cam.watchT-=dt;cam.ty=lerp(cam.ty,cam.watchT>0?Math.max(P.y+1,cam.watchY):P.y+1,1-Math.exp(-dt*5));
  const spd=Math.hypot(P.vx,P.vz);
  if(cam.focusT>0){cam.focusT-=dt;if(cam.dragging)cam.focusT=0;else cam.yaw+=angDiff(cam.yaw,cam.focusYaw)*Math.min(1,dt*4);}
  else if(cam.mode==='close'&&spd>1&&!cam.dragging&&now-cam.lastDrag>900){const want=P.f+PI,d=angDiff(cam.yaw,want);if(Math.abs(d)<2.6)cam.yaw+=d*Math.min(1,dt*2.2*clamp(spd/6,0,1));}
- const tgtD=M.d*cam.zoom,tgtP=clamp(M.pitch+cam.pitchAdj,.12,1.3);cam.d=lerp(cam.d,tgtD,1-Math.exp(-dt*6));cam.pitch=lerp(cam.pitch,tgtP,1-Math.exp(-dt*6));
+ const tgtD=M.d*cam.zoom,tgtP=clamp(M.pitch+(cam.mode==='high'&&W.camPitch||0)+cam.pitchAdj,.12,1.3);cam.d=lerp(cam.d,tgtD,1-Math.exp(-dt*6));cam.pitch=lerp(cam.pitch,tgtP,1-Math.exp(-dt*6));
  const cx=cam.tx+Math.sin(cam.yaw)*Math.cos(cam.pitch)*cam.d,cy=cam.ty+Math.sin(cam.pitch)*cam.d,cz=cam.tz+Math.cos(cam.yaw)*Math.cos(cam.pitch)*cam.d;
  camera.position.set(cx,Math.max(.5,cy),cz);camera.lookAt(cam.tx,cam.ty+M.look*(cam.mode==='close'?.4:0),cam.tz);}
 // fade walls/trees/roofs that block the view of the captain
@@ -1930,7 +2012,7 @@ function perfTrack(ms){PF.hist.push(ms);if(PF.hist.length>120)PF.hist.shift();PF
 let last=performance.now(),accum=0,frames=0;const STEP=1/60;
 function frame(now){requestAnimationFrame(frame);if(arenaOn()){last=now;accum=0;return;}let dt=(now-last)/1000;last=now;if(dt>.25)dt=.25;if(dt<=0)return;perfTrack(dt*1000);frames++;
  accum+=dt;let n=0;while(accum>=STEP&&n<8){tick(STEP);accum-=STEP;n++;}if(n===8)accum=0;
- const t=now/1000;animate(dt,t);updateCamera(dt,now);updateFade(dt);fadeLabels();renderer.render(W.scene,camera);
+ const t=now/1000;animate(dt,t);updateCamera(dt,now);gwPtrTick();updateFade(dt);fadeLabels();renderer.render(W.scene,camera);
  if(PERF&&frames%20===0){const i=renderer.info.render;$('#perf').style.display='block';$('#perf').textContent=`${PF.fps.toFixed(0)} fps · ${PF.avg.toFixed(1)} ms · ${i.calls} draws · ${(i.triangles/1000).toFixed(1)}k tris · x${renderer.getPixelRatio().toFixed(2)}`;}}
 applySize();setLoc();$('#dust').textContent=SAVE.dust;$('#bSnd').textContent=SAVE.sound?'🔊':'🔇';updateShelf(WORLDS.nursery.forge);
 requestAnimationFrame(frame);
@@ -1938,7 +2020,7 @@ if(!TEST)setTimeout(()=>toast(TOUCH?'Drag on the left to walk, on the right to l
 canvas.focus({preventScroll:true});
 
 /* ---------- test hook (only with #wtest in the address) ---------- */
-if(TEST)window.__w={get ART(){return ART;},artLoad,speakParts,P,cam,pets,SAVE,WORLDS,ZONE_NAMES,get zonesBuilt(){return zonesBuilt;},ensureWorld,buildAllZones(){for(const z of ZONE_NAMES)ensureWorld(z);return Object.keys(WORLDS).length;},get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
+if(TEST)window.__w={get camera(){return camera;},get hubNext(){return HUBNEXT.o;},ARCH,LUMC,nextOrbit,zoneRefresh,get ART(){return ART;},artLoad,speakParts,P,cam,pets,SAVE,WORLDS,ZONE_NAMES,get zonesBuilt(){return zonesBuilt;},ensureWorld,buildAllZones(){for(const z of ZONE_NAMES)ensureWorld(z);return Object.keys(WORLDS).length;},get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
  teleport(x,z,f){P.x=x;P.z=z;P.vx=P.vz=0;P.y=groundAt(W,x,z,99);if(f!=null)P.f=f;cam.yaw=P.f+PI;cam.tx=x;cam.tz=z;pets.forEach((p,i)=>{p.x=x+(i?-1:1);p.z=z+1;p.follow=false;});near=pickNear();},
  setMode,perf(){const i=renderer.info.render;return {fps:+PF.fps.toFixed(1),avgMs:+PF.avg.toFixed(2),calls:i.calls,triangles:i.triangles,ratio:renderer.getPixelRatio(),frames};},
  camDist(){return Math.hypot(camera.position.x-cam.tx,camera.position.y-cam.ty,camera.position.z-cam.tz);},camPos(){return camera.position.toArray();},
