@@ -398,6 +398,8 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
   - **Scientist cards:** `legacy.js` lums now carry the original `lumArt` emblem (`svg`, `svgLocked`) and `init`. The world shows `cardsPanel()` (journal tab `cards`, 22 tiles) and `cardView()` (LX view `card`, `LX.card`, `LX.cardNew`). `viewCardBtn(id)` is on the lesson `done` screen and in `bossDonePanel` (`res.lumNew`). `lumHowW` words the unlock hint for the world. The save is unchanged (`lum`).
   - `label()` keeps its text in `userData.text` (tests read the Gateway signs).
   - Test: `tools/test-world-nav.js` (46 checks; desktop + iPhone 13).
+  - Locked tiles show where each card is earned (`lumWhere`: "Orbit n lesson" / "Orbit n boss").
+  - **Results (Nov 10):** full world regression on c107aae (index `9df7883b…`): bridges `--check` OK, 0 files with the child's name; nav 46/46 · solar-static 9/9 · zones 26/26 · benches 19/19 · missions 29/29 · settings 13/13 · arena 14/14 · outfits 13/13 · pets 16/16 · curriculum 44/44 · iPhone 12/12 · lessons 539/539; bosses 12/14 (its two card checks still expected the old card wording) and proto 129/130 (a fixed 0.4 s pause). After the fixes (index `8d97ed70…`, which adds only the locked-tile hint): bosses 14/14 · nav 46/46 · proto 130/130 (one rerun also caught a Moon crystal read with a fixed pause; that check now waits on the game too). The other 11 suites were not rerun after the tile-hint change.
 
 **Save Code:** base64 JSON of one player's state. It moves a save between devices or hosts (and between Safari and the iOS Home Screen app, which have separate storage). Any save-format change must stay backward compatible: old Save Codes must import cleanly (`decodeSave`, then `save('create')` as a new player).
 

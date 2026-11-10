@@ -374,3 +374,5 @@ Planets" had no visible place to look at it.
 - **Test:** `tools/test-world-nav.js`. The player finds the Gateway by following only the pointer, checks left/right on
   screen with the real camera, enters all 8 arches, earns Sally Ride through the real quick check, views her card,
   reopens it after a reload, and the 22-card mapping is compared with the original game.
+- **Results:** all 14 world suites passed (nav 46/46, lessons 539/539, proto 130/130 and the rest). Bosses, nav and proto
+  were rerun after the last change (a hint on locked cards); the other 11 ran just before it. Chromium only.
