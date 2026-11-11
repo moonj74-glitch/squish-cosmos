@@ -1,15 +1,14 @@
-# Squish Cosmos 3D world: feature inventory (WORLDv9)
+# Squish Cosmos 3D world — main-map candidate
 
-Branch `claude/world-prototype` (draft PR #17). This folder is a separate prototype. It is not the deployed game (`squish-cosmos-site/`), it saves only under `sqcw1.proto` (plus `sqcw1.proto.bak` after a Save Code restore), and it never reads or writes the game's `sqc2.*` saves. "Original" means copied from or following the rules of `squish-cosmos-site/play/index.html`.
+Candidate branch `codex/world-visual-polish` (draft PR #20), based on `claude/world-prototype` (draft PR #17). This folder is a separate prototype. It is not the deployed game (`squish-cosmos-site/`), it saves only under `sqcw1.proto` (plus `sqcw1.proto.bak` after a Save Code restore), and it never reads or writes the game's `sqc2.*` saves. "Original" means copied from or following the rules of `squish-cosmos-site/play/index.html`.
 
 ## Places
 
 | Place | What is there |
 |---|---|
-| Neighbourhood | Walking, jumping, follow camera (High / Close, saved), the Star Nursery door, the rocket to the Moon, the Boutique, the portal to the Cosmic Gateway |
+| Neighbourhood | Circular main map with a 62 m walking radius, ring promenade, eight separate numbered orbit entrances and their eggs around the perimeter, Home, Star Nursery, Moon rocket and Boutique. Orbits 1–4 are on the left and 5–8 on the right from the starting view. The pointer and NEXT marker identify the next orbit. |
 | Star Nursery | Gas taps, Gravity lever, Star Forge (gas mass decides the star: brown dwarf to blue giant), Star Log, the Starling egg |
 | Moon Base | Moon gravity (1/6 of home), Lunar Drop Tower, Gravity Playground (Moon / Earth / 3× Earth dial, scale, stairs, Squeeze Press, apples and balls), rock samples (3 kinds × 3) and the Sample Lab, Apollo Evidence Trail, crystals, rocket home |
-| Cosmic Gateway | Found by a glowing path, a big portal with a sky beacon and sign, and a pointer chip until the first visit. Inside: Orbits 1–4 on the left and 5–8 on the right, each with its number, name and colour; ★ NEXT marks the next orbit; the eight original egg pedestals stand beside their arches |
 | Orbit 1: Solar Walk | Six Solar Walk models and stations (GPT's PR #19), boss pod, Mission Control |
 | Orbits 2–8 zones | Stellar Garden, Light Observatory, Orbital Lab, Galaxy Hub, Cosmic Horizon, Math and Engineering Lab, Research Station. Each: experiment benches, 📘 posts, boss pod, Mission Control. Orbit 2 also has the Fusion Core and the Nova Lab. Built on the first visit (WORLDv9 E4). |
 
@@ -54,7 +53,7 @@ Branch `claude/world-prototype` (draft PR #17). This folder is a separate protot
 
 - Music: the 4 original public-domain tracks, off unless chosen.
 - Save Code (`SQW1:`), restore with Undo, all save fields validated on load; old prototype saves load.
-- Offline: service worker (`sqc-world-v9-1`), network first; includes the lesson pictures.
+- Offline: service worker (`sqc-world-v9-1`), network first; includes the lesson pictures; current cache `sqc-world-main-map-1`.
 - Privacy: no child or family names anywhere in the prototype; `BOSS_CAST` stays empty (the build scripts fail otherwise).
 
 ## Not in the 3D world yet (from the original game)
@@ -74,3 +73,11 @@ Branch `claude/world-prototype` (draft PR #17). This folder is a separate protot
 - The first trip into each orbit zone builds it behind the fade (about 0.1–0.3 s here); later trips are instant.
 - `lessons.js` is 1.1 MB and loads the first time a lesson is read.
 - SVG lesson animations run as in the original game, also with reduced motion (CSS animations inside lessons are turned off).
+
+## Main-map navigation check
+
+The eight orbit zones now open directly from the main map. Each return pad leads back beside its own main-map entrance. The separate Gateway room has been removed from this candidate. The seven later zones still build only on first entry. Floor stars, drifting lights and occasional shooting stars remain.
+
+Source-adapter checks passed in Node using the real Three.js geometry and game functions with renderer/DOM adapters. They exercised walking, USE and return for all eight orbits, collider samples around the full ring and all eight approaches, Moon rocket round trips, Nursery entry/exit, phone configuration, the Solar Egg handler, lazy loading, pre-change save loading, Save Code export and fresh-profile restoration, invalid-code preservation, and exact curriculum equality. These checks do not establish WebGL appearance, touch-hardware behavior or physical Safari performance. Historical Gateway navigation browser checks belong to the earlier layout.
+
+Multiplayer and Roblox are discussion and planning topics only. Jason's next playtest is the larger main map at https://squish-cosmos-navv2-playtest.leanclover2.chatgpt.site/ .

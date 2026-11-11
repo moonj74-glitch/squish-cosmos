@@ -473,3 +473,11 @@ The tests are Playwright scripts. Run them from `tools/`, for example `node test
 - **Zips:** a zip contains only what's needed, which is just the deploy folder. He shouldn't have to sort files.
 - **Sharing:** don't publish to Claude artifact links unless he asks. Netlify is the game's home.
 - **Explaining:** keep explanations plain. He isn't a programmer, so give click-by-click steps for anything he has to do himself.
+
+## Current main-map navigation candidate
+
+Continue the 3D candidate on `codex/world-visual-polish`, draft PR #20, based on WORLDv10 NAVv2 plus the accepted visual polish. The main map now has a 62 m walking radius and eight direct orbit entrances around a ring promenade. The old Gateway room is removed from this candidate. Eggs stand beside their own orbit entrances, and each orbit returns to its corresponding main-map entrance. The Moon rocket, Nursery, curriculum, progression and save namespace retain their existing roles.
+
+The tested game HTML SHA-256 is `12ff762fde2df4923ffb08249f2e049804571a986fc6dd8a1ff6e8d63aa8a8e7`. The detailed check scope is in `prototype/world/FEATURES.md`. Verification used source/renderer adapters and does not count as WebGL or physical-device testing. Keep the historical NAVv2 browser results attached to their original source. The private playtest URL is https://squish-cosmos-navv2-playtest.leanclover2.chatgpt.site/ .
+
+Jason authorized the main-map change now. Multiplayer and Roblox remain discussion/planning only. Keep existing production, family-likeness and real-save migration holds.
