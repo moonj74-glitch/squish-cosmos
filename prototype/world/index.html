@@ -344,6 +344,85 @@ function sky(W,bg,fogc,near,far){const s=W.scene;s.background=new T.Color(bg);s.
  const n=700,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*TAU,v=Math.random()*.9+.06,r=200;pos[i*3]=Math.cos(u)*Math.cos(v*PI/2)*r;pos[i*3+1]=Math.sin(v*PI/2)*r;pos[i*3+2]=Math.sin(u)*Math.cos(v*PI/2)*r;}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));const st=new T.Points(geo,new T.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,fog:false}));s.add(st);return st;}
 
+/* ---------- decorative starlight: flat floor inlays, drifting lights and an occasional sky streak ---------- */
+const DETAIL_MOTION=matchMedia('(prefers-reduced-motion: reduce)');
+const DETAIL_STAR=(()=>{
+ const shape=new T.Shape();
+ for(let i=0;i<8;i++){
+  const angle=i*PI/4,radius=i%2?.23:1;
+  const x=Math.cos(angle)*radius,y=Math.sin(angle)*radius;
+  if(i===0)shape.moveTo(x,y);else shape.lineTo(x,y);
+ }
+ shape.closePath();
+ return new T.ShapeGeometry(shape).rotateX(-PI/2);
+})();
+function buildWorldDetails(world){
+ if(world.details||!world.bound||world.name==='moon')return;
+ // A separate seeded generator keeps decoration from consuming reward randomness.
+ let seed=173;
+ for(const letter of world.name)seed=(Math.imul(seed,31)+letter.charCodeAt(0))>>>0;
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const bounds=world.bound,radius=bounds.r-2;
+ const colours=[0xb9b9f5,0x9bdfdc,ZONES[world.name]?.accent||0xc4a5ff];
+ const count=TOUCH?130:190;
+ const inlays=new T.InstancedMesh(DETAIL_STAR,new T.MeshBasicMaterial({
+  color:0xffffff,transparent:true,opacity:.52,depthWrite:false
+ }),count);
+ const matrix=new T.Matrix4(),colour=new T.Color();
+ const route=world.gpath?Array.from({length:24},(_,i)=>world.gpath.along(world.gpath.total*i/23)):[];
+ const clearAt=(x,z)=>{
+  if(Math.hypot(x-world.spawn.x,z-world.spawn.z)<3||Math.abs(x-bounds.x)<1.7)return false;
+  if(groundAt(world,x,z,99,.4)>.01)return false;
+  if(route.some(point=>Math.hypot(x-point.x,z-point.z)<2.4))return false;
+  return !world.items.some(item=>!item.dyn&&Math.hypot(x-item.x,z-item.z)<(item.size||.5)+(item.reach||1)+1.1);
+ };
+ let placed=0;
+ for(let attempt=0;placed<count&&attempt<count*8;attempt++){
+  const angle=random()*TAU,distance=Math.sqrt(random())*radius;
+  const x=bounds.x+Math.cos(angle)*distance,z=bounds.z+Math.sin(angle)*distance;
+  if(!clearAt(x,z))continue;
+  const size=.18+random()*.28;
+  matrix.makeRotationY(random()*TAU);matrix.scale(new T.Vector3(size,1,size));matrix.setPosition(x,.026,z);
+  inlays.setMatrixAt(placed,matrix);inlays.setColorAt(placed,colour.setHex(colours[placed%colours.length]));placed++;
+ }
+ inlays.count=placed;inlays.name='Decorative floor stars';world.scene.add(inlays);
+ const positions=new Float32Array((TOUCH?16:28)*3);
+ for(let i=0;i<positions.length;i+=3){
+  const angle=random()*TAU,distance=radius*(.55+random()*.4);
+  positions[i]=bounds.x+Math.cos(angle)*distance;positions[i+1]=.5+random()*1.4;positions[i+2]=bounds.z+Math.sin(angle)*distance;
+ }
+ const moteGeometry=new T.BufferGeometry();moteGeometry.setAttribute('position',new T.BufferAttribute(positions,3));
+ const motes=new T.Points(moteGeometry,new T.PointsMaterial({
+  map:GLOW,color:0xb9ddff,size:.19,transparent:true,opacity:.45,depthWrite:false
+ }));
+ motes.name='Drifting starlight';world.scene.add(motes);
+ const streak=new T.Group();streak.name='Shooting star';streak.visible=false;
+ const tail=new T.BufferGeometry();tail.setAttribute('position',new T.Float32BufferAttribute([
+  0,0,0,-3.2,0,-.09,-3.2,0,.09
+ ],3));
+ streak.add(new T.Mesh(tail,new T.MeshBasicMaterial({
+  color:0xc6e8ff,transparent:true,opacity:.65,depthWrite:false,side:T.DoubleSide
+ })));
+ const head=glow(0xe4f5ff,.6,.85);streak.add(head);world.scene.add(streak);
+ world.details={motes,streak,head,time:8+random()*4,period:19+random()*5,
+  x:bounds.x-radius*.45,z:bounds.z-radius*.45,angle:Math.atan2(7,15)};
+}
+function animateWorldDetails(world,dt){
+ const details=world.details;if(!details)return;
+ if(DETAIL_MOTION.matches){details.streak.visible=false;details.motes.position.y=0;return;}
+ if(document.hidden||busy||LX)return;
+ details.time+=dt;
+ details.motes.position.y=Math.sin(details.time*.65)*.12;
+ const age=details.time%details.period;
+ details.streak.visible=age<1.25;
+ if(details.streak.visible){
+  details.streak.position.set(details.x+age*15,10-age*1.4,details.z-age*7);
+  details.streak.rotation.y=details.angle;
+  const fade=Math.sin(age/1.25*PI);
+  details.head.material.opacity=fade*.85;details.streak.children[0].material.opacity=fade*.65;
+ }
+}
+
 /* ---------- rockets (one on each launch pad; both can be boarded) ---------- */
 function makeRocket(W,x,z,y=.3){const s=W.scene,rk=new T.Group();rk.position.set(x,y,z);s.add(rk);
  const add=m=>{rk.add(m);W.fade.push(m);return m;};
@@ -1831,11 +1910,11 @@ if(SAVE.hatched){starling=makeStarling(SAVE.starlingColor||'#ffe08a');pets.push(
 petsRefresh();refundEgg();if(!SAVE.pets.length&&(SAVE.free.solar||0)>0&&!SAVE.eggTip)softToast('🥚 A free Solar Egg waits in the Cosmic Gateway. Follow the glowing purple path to its portal.',6000,()=>{SAVE.eggTip=1;persist();});
 // pets can be petted
 Object.values(WORLDS).forEach(world=>world.items.push(petItem()));
-Object.values(WORLDS).forEach(cueRings);Object.values(WORLDS).forEach(mergeStatic);
+Object.values(WORLDS).forEach(cueRings);Object.values(WORLDS).forEach(buildWorldDetails);Object.values(WORLDS).forEach(mergeStatic);
 // E4: an orbit zone is built once, on the first visit, with everything the start-up build used to give it
 // (benches, 📘 posts, boss pod, Mission Control, Fusion Core and Nova Lab in Orbit 2, petting, cue rings, merged scenery)
 function ensureWorld(name){if(WORLDS[name])return WORLDS[name];if(!ZONE_NAMES.includes(name))return null;
- const Wz=buildZone(name);WORLDS[name]=Wz;zonesBuilt++;buildPosts(name);postRefresh();Wz.items.push(petItem());cueRings(Wz);mergeStatic(Wz);zoneRefresh();if(FC.W===Wz)fcPaint();return Wz;}
+ const Wz=buildZone(name);WORLDS[name]=Wz;zonesBuilt++;buildPosts(name);postRefresh();Wz.items.push(petItem());cueRings(Wz);buildWorldDetails(Wz);mergeStatic(Wz);zoneRefresh();if(FC.W===Wz)fcPaint();return Wz;}
 function petItem(){return {id:'pet',dyn:true,get x(){return pets[0].x;},get z(){return pets[0].z;},size:.4,reach:.85,r:1.25,label:()=>`Pet ${mochi.name}`+(starling?' and Starling':''),ok:()=>true,act:()=>{for(const p of pets){p.cheer=1.2;heart(p);}SFX.pet();}};}
 function heart(p){const h=label('♥',{bg:'rgba(255,127,191,.95)',border:'#ffffff',h:.42});h.position.set(p.x,p.y+1.3,p.z);W.scene.add(h);p.hearts.push({h,t:0});}
 function petCheer(){for(const p of pets){p.cheer=1.4;heart(p);}}
@@ -1972,6 +2051,7 @@ function tick(dt){TICKS++;if(busy||LX)return;
  stepProps(W,dt);if(W.gp){stepPress(W,dt);drawScale(W);}stepFootprints(W);stepApollo(W,dt);
  const fNow=inField();if(fNow!==wasInField){wasInField=fNow;setLoc();}}
 function animate(dt,t){
+ animateWorldDetails(W,dt);
  stepRockets(dt);stepPosts(t);
  if(W.focus){const f=W.focus;if(near&&!busy&&near!==dropHeld){const r=(near.size||.35)+.42,pl=1+.07*Math.sin(t*6),gy=near.prop?near.prop.y:0;f.hl.visible=true;f.hl.position.set(near.x,gy+.045,near.z);f.hl.scale.set(r*pl,1,r*pl);
   f.ar.visible=true;f.ar.position.set(near.x,(near.top||2.2)+.12*Math.sin(t*4),near.z);f.hl.material.color.setHex(near.ok()?0x7dffd2:0x9aa3c2);}else f.hl.visible=f.ar.visible=false;}
