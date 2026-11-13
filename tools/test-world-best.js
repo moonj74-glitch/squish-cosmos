@@ -209,9 +209,16 @@ async function step3(b, URL, label, opts) {
   check(`${label}: a lesson whose station is not done offers "Do the experiment" first; tapping it closes the panel and points the arrow at that station`, hb[0] === 'goexp' && hb.includes('read') && hb.includes('check') && !pin.open && pin.pin === 'o2-sky' && /Reading the Night Sky/.test(pin.chip) && Math.hypot(pin.wp.x - pin.B.x, pin.wp.z - pin.B.z) < .1, { hb, pin });
   await E(pg, () => __w.lxOpen('o2-color', 'home')); const hc = await E(pg, () => [...document.querySelectorAll('#lxBox .lxbtns button')].map((b) => b.dataset.lx)); await E(pg, () => __w.lxClose());
   check(`${label}: a cleared lesson opens with reading first (no "Do the experiment")`, hc[0] === 'read' && !hc.includes('goexp'), hc);
+  // ----- the ☰ menu stays usable at a station (the card must not cover it) -----
+  if (opts.isMobile) { await go(pg, 'stars'); await E(pg, () => { const B = __w.BENCH['o2-sky']; __w.teleport(B.x, B.z + 3.2, Math.PI); }); await waitFor(pg, () => document.getElementById('benchCard').classList.contains('on'));
+    await pg.tap('#bMenu'); let ok = true; try { await pg.tap('#bSet', { timeout: 4000 }); } catch (e) { ok = false; } const sv = ok && await waitFor(pg, () => __w.lx && __w.lx.view === 'settings', undefined, 4000);
+    check(`${label}: at a station, ☰ then ⚙ can be tapped (the station card does not cover the menu)`, ok && sv, { ok, sv }); await E(pg, () => __w.lxClose()); }
   // ----- sound -----
   await go(pg, 'outdoor'); await E(pg, () => { __w.teleport(0, 20, Math.PI); window.__st = 0; window.__hp = 0; const a = __w.SFX.step, h = __w.SFX.hop; __w.SFX.step = () => { window.__st++; a(); }; __w.SFX.hop = () => { window.__hp++; h(); }; }); await sleep(300);
+  await E(pg, () => { window.__ft = { lo: 9, hi: -9 }; window.__fti = setInterval(() => { const z = __w.cap.feet[0].position.z; __ft.lo = Math.min(__ft.lo, z); __ft.hi = Math.max(__ft.hi, z); }, 16); });
   await pg.keyboard.down('w'); await sleep(1500); await pg.keyboard.up('w'); const st1 = await E(pg, () => window.__st);
+  const ft = await E(pg, () => { clearInterval(window.__fti); return window.__ft; });
+  check(`${label}: the captain's feet swing while walking`, ft.hi - ft.lo > .2, ft);
   await E(pg, () => __w.rideToggle()); await sleep(500); await pg.keyboard.down('w'); await sleep(1500); await pg.keyboard.up('w'); const hp1 = await E(pg, () => ({ hop: window.__hp, step: window.__st })); await E(pg, () => __w.rideToggle());
   check(`${label}: walking makes footsteps (${st1} in 1.5 s) and riding makes hops instead (${hp1.hop})`, st1 >= 2 && hp1.hop >= 2 && hp1.step === st1, { st1, hp1 });
   if (opts.isMobile) await pg.tap('#bMenu'); await tapSel('#bMus'); const m1 = await E(pg, () => ({ music: __w.SAVE.music, pressed: document.getElementById('bMus').getAttribute('aria-pressed'), first: Object.keys(__w.LEG.music)[0] }));
@@ -221,7 +228,17 @@ async function step3(b, URL, label, opts) {
   await ctx.close();
 }
 
+// Static check: this file keeps many statements on one line, so a `//` comment added in the middle of a line silently
+// switches off the code after it (this happened twice). No `//` comment may be followed by code on the same line.
+function hiddenCode() { const out = [];
+  for (const f of ['index.html', 'benches.js']) fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((l, n) => { const re = /(?<![:'"`\\/])\/\/(?!\/)/g; let m;
+    while ((m = re.exec(l))) { const pre = l.slice(0, m.index); if ((pre.split("'").length - 1) % 2 || (pre.split('"').length - 1) % 2 || (pre.split('`').length - 1) % 2) continue;
+      const rest = l.slice(m.index + 2);   // prose has a space after a semicolon; this file's code does not, and code ends with ');'
+      if (/;[^\s]/.test(rest) || /\);\s*$/.test(rest) || /[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[[^\]]*\])+\s*(?:=(?!=)|\()[^;]*;\s*[A-Za-z_$(]/.test(rest)) out.push(`${f}:${n + 1} ${l.slice(m.index, m.index + 90)}`); break; } });
+  return out; }
+
 (async () => {
+  const hc = hiddenCode(); check('static: no // comment hides code on the same line (index.html, benches.js)', hc.length === 0, hc);
   const srv = await serve(), URL = `http://127.0.0.1:${srv.address().port}/index.html`;
   const b = await chromium.launch({ args: ARGS });
   for (const [label, opts] of [['desktop', { viewport: { width: 1100, height: 720 } }], ['iPhone 13', { ...devices['iPhone 13'] }]]) {

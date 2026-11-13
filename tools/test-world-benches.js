@@ -44,8 +44,8 @@ const go = async (pg, w) => { await pg.evaluate((w) => __w.go(w), w); return wai
     const at = async (id) => { const p = it.find((i) => i.id === id); await pg.evaluate(([x, z]) => __w.teleport(x, z + 1.05, Math.PI), [p.x, p.z]); const ok = await waitFor(pg, (id) => __w.near === id, id, 3000); await settle(pg); return ok; };
     const d0 = await pg.evaluate(() => __w.SAVE.dust);
     await at('bench-o2-shine-test'); await pg.keyboard.press('KeyE'); await sleep(300);
-    const f1 = await pg.evaluate(() => ({ goal: __w.BENCH['o2-shine'].goal, msg: __w.BENCH['o2-shine'].msg, dust: __w.SAVE.dust, toast: document.querySelector('#toast').innerText }));
-    check('desktop: TEST before changing anything fails with a hint, costs nothing, and the goal stays', f1.goal === 0 && /^✗/.test(f1.msg) && f1.dust === d0 && /Not yet/.test(f1.toast), f1);
+    const f1 = await pg.evaluate(() => ({ goal: __w.BENCH['o2-shine'].goal, msg: __w.BENCH['o2-shine'].msg, dust: __w.SAVE.dust, card: document.querySelector('#benchCard').innerText, toast: document.querySelector('#toast').classList.contains('on') ? document.querySelector('#toast').innerText : '' }));
+    check('desktop: TEST before changing anything fails with a hint in the station card (no second message), costs nothing, and the goal stays', f1.goal === 0 && /^✗/.test(f1.msg) && f1.dust === d0 && f1.card.includes(f1.msg) && !/Not yet/.test(f1.toast), f1);
     await at('bench-o2-shine-1'); const pr = await pg.evaluate(() => document.querySelector('#prompt').innerText); await pg.keyboard.press('KeyE'); await sleep(200); await pg.keyboard.press('KeyE'); await sleep(200);
     const st = await pg.evaluate(() => __w.BENCH['o2-shine'].st.slice());
     const card = await pg.evaluate(() => ({ on: document.querySelector('#benchCard').classList.contains('on'), t: document.querySelector('#benchCard').innerText }));

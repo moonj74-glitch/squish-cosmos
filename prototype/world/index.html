@@ -27,11 +27,11 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .chip.btn{min-width:44px;min-height:44px;justify-content:center}
 .chip.btn[aria-pressed=true]{border-color:var(--mint);color:#cbffea}
 .chip .ic{font-size:1.05rem}
-#toast{position:fixed;z-index:6;left:50%;top:calc(104px + var(--sat));transform:translateX(-50%);max-width:min(92vw,460px);background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:10px 14px;font-weight:700;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast{position:fixed;z-index:6;left:0;right:0;margin:0 auto;width:max-content;top:calc(104px + var(--sat));max-width:min(92vw,460px);background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:10px 14px;font-weight:700;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
 #prompt{position:fixed;z-index:5;left:50%;bottom:calc(24px + var(--sab));transform:translateX(-50%);background:var(--panel);border:2px solid var(--mint);border-radius:999px;padding:8px 16px;font-weight:800;display:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #prompt kbd{background:var(--mint);color:#0b2a20;border-radius:6px;padding:1px 7px;margin-right:6px;font:800 .9rem system-ui}
-body.touch #prompt{bottom:calc(150px + var(--sab))}
+body.touch #prompt{bottom:calc(178px + var(--sab))}   /* clear of the Ride button */
 body.touch #prompt kbd{display:none}
 #card{position:fixed;z-index:7;left:50%;bottom:calc(14px + var(--sab));transform:translateX(-50%);width:min(94vw,440px);max-height:min(46vh,420px);overflow:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;display:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #card.on{display:block}
@@ -111,8 +111,8 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
 #perf{position:fixed;z-index:9;pointer-events:none;left:calc(10px + var(--sal));bottom:calc(10px + var(--sab));font:12px ui-monospace,monospace;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:8px;display:none}
 .proto{font-size:.72rem;color:var(--muted);font-weight:700}
 @media (max-width:420px){.chip{padding:5px 9px;font-size:.92rem}.proto{display:none}}
-#bMenu{display:none}#hudMore{display:contents}
-@media (max-width:540px){#bMenu{display:inline-flex}#hudMore{display:none;position:absolute;top:calc(100% + 6px);right:0;flex-direction:column;align-items:flex-end;gap:6px}#hudR.open #hudMore{display:flex}#hudMore .chip::after{content:attr(data-n);margin-left:6px;font-size:.8rem}#loc{display:block;max-width:calc(100vw - 196px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.touch #benchCard,#benchCard{top:calc(102px + var(--sat));font-size:13px;padding:6px 8px}#benchCard .m{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}#benchCard .bc button{font-size:12.5px;padding:3px 8px}#benchCard .bc .l{flex:0 0 44px}}
+#bMenu{display:none}#hudMore{display:contents}#hudR.open{z-index:8}   /* the open ☰ menu sits above the station card and messages */
+@media (max-width:540px){#bMenu{display:inline-flex}#hudMore{display:none;position:absolute;top:calc(100% + 6px);right:0;flex-direction:column;align-items:flex-end;gap:6px}#hudR.open #hudMore{display:flex}#hudMore .chip{background:rgba(27,18,64,.97)}#hudMore .chip::after{content:attr(data-n);margin-left:6px;font-size:.8rem}#loc{display:block;max-width:calc(100vw - 196px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.touch #benchCard,#benchCard{top:calc(102px + var(--sat));font-size:13px;padding:6px 8px}#benchCard .m{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}#benchCard .bc button{font-size:12.5px;padding:3px 8px}#benchCard .bc .l{flex:0 0 44px}}
 </style>
 </head>
 <body>
@@ -153,9 +153,9 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
  <h2>How to play</h2>
  <p><b>Explore:</b> follow the ring path around the main map. Each of the eight orbits has its own numbered entrance. The Star Nursery and Moon rocket are nearby too.</p>
  <b>iPhone / iPad</b>
- <ul><li>Left thumb: drag anywhere on the left side to walk.</li><li><b>RIDE</b> to ride your pet: it is faster. Tap a pet to squish it.</li><li>Right thumb: drag on the right side to turn the camera. Pinch with two fingers to zoom.</li><li><b>JUMP</b> to jump (hold for a higher jump). <b>USE</b> works when a green prompt shows.</li><li>🎥 switches between the high camera and the close camera behind you.</li></ul>
+ <ul><li>Left thumb: drag anywhere on the left side to walk.</li><li><b>RIDE</b> to ride your pet: it is faster. Tap a pet to squish it.</li><li>Right thumb: drag on the right side to turn the camera. Pinch with two fingers to zoom.</li><li><b>JUMP</b> to jump (hold for a higher jump). <b>USE</b> works when a green prompt shows.</li><li>The gold arrow at the top always shows your next step. Tap it for a hint.</li><li>At an experiment station, use the buttons on the card that appears, then <b>TEST</b>.</li><li>☰ opens the camera view (Follow, Close or High), sound, music, settings and help.</li></ul>
  <b>Keyboard</b>
- <ul><li>W A S D or arrow keys: walk. Space: jump.</li><li>E or Enter: use. C: switch camera. R: ride your pet. Click a pet to squish it.</li><li>Mouse drag, or the , and . keys: turn the camera. Mouse wheel, or - and =: zoom.</li><li>L or 📘: the Learning Atlas (all 55 lessons). Esc closes it.</li><li>H: this help.</li></ul>
+ <ul><li>W A S D or arrow keys: walk. Space: jump.</li><li>E or Enter: use. C: change the camera view (Follow, Close or High). R: ride your pet. Click a pet to squish it.</li><li>The gold arrow at the top always shows your next step. At an experiment station, click the buttons on its card, then TEST.</li><li>Mouse drag, or the , and . keys: turn the camera. Mouse wheel, or - and =: zoom.</li><li>L or 📘: the Learning Atlas (all 55 lessons). B or 🐾: the Pet Book. Esc closes them.</li><li>H: this help.</li></ul>
  <p><b>Lessons:</b> a 📘 post stands next to some experiments. Walk up and USE it to read the lesson, try a quick check or test out. All optional: nothing is lost by a wrong answer.</p>
  <p class="proto">This is a separate test of a 3D world. It doesn't touch your Squish Cosmos saves, pets or progress.</p>
  <button class="act" id="bHelpClose">Let's go</button>
@@ -191,7 +191,7 @@ if(TOUCH)document.body.classList.add('touch');
 const SKEY='sqcw1.proto';
 let SAVE={dust:0,stars:{},hatched:false,starlingColor:null,sound:true,cam:CAM0,camV:2,moon:{got:[],drops:0,rocks:[],clues:[]},learn:{},xq:{},att:[],bench:{},pets:[],cr:{},nu:1,active:null,free:{solar:1},beaten:[],lum:[],grad:null,music:null,q:{},el:{H:0},elSeen:{},recipes:[],stats:{},fits:{},arSet:{}};
 if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKEY)||'null');if(r&&typeof r==='object'){
- SAVE.dust=Math.max(0,Math.min(1e6,+r.dust||0));SAVE.hatched=!!r.hatched;SAVE.sound=r.sound!==false;SAVE.cam=r.cam==='close'?'close':r.camV===2&&(r.cam==='high'||r.cam==='adv')?r.cam:CAM0; // camera view (WORLDv6; older saves have none and start High)
+ SAVE.dust=Math.max(0,Math.min(1e6,+r.dust||0));SAVE.hatched=!!r.hatched;SAVE.sound=r.sound!==false;SAVE.cam=r.cam==='close'?'close':r.camV===2&&(r.cam==='high'||r.cam==='adv')?r.cam:CAM0; // camera view: Close is kept; a save from before the Follow view (no camV) gets the default
  if(typeof r.starlingColor==='string'&&/^#[0-9a-f]{6}$/i.test(r.starlingColor))SAVE.starlingColor=r.starlingColor;
  if(r.stars&&typeof r.stars==='object')for(const k of ['bd','rd','sun','white','blue'])if(r.stars[k])SAVE.stars[k]=Math.min(9999,+r.stars[k]||0);
  // Moon Base progress (added in WORLDv2; older prototype saves simply don't have it)
@@ -725,7 +725,8 @@ $('#card').addEventListener('click',e=>{if(e.target.closest('[data-c=close]'))hi
 /* ---------- toast and hints ---------- */
 // a hint that never covers another message: it waits until nothing else is showing (and gives up after a while)
 function softToast(t,ms,done,tries=0){setTimeout(()=>{if($('#toast').classList.contains('on')||LX||busy){if(tries<12)softToast(t,ms,done,tries+1);return;}toast(t,ms);if(done)done();},tries?2500:3000);}
-let toastTimer=0;function toast(t,ms=3800){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),ms);}
+let toastTimer=0;function toastPlace(){const bc=$('#benchCard');$('#toast').style.top=bc.classList.contains('on')?Math.round(bc.getBoundingClientRect().bottom+8)+'px':'';}   // a message sits under the station card, never behind it
+function toast(t,ms=3800){const el=$('#toast');el.textContent=t;toastPlace();el.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),ms);}
 let hintOn=false;function hint(on){hintOn=on;}
 
 /* ---------- Moon Base: a low-gravity playground and the Lunar Drop Tower ---------- */
@@ -1312,25 +1313,25 @@ function benchView(B){const D=B.D,v=D.view(B.st,B.R,B)||['',''],c=B.cx;c.fillSty
 let cardBench=null;
 // BEST step 3: the card also carries the bench's controls, so you stand at the station and work it from the screen
 // (one button per dial, then TEST). The pegs on the bench still work with USE.
-function benchCardShow(B){const el=$('#benchCard');if(!B){el.classList.remove('on');cardBench=null;return;}const D=B.D;const v=B.lines||['',''];
+function benchCardShow(B){const el=$('#benchCard');if(!B){el.classList.remove('on');cardBench=null;toastPlace();return;}const D=B.D;const v=B.lines||['',''];
  const had=cardBench===B.id&&el.contains(document.activeElement)?document.activeElement.dataset.bc:null;cardBench=B.id;const done=B.goal>=D.goals.length;
  el.innerHTML=`<div class="bh"><b>🧪 ${esc(D.name)}</b> <span class="g">${done?'· all goals done ✓':`· Goal ${B.goal+1} of ${D.goals.length}`}</span></div>${done?'':`<div class="ask">${esc(D.goals[B.goal].ask)}</div>`}
- <div class="rd">${esc(v[0])}${v[1]?`<br><span class="m">${esc(v[1])}</span>`:''}</div>${B.msg?`<div class="${B.msg[0]==='✓'?'ok':'no'}">${esc(B.msg)}</div>`:''}
+ <div class="rd">${esc(v[0])}${v[1]?`<br><span class="m">${esc(v[1])}</span>`:''}</div>${B.msg?`<div class="${B.msg[0]==='✓'?'ok':'no'}">${esc(B.msg)}${B.plus&&B.msg[0]==='✓'?' <b>+5 ✦</b>':''}</div>`:''}
  <div class="bc">${D.ctrls.map((c,i)=>`<button data-bc="${i}">${c.v?`${esc(c.n)}: <b>${esc(String(c.v[B.st[i]]))}</b>`:esc(c.label?c.label(B):c.n)}</button>`).join('')}<button data-bc="test" class="t">${done?'↻ TEST again':'TEST'}</button><button data-bc="lesson" class="l" aria-label="Open this station's lesson">📘</button></div>`;
- el.classList.add('on');if(had!=null){const f=el.querySelector(`[data-bc="${had}"]`);if(f)f.focus({preventScroll:true});}}
+ el.classList.add('on');toastPlace();if(had!=null){const f=el.querySelector(`[data-bc="${had}"]`);if(f)f.focus({preventScroll:true});}}
 $('#benchCard').addEventListener('click',e=>{const b=e.target.closest('[data-bc]'),B=cardBench&&BENCH[cardBench];if(!b||!B||LX||busy)return;audio();const k=b.dataset.bc;
  if(k==='test')benchTest(B,true);else if(k==='lesson')lxOpen(B.id,'home');else benchCtrl(B,+k);});
 // the bench the captain is standing at (within about 4.5 m of its front), if any
 function benchNear(){let best=null,bd=4.6;for(const id in BENCH){const B=BENCH[id];if(B.W!==W)continue;const d=Math.hypot(P.x-B.x,P.z-(B.z+1.4));if(d<bd){bd=d;best=B;}}return best;}
-function benchCtrl(B,i){const c=B.D.ctrls[i];B.msg='';if(c.v)B.st[i]=(B.st[i]+1)%c.v.length;else if(c.act)c.act(B);SFX.lever();
+function benchCtrl(B,i){const c=B.D.ctrls[i];B.msg='';B.plus=0;if(c.v)B.st[i]=(B.st[i]+1)%c.v.length;else if(c.act)c.act(B);SFX.lever();
  const k=B.knobs[i];if(k){k.rotation.y+=PI/3;k.position.y=1.42;setTimeout(()=>{k.position.y=1.5;},140);}benchView(B);learnAct('bench-'+B.id);}
 function benchTest(B,ui){const D=B.D;learnAct('bench-'+B.id);B.flash=.4;B.tries++;
  if(B.goal>=D.goals.length){B.msg='✓ '+(D.done||'Done');benchView(B);toast(D.done||'All goals done.',5000);return true;}
  const G=D.goals[B.goal];if(G.ok(B.st,B)){B.msg='✓ '+(G.yes||'Yes!');B.goal++;const first=(SAVE.bench[B.id]||0)<B.goal;if(first){SAVE.bench[B.id]=B.goal;SAVE.dust+=5;$('#dust').textContent=SAVE.dust;persist();}
-  SFX.crystal();toast('✓ '+(G.yes||'Goal done!')+(first?' +5 ✦':''),5600);if(B.goal>=D.goals.length){SFX.coin();setTimeout(()=>toast('🧪 '+D.name+': all goals done! '+(D.done||''),6000),2600);zoneRefresh();guideNow();
+  SFX.crystal();B.plus=first?1:0;if(cardBench!==B.id)toast('✓ '+(G.yes||'Goal done!')+(first?' +5 ✦':''),5600);if(B.goal>=D.goals.length){SFX.coin();setTimeout(()=>toast('🧪 '+D.name+': all goals done! '+(D.done||''),6000),2600);zoneRefresh();guideNow();
    if(ui&&first&&!learnClear(B.id))setTimeout(()=>{if(!LX&&!busy&&!arenaOn())lxOpen(B.id,'home');},3400);}   /* played by hand: the lesson opens on what you found, with the quick check first */
   benchView(B);return true;}
- B.msg='✗ '+(G.hint?G.hint(B.st,B):'Not yet. Change a dial and test again.');SFX.fizzle();toast('Not yet: '+B.msg.slice(2),6200);benchView(B);return false;}
+ B.msg='✗ '+(G.hint?G.hint(B.st,B):'Not yet. Change a dial and test again.');SFX.fizzle();if(cardBench!==B.id)toast('Not yet: '+B.msg.slice(2),6200);benchView(B);return false;}
 /* ---------- BEST step 3: each orbit is its own place ----------
    A sky that glows in the orbit's colour at the horizon, a lighter patterned floor, crystals around the edge and one big
    landmark in the distance that says what the orbit is about. Scenery only: no collisions, no lesson text. */
@@ -2012,7 +2013,7 @@ function buildHome(){const W=newWorld('home'),s=W.scene;sky(W,0x241440,0x3a2466,
  W.homePets=[];W.homeSig=null;W.homeG=null;return W;}
 function homeList(){const rank=k=>LEG.tiers.indexOf(k);return Object.keys(SAVE.cr).filter(id=>CRE[id]&&(SAVE.cr[id].n||0)>0).sort((a,b)=>rank(CRE[b].rar)-rank(CRE[a].rar)||CRE[a].name.localeCompare(CRE[b].name)).slice(0,HOME_MAX);}
 function homeRefresh(W){const ids=homeList(),sig=ids.map(id=>id+(SAVE.cr[id].s?'*':'')).join();if(sig===W.homeSig)return;W.homeSig=sig;
- if(W.homeG){W.scene.remove(W.homeG);freeObj(W.homeG);W.homeG.traverse(o=>{const k=LABELS.indexOf(o);if(k>=0)LABELS.splice(k,1);});}
+ if(W.homeG){W.scene.remove(W.homeG);freeObj(W.homeG);W.homeG.traverse(o=>{const k=LABELS.indexOf(o);if(k>=0){LABELS.splice(k,1);if(o.material.map)o.material.map.dispose();}});}
  W.homePets.forEach(h=>h.hearts.forEach(heartGone));W.homePets=[];W.items=W.items.filter(i=>!/^homepet-/.test(i.id));W.circles=W.circles.filter(c=>!c.home);
  const g=W.homeG=new T.Group();W.scene.add(g);
  if(!ids.length){const e=label('No creatures yet. Hatch an egg and it will live here!',{h:.5,border:'#ffd76a'});e.position.set(0,2.4,0);g.add(e);return;}
@@ -2179,7 +2180,7 @@ holdBtn($('#bUse'),()=>{usePressed=true;});
 $('#bCam').addEventListener('click',()=>{audio();camNext();});
 $('#bRide').addEventListener('click',()=>{audio();rideToggle();});
 // BEST: one tap turns the original music on or off (Settings still chooses the piece)
-function musUI(){$('#bMus').setAttribute('aria-pressed',SAVE.music?'true':'false');$('#bMus').style.opacity=SAVE.music?1:.55;}
+function musUI(){$('#bMus').setAttribute('aria-pressed',SAVE.music?'true':'false');$('#bMus').style.filter=SAVE.music?'':'grayscale(1) brightness(.75)';}
 $('#bMus').addEventListener('click',()=>{audio();const ks=Object.keys(LEG.music||{});const cur=SAVE.music;if(cur)MUS.last=cur;musicSet(cur?'':(MUS.last||ks[0]||''));if(SAVE.music&&!SAVE.sound)toast('Sound is off (🔇). Turn it on to hear the music.',3500);else if(SAVE.music)toast('🎵 '+LEG.music[SAVE.music].name,2500);});
 // after a click on Ride, Camera or Sound the keyboard goes back to the game, so Space jumps instead of pressing that button again
 for(const id of ['#bRide','#bCam','#bSnd','#bMus'])$(id).addEventListener('click',()=>{if(!LX)canvas.focus({preventScroll:true});});
@@ -2245,7 +2246,8 @@ function animate(dt,t){
  // captain
  const spd=Math.hypot(P.vx,P.vz);P.walk+=dt*spd*2.1;cap.g.position.set(P.x,P.y+(RIDE?RIDE_Y:0),P.z);cap.g.rotation.y=P.f;
  const sw=P.ground&&!RIDE?Math.sin(P.walk)*clamp(spd/4,0,1):0;
- { const ph=Math.sin(RIDE?RIDE.hop:P.walk)>=0;if(P.ground&&spd>1.2&&ph!==P.stepPh){if(RIDE)SFX.hop();else SFX.step();}P.stepPh=ph; }   // BEST: a soft footstep on each stride, a low hop when ridingcap.feet[0].position.z=.04+sw*.22;cap.feet[1].position.z=.04-sw*.22;cap.feet[0].position.y=.12+Math.max(0,sw)*.1;cap.feet[1].position.y=.12+Math.max(0,-sw)*.1;
+ { const ph=Math.sin(RIDE?RIDE.hop:P.walk)>=0;if(P.ground&&spd>1.2&&ph!==P.stepPh){if(RIDE)SFX.hop();else SFX.step();}P.stepPh=ph; }   /* BEST: a soft footstep on each stride, a low hop when riding */
+ cap.feet[0].position.z=.04+sw*.22;cap.feet[1].position.z=.04-sw*.22;cap.feet[0].position.y=.12+Math.max(0,sw)*.1;cap.feet[1].position.y=.12+Math.max(0,-sw)*.1;
  cap.arms[0].position.z=.05-sw*.18;cap.arms[1].position.z=.05+sw*.18;cap.body.position.y=P.ground&&!RIDE?Math.abs(Math.sin(P.walk))*.06*clamp(spd/4,0,1):0;
  if(P.land>0){P.land-=dt;cap.body.scale.set(1.15,.82,1.15);}else{cap.body.scale.x=lerp(cap.body.scale.x,1,dt*12);cap.body.scale.y=lerp(cap.body.scale.y,1,dt*12);cap.body.scale.z=lerp(cap.body.scale.z,1,dt*12);}
  if(!P.ground){cap.body.rotation.x=lerp(cap.body.rotation.x,P.vy>0?-.12:.1,dt*8);}else cap.body.rotation.x=lerp(cap.body.rotation.x,spd>.5?.08:0,dt*8);
@@ -2293,7 +2295,7 @@ if(!TEST)setTimeout(()=>toast(TOUCH?'Drag on the left to walk, on the right to l
 canvas.focus({preventScroll:true});
 
 /* ---------- test hook (only with #wtest in the address) ---------- */
-if(TEST)window.__w={SFX,BDEF,benchNear,benchTest,get guidePin(){return GUIDE_PIN;},persist,get ride(){return RIDE;},rideToggle,squishPet,tapWorld,homeList,get rideY(){return RIDE_Y;},MAXSPD,RIDE_SPD,guideStep,guideWaypoint,get guide(){return GUIDE;},guideNow,qualityStep,deviceReport,camNext,get quality(){return quality;},get draws(){return DRAWS;},get labels(){return LABELS.length;},get ctxLost(){return ctxLost;},renderer,get camera(){return camera;},get hubNext(){return HUBNEXT.o;},ARCH,LUMC,nextOrbit,zoneRefresh,get ART(){return ART;},artLoad,speakParts,P,cam,pets,SAVE,WORLDS,ZONE_NAMES,get zonesBuilt(){return zonesBuilt;},ensureWorld,buildAllZones(){for(const z of ZONE_NAMES)ensureWorld(z);return Object.keys(WORLDS).length;},get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
+if(TEST)window.__w={cap,SFX,BDEF,benchNear,benchTest,get guidePin(){return GUIDE_PIN;},persist,get ride(){return RIDE;},rideToggle,squishPet,tapWorld,homeList,get rideY(){return RIDE_Y;},MAXSPD,RIDE_SPD,guideStep,guideWaypoint,get guide(){return GUIDE;},guideNow,qualityStep,deviceReport,camNext,get quality(){return quality;},get draws(){return DRAWS;},get labels(){return LABELS.length;},get ctxLost(){return ctxLost;},renderer,get camera(){return camera;},get hubNext(){return HUBNEXT.o;},ARCH,LUMC,nextOrbit,zoneRefresh,get ART(){return ART;},artLoad,speakParts,P,cam,pets,SAVE,WORLDS,ZONE_NAMES,get zonesBuilt(){return zonesBuilt;},ensureWorld,buildAllZones(){for(const z of ZONE_NAMES)ensureWorld(z);return Object.keys(WORLDS).length;},get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
  teleport(x,z,f){P.x=x;P.z=z;P.vx=P.vz=0;P.y=groundAt(W,x,z,99);if(f!=null)P.f=f;cam.yaw=P.f+PI;cam.tx=x;cam.tz=z;pets.forEach((p,i)=>{p.x=x+(i?-1:1);p.z=z+1;p.follow=false;});near=pickNear();},
  setMode,perf(){const i=renderer.info.render;return {fps:+PF.fps.toFixed(1),avgMs:+PF.avg.toFixed(2),calls:i.calls,triangles:i.triangles,ratio:renderer.getPixelRatio(),frames};},
  camDist(){return Math.hypot(camera.position.x-cam.tx,camera.position.y-cam.ty,camera.position.z-cam.tz);},camPos(){return camera.position.toArray();},
