@@ -67,8 +67,15 @@ const lxText = (pg) => pg.evaluate(() => document.querySelector('#lxBox').innerT
       const ov = []; for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i], c = rs[j]; if (a.l < c.r - 1 && c.l < a.r - 1 && a.t < c.b - 1 && c.t < a.b - 1) ov.push(a.id + '/' + c.id); }
       return { ov, out: rs.filter((r) => r.l < 0 || r.r > innerWidth).map((r) => r.id), small: rs.filter((r) => /^b/.test(r.id) && r.h < 40).map((r) => r.id) }; });
     await pg.screenshot({ path: path.join(SHOTS, 'v6-iphone-hud.png') });
-    check('iPhone: the top bar\'s buttons (🐾 📘 🎥 🔊 ⚙ ?) all fit on screen without overlapping', !hud.ov.length && !hud.out.length, hud);
-    await pg.tap('#bSet'); await waitFor(pg, () => __w.lx && __w.lx.view === 'settings');
+    check('iPhone: the top bar\'s buttons (🐾 📘 ☰) all fit on screen without overlapping', !hud.ov.length && !hud.out.length, hud);
+    // the ☰ menu: closed it hides camera, sound, settings and help; open it shows all four, on screen, 44 px or taller
+    const m0 = await pg.evaluate(() => ['#bCam', '#bSnd', '#bSet', '#bHelp'].filter((s) => document.querySelector(s).offsetParent).length);
+    await pg.tap('#bMenu'); await sleep(150);
+    const m1 = await pg.evaluate(() => ['#bCam', '#bSnd', '#bSet', '#bHelp'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.width > 0 && r.height >= 43.5 && r.left >= 0 && r.right <= innerWidth + 1; }));
+    await pg.touchscreen.tap(60, 500); await sleep(150);
+    const m2 = await pg.evaluate(() => document.getElementById('hudR').classList.contains('open'));
+    check('iPhone: ☰ opens the camera, sound, settings and help buttons (44 px, on screen); a tap elsewhere closes it', m0 === 0 && m1.every(Boolean) && m2 === false, { m0, m1, m2 });
+    await pg.tap('#bMenu'); await pg.tap('#bSet'); await waitFor(pg, () => __w.lx && __w.lx.view === 'settings');
     const lay = await pg.evaluate(() => { const bx = document.querySelector('#lxBox').getBoundingClientRect(); return { inside: bx.left >= 0 && bx.right <= innerWidth && bx.bottom <= innerHeight, hs: document.querySelector('#lxBox').scrollWidth > document.querySelector('#lxBox').clientWidth + 1, small: [...document.querySelectorAll('#lxBox button')].filter((x) => x.offsetParent && x.getBoundingClientRect().height < 44).length, fs: getComputedStyle(document.querySelector('#pasteCode')).fontSize }; });
     check('iPhone: the settings panel fits, no sideways scroll, 44 px buttons, 16 px code box (no zoom on focus)', lay.inside && !lay.hs && !lay.small && lay.fs === '16px', lay);
     check('iPhone: no page errors', errs.length === 0, errs); await ctx.close();

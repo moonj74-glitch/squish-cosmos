@@ -71,7 +71,7 @@ const fits = (pg, sel) => pg.evaluate((s) => { const e = document.querySelector(
     await pg.screenshot({ path: path.join(SHOTS, `v7-iphone-${z}.png`) }); zr.push({ z, id, c, t, st, msg: r.msg.slice(0, 2), card: r.card && cf }); }
   check('iPhone: in all seven bench zones a dial and TEST work by tap, with the bench card on screen', zr.every((r) => r.c && r.t && r.msg.length && r.card), zr);
   // Save Code by tap, then offline reopen
-  await pg.tap('#bSet'); await waitFor(pg, () => __w.lx && __w.lx.view === 'settings'); await pg.tap('#lxBox [data-lx=mkcode]'); const code = await pg.evaluate(() => document.querySelector('#lxBox textarea.code[readonly]').value);
+  await pg.tap('#bMenu'); await pg.tap('#bSet'); await waitFor(pg, () => __w.lx && __w.lx.view === 'settings'); await pg.tap('#lxBox [data-lx=mkcode]'); const code = await pg.evaluate(() => document.querySelector('#lxBox textarea.code[readonly]').value);
   await pg.tap('#lxBox .x'); check('iPhone: ⚙ makes a Save Code by tap', /^SQW1:/.test(code));
   const ctl = await waitFor(pg, () => !!navigator.serviceWorker && !!navigator.serviceWorker.controller, undefined, 15000) || (await pg.reload(), await ready(pg), await waitFor(pg, () => !!navigator.serviceWorker.controller, undefined, 15000));
   await ctx.setOffline(true); await pg.reload(); const off = await ready(pg); const offOk = off && (await pg.evaluate(() => __w.SAVE.beaten.join() === '1' && __w.SAVE.pets.length === 1));
@@ -80,7 +80,7 @@ const fits = (pg, sel) => pg.evaluate((s) => { const e = document.querySelector(
   check('iPhone journey: no page errors', errs.length === 0, errs); await ctx.close();
   { // the code restores on a second phone
     const c2 = await b.newContext({ ...devices['iPhone 13'] }); const p2 = await c2.newPage(); const e2 = []; p2.on('pageerror', (e) => e2.push(e.message)); await p2.goto(URL + '#wtest'); await ready(p2);
-    await p2.tap('#bSet'); await waitFor(p2, () => __w.lx && __w.lx.view === 'settings'); await p2.fill('#pasteCode', code); await p2.tap('#lxBox [data-lx=chkcode]'); await p2.tap('#lxBox [data-lx=restore]'); await sleep(900); await ready(p2);
+    await p2.tap('#bMenu'); await p2.tap('#bSet'); await waitFor(p2, () => __w.lx && __w.lx.view === 'settings'); await p2.fill('#pasteCode', code); await p2.tap('#lxBox [data-lx=chkcode]'); await p2.tap('#lxBox [data-lx=restore]'); await sleep(900); await ready(p2);
     const r = await p2.evaluate(() => ({ beaten: __w.SAVE.beaten, pets: __w.SAVE.pets.length, bench: Object.keys(__w.SAVE.bench).length }));
     check('second iPhone: pasting the Save Code restores the journey (boss, pet)', r.beaten.join() === '1' && r.pets === 1, r);
     check('second iPhone: no page errors', e2.length === 0, e2); await c2.close();

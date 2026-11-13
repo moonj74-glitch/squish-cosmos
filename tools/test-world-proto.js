@@ -543,8 +543,8 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     await pg.goto(URL); await waitFor(pg, () => window.__w && __w.ticks > 3, undefined, 20000);
     const cdp = await ctx.newCDPSession(pg);
     const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p) => ({ x: p[0], y: p[1], id: p[2] })) });
-    const ui = await pg.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return { touch: document.body.classList.contains('touch'), jump: r('#bJump'), use: r('#bUse'), cam: r('#bCam'), vw: innerWidth, vh: innerHeight }; });
-    check('iPhone: touch controls show (joystick area, JUMP, USE), all at least 44 px', ui.touch && ui.jump.width >= 44 && ui.use.width >= 44 && ui.cam.height >= 44, { jump: ui.jump.width, use: ui.use.width, cam: ui.cam.height });
+    const ui = await pg.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return { touch: document.body.classList.contains('touch'), jump: r('#bJump'), use: r('#bUse'), cam: r('#bMenu'), vw: innerWidth, vh: innerHeight }; });
+    check('iPhone: touch controls show (joystick area, JUMP, USE, the ☰ menu), all at least 44 px', ui.touch && ui.jump.width >= 44 && ui.use.width >= 44 && ui.cam.height >= 44, { jump: ui.jump.width, use: ui.use.width, cam: ui.cam.height });
     await pg.screenshot({ path: path.join(SHOTS, 'iphone13-outdoor.png') });
     // joystick: left thumb drags up; at the same time the right thumb drags to turn the camera
     const z0 = await pg.evaluate(() => __w.P.z), y0 = await pg.evaluate(() => __w.cam.yaw);
@@ -569,12 +569,12 @@ async function walkUntil(pg, key, fn, ms = 15000) { await pg.keyboard.down(key);
     await touch('touchStart', [[jc[0], jc[1], 5]]); let jy = 0; for (let i = 0; i < 6; i++) { await sleep(60); jy = Math.max(jy, await pg.evaluate(() => __w.P.y)); } await touch('touchEnd', []);
     check('iPhone: the JUMP button jumps', jy > .6, jy);
     // camera button
-    await pg.tap('#bCam'); await sleep(1600);
+    await pg.tap('#bMenu'); await pg.tap('#bCam'); await sleep(1600);   // on a phone the camera button is inside the ☰ menu
     check('iPhone: tapping 🎥 switches to the Close camera', (await pg.evaluate(() => __w.cam.mode)) === 'close');
     await pg.screenshot({ path: path.join(SHOTS, 'iphone13-outdoor-close.png') });
     perfLog.push(['iPhone 13 outdoor close', await pg.evaluate(() => __w.perf())]);
     // walk in with the joystick, then USE a tap
-    await pg.tap('#bCam'); await pg.evaluate(() => { __w.cam.zoom = 1; __w.teleport(0, -9, Math.PI); }); await sleep(300);
+    if (!(await pg.isVisible('#bCam'))) await pg.tap('#bMenu'); await pg.tap('#bCam'); await pg.evaluate(() => { document.getElementById('hudR').classList.remove('open'); __w.cam.zoom = 1; __w.teleport(0, -9, Math.PI); }); await sleep(300);
     await touch('touchStart', [[80, 640, 6]]); await touch('touchMove', [[80, 585, 6]]);
     const entered = await waitFor(pg, () => __w.world === 'nursery', undefined, 15000); await touch('touchEnd', []); await sleep(900);
     check('iPhone: walking with the joystick through the doorway enters the Nursery', entered);
