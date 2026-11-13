@@ -63,7 +63,8 @@ body.touch #tc{display:block}
 .tbtn.down{transform:scale(.92);background:rgba(255,255,255,.25)}
 #help{position:fixed;z-index:9;inset:0;background:rgba(10,6,30,.75);display:none;place-items:center;padding:20px}
 #help.on{display:grid}
-#benchCard{position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:calc(58px + var(--sat));width:min(92vw,460px);background:rgba(27,18,64,.9);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-size:14px;line-height:1.35;display:none;pointer-events:none}
+#benchCard{position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:calc(58px + var(--sat));width:min(94vw,480px);background:rgba(27,18,64,.93);border:2px solid var(--line);border-radius:14px;padding:8px 10px;font-size:14px;line-height:1.35;display:none}
+#benchCard .ask{font-weight:800;margin:2px 0}#benchCard .rd{margin:2px 0}#benchCard .bc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#benchCard .bc button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.08);color:inherit;font-size:13.5px;font-weight:700;padding:4px 10px;flex:1 1 auto}#benchCard .bc button b{color:#ffe6a8}#benchCard .bc .t{background:#ff4d6d;border-color:#ff8aa0;color:#fff;font-weight:900;flex:1 1 90px;font-size:15px}#benchCard .bc .l{flex:0 0 46px}
 #benchCard.on{display:block}#benchCard b{color:var(--gold)}#benchCard .g{color:var(--muted);font-weight:700}#benchCard .m{color:#ffe6a8}#benchCard .ok{color:var(--mint);font-weight:800}#benchCard .no{color:#ff9cc5;font-weight:800}
 body.touch #benchCard{top:calc(96px + var(--sat))}
 #lx{position:fixed;z-index:9;inset:0;background:rgba(10,6,30,.78);display:none;place-items:center;padding:calc(10px + var(--sat)) calc(10px + var(--sar)) calc(10px + var(--sab)) calc(10px + var(--sal))}#lx.on{display:grid}
@@ -82,7 +83,8 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
 #lx .eggstage{display:grid;place-items:center;margin:8px auto;width:190px;height:190px;border:0;border-radius:50%;background:radial-gradient(circle,var(--gc) 0%,transparent 65%);color:inherit;position:relative}#lx .eggstage svg{width:150px;height:150px}
 #lx .eggstage.hl1{animation:wob .5s ease-in-out 2}#lx .eggstage.hl2{animation:wob .3s ease-in-out infinite;filter:drop-shadow(0 0 16px var(--gc))}#lx .eggstage.rainbow{filter:drop-shadow(0 0 16px #ff7ad9) hue-rotate(40deg)}@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 #lx .eggstage.charge{animation:wob .12s linear infinite}#lx .eggstage .rays{position:absolute;inset:-20px;border-radius:50%;background:repeating-conic-gradient(var(--gc) 0 10deg,transparent 10deg 30deg);opacity:.55;animation:spin 1.2s linear infinite;z-index:-1}@keyframes spin{to{transform:rotate(360deg)}}
-#lx .fitgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}#lx .fitcard{display:grid;gap:4px;justify-items:center;text-align:center;padding:8px;border:2px solid var(--line);border-radius:12px}#lx .fitcard.on{border-color:var(--mint)}#lx .fitcard .sq{width:80px;height:80px}#lx .tabs{display:flex;gap:6px;margin:0 34px 8px 0;flex-wrap:wrap}#lx .tabs button{min-height:44px;border-radius:999px;border:2px solid var(--line);background:transparent;color:inherit;font-weight:800;padding:4px 12px}#lx .tabs button.on{border-color:var(--mint);background:rgba(69,214,166,.15)}
+#lx .fitgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}#lx .fitcard{display:grid;gap:4px;justify-items:center;text-align:center;padding:8px;border:2px solid var(--line);border-radius:12px}#lx .fitcard.on{border-color:var(--mint)}#lx .fitcard .sq{width:80px;height:80px}#lx .found{background:rgba(69,214,166,.1);border:2px solid var(--mint);border-radius:12px;padding:8px 12px;margin:8px 0}#lx .found ul{margin:6px 0 0;padding-left:18px}#lx .found li{margin:3px 0}
+#lx .tabs{display:flex;gap:6px;margin:0 34px 8px 0;flex-wrap:wrap}#lx .tabs button{min-height:44px;border-radius:999px;border:2px solid var(--line);background:transparent;color:inherit;font-weight:800;padding:4px 12px}#lx .tabs button.on{border-color:var(--mint);background:rgba(69,214,166,.15)}
 @media (max-width:540px){#lx .tabs{gap:5px}#lx .tabs button{font-size:13px;padding:3px 9px}}
 .lumgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:10px 0}
 .lumtile{display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.06);border:2px solid #ffd76a;border-radius:14px;padding:8px 4px;color:inherit;font-weight:800;font-size:12px;line-height:1.2;min-height:44px;cursor:pointer}
@@ -110,7 +112,7 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
 .proto{font-size:.72rem;color:var(--muted);font-weight:700}
 @media (max-width:420px){.chip{padding:5px 9px;font-size:.92rem}.proto{display:none}}
 #bMenu{display:none}#hudMore{display:contents}
-@media (max-width:540px){#bMenu{display:inline-flex}#hudMore{display:none;position:absolute;top:calc(100% + 6px);right:0;flex-direction:column;align-items:flex-end;gap:6px}#hudR.open #hudMore{display:flex}#hudMore .chip::after{content:attr(data-n);margin-left:6px;font-size:.8rem}#loc{display:block;max-width:calc(100vw - 196px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.touch #benchCard,#benchCard{top:calc(118px + var(--sat))}}
+@media (max-width:540px){#bMenu{display:inline-flex}#hudMore{display:none;position:absolute;top:calc(100% + 6px);right:0;flex-direction:column;align-items:flex-end;gap:6px}#hudR.open #hudMore{display:flex}#hudMore .chip::after{content:attr(data-n);margin-left:6px;font-size:.8rem}#loc{display:block;max-width:calc(100vw - 196px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.touch #benchCard,#benchCard{top:calc(102px + var(--sat));font-size:13px;padding:6px 8px}#benchCard .m{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}#benchCard .bc button{font-size:12.5px;padding:3px 8px}#benchCard .bc .l{flex:0 0 44px}}
 </style>
 </head>
 <body>
@@ -128,6 +130,7 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
  <div id="hudMore">
  <button class="chip btn" id="bCam" aria-pressed="false" title="Camera view: Follow, Close or High (C)"><span class="ic">🎥</span><span id="camLbl">Follow</span></button>
  <button class="chip btn" id="bSnd" aria-pressed="true" title="Sound" data-n="Sound">🔊</button>
+ <button class="chip btn" id="bMus" aria-pressed="false" title="Music on or off" data-n="Music">🎵</button>
  <button class="chip btn" id="bSet" title="Settings: music, Save Code, device report" aria-label="Settings" data-n="Settings">⚙</button>
  <button class="chip btn" id="bHelp" title="Controls (H)" data-n="Help">?</button>
  </div>
@@ -179,7 +182,7 @@ const angDiff=(a,b)=>{let d=(b-a)%TAU;if(d>PI)d-=TAU;if(d<-PI)d+=TAU;return d;};
 const ease=(t)=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const TOUCH=matchMedia('(pointer: coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
 // BEST1: the last few page errors are kept for the device report (Settings); nothing is sent anywhere
-const BUILD='WORLDv11 BEST1',ERRS=[];let ctxLost=false,ctxLosses=0;
+const BUILD='WORLDv11 BEST3',ERRS=[];let ctxLost=false,ctxLosses=0;
 addEventListener('error',e=>{ERRS.push(String(e.message||e.type).slice(0,160)+(e.lineno?' @'+e.lineno:''));if(ERRS.length>5)ERRS.shift();});
 addEventListener('unhandledrejection',e=>{ERRS.push('promise: '+String(e.reason&&e.reason.message||e.reason).slice(0,160));if(ERRS.length>5)ERRS.shift();});
 if(TOUCH)document.body.classList.add('touch');
@@ -1277,13 +1280,14 @@ const KIT=(()=>{const O=(o={})=>o.basic?new T.MeshBasicMaterial({color:o.c,trans
   fmt:(x,d=2)=>{if(x===0)return '0';const a=Math.abs(x);if(a>=1e5||a<1e-3){const e=Math.floor(Math.log10(a)),m=x/10**e;return `${(+m.toFixed(d)).toString()} × 10^${e}`;}return (+x.toFixed(d)).toLocaleString('en-US');}};})();
 const BDEF=window.SQC_BENCHES?window.SQC_BENCHES(KIT):{};
 const BENCH={};
+const BENCH_SCALE=1.3;   // BEST step 3: the experiment itself is bigger than its table
 function buildBench(W,id,x,z,col){const D=BDEF[id];if(!D)return null;col=D.color||col;
  const g=new T.Group();g.position.set(x,0,z);W.scene.add(g);
  mesh(new T.CylinderGeometry(2.15,2.3,.28,28),mat(0x4a3f80),0,.14,0,g);const rim=mesh(new T.TorusGeometry(2.05,.07,8,32),new T.MeshBasicMaterial({color:col}),0,.32,0,g);rim.rotation.x=PI/2;
- W.circles.push({x,z,r:2.3,top:9});const hd=label('🧪 '+D.name,{border:hexs(col),h:.46});hd.position.set(0,5.55,-.5);g.add(hd);
- const model=new T.Group();model.position.y=2.15;g.add(model);
+ W.circles.push({x,z,r:2.3,top:9});const hd=label('🧪 '+D.name,{border:hexs(col),h:.46});hd.position.set(0,6.3,-.5);g.add(hd);
+ const model=new T.Group();model.position.y=2.15;model.scale.setScalar(BENCH_SCALE);g.add(model);
  const cv=document.createElement('canvas');cv.width=1024;cv.height=340;const cx=cv.getContext('2d'),tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
- mesh(new T.PlaneGeometry(4.6,1.53),new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide,depthWrite:false}),0,4.35,-.9,g);
+ mesh(new T.PlaneGeometry(4.6,1.53),new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide,depthWrite:false}),0,5.1,-1.1,g);
  const B={id,D,W,g,model,col,st:D.ctrls.map(c=>c.v?(c.start||0):0),goal:Math.min(SAVE.bench[id]||0,D.goals.length),cx,tex,rim,msg:'',x,z,data:{},tries:0};
  if(D.init)D.init(B);B.R=D.build(KIT,model,B)||{};
  const n=D.ctrls.length+1,sp=1.3;
@@ -1293,7 +1297,7 @@ function buildBench(W,id,x,z,col){const D=BDEF[id];if(!D)return null;col=D.color
  B.knobs=D.ctrls.map((c,i)=>{const kb=knobAt(i,c);W.items.push({id:`bench-${id}-${i}`,bench:id,x:x+kb.ox,z:z+2.75,size:.3,reach:1.1,cue:true,top:2.1,
    label:()=>c.v?`${c.n}: ${c.v[B.st[i]]}  (USE to change)`:c.label?c.label(B):c.n,ok:()=>true,act:()=>benchCtrl(B,i)});return kb.k;});
  const tb=knobAt(n-1,null,'test');B.testKnob=tb.k;
- W.items.push({id:`bench-${id}-test`,bench:id,x:x+tb.ox,z:z+2.75,size:.3,reach:1.1,cue:true,top:2.1,label:()=>B.goal<D.goals.length?`TEST goal ${B.goal+1}: ${D.goals[B.goal].ask}`:`${D.name}: all goals done (USE to replay the last result)`,ok:()=>true,act:()=>benchTest(B)});
+ W.items.push({id:`bench-${id}-test`,bench:id,x:x+tb.ox,z:z+2.75,size:.3,reach:1.1,cue:true,top:2.1,label:()=>B.goal<D.goals.length?`TEST goal ${B.goal+1}: ${D.goals[B.goal].ask}`:`${D.name}: all goals done (USE to replay the last result)`,ok:()=>true,act:()=>benchTest(B,true)});
  BENCH[id]=B;benchView(B);W.anim.push(t=>{if(D.anim)D.anim(B.R,t,B);if(B.flash>0){B.flash-=.016;B.testKnob.scale.setScalar(1+B.flash*.6);}});return B;}
 function wrapLines(ctx,t,w,max){const out=[];let line='';for(const word of String(t).split(' ')){const tr=line?line+' '+word:word;if(ctx.measureText(tr).width>w&&line){out.push(line);line=word;if(out.length===max-1)break;}else line=tr;}
  const rest=String(t).split(' ').slice(out.join(' ').split(' ').filter(Boolean).length).join(' ');if(out.length===max-1&&rest)out.push(rest);else if(line)out.push(line);return out.slice(0,max);}
@@ -1306,20 +1310,75 @@ function benchView(B){const D=B.D,v=D.view(B.st,B.R,B)||['',''],c=B.cx;c.fillSty
  B.tex.needsUpdate=true;B.rim.material.color.setHex(B.goal>=D.goals.length?0xffd76a:B.col);B.lines=v;if(cardBench===B.id)benchCardShow(B);}
 // the same readout as readable page text while you stand at a bench (phones, screen readers)
 let cardBench=null;
-function benchCardShow(B){const el=$('#benchCard');if(!B){el.classList.remove('on');cardBench=null;return;}const D=B.D;cardBench=B.id;const v=B.lines||['',''];
- el.innerHTML=`<b>🧪 ${esc(D.name)}</b> <span class="g">${B.goal<D.goals.length?`· Goal ${B.goal+1}/${D.goals.length}: ${esc(D.goals[B.goal].ask)}`:'· all goals done'}</span><br>${esc(v[0])}<br><span class="m">${esc(v[1]||'')}</span>${B.msg?`<br><span class="${B.msg[0]==='✓'?'ok':'no'}">${esc(B.msg)}</span>`:''}`;el.classList.add('on');}
+// BEST step 3: the card also carries the bench's controls, so you stand at the station and work it from the screen
+// (one button per dial, then TEST). The pegs on the bench still work with USE.
+function benchCardShow(B){const el=$('#benchCard');if(!B){el.classList.remove('on');cardBench=null;return;}const D=B.D;const v=B.lines||['',''];
+ const had=cardBench===B.id&&el.contains(document.activeElement)?document.activeElement.dataset.bc:null;cardBench=B.id;const done=B.goal>=D.goals.length;
+ el.innerHTML=`<div class="bh"><b>🧪 ${esc(D.name)}</b> <span class="g">${done?'· all goals done ✓':`· Goal ${B.goal+1} of ${D.goals.length}`}</span></div>${done?'':`<div class="ask">${esc(D.goals[B.goal].ask)}</div>`}
+ <div class="rd">${esc(v[0])}${v[1]?`<br><span class="m">${esc(v[1])}</span>`:''}</div>${B.msg?`<div class="${B.msg[0]==='✓'?'ok':'no'}">${esc(B.msg)}</div>`:''}
+ <div class="bc">${D.ctrls.map((c,i)=>`<button data-bc="${i}">${c.v?`${esc(c.n)}: <b>${esc(String(c.v[B.st[i]]))}</b>`:esc(c.label?c.label(B):c.n)}</button>`).join('')}<button data-bc="test" class="t">${done?'↻ TEST again':'TEST'}</button><button data-bc="lesson" class="l" aria-label="Open this station's lesson">📘</button></div>`;
+ el.classList.add('on');if(had!=null){const f=el.querySelector(`[data-bc="${had}"]`);if(f)f.focus({preventScroll:true});}}
+$('#benchCard').addEventListener('click',e=>{const b=e.target.closest('[data-bc]'),B=cardBench&&BENCH[cardBench];if(!b||!B||LX||busy)return;audio();const k=b.dataset.bc;
+ if(k==='test')benchTest(B,true);else if(k==='lesson')lxOpen(B.id,'home');else benchCtrl(B,+k);});
+// the bench the captain is standing at (within about 4.5 m of its front), if any
+function benchNear(){let best=null,bd=4.6;for(const id in BENCH){const B=BENCH[id];if(B.W!==W)continue;const d=Math.hypot(P.x-B.x,P.z-(B.z+1.4));if(d<bd){bd=d;best=B;}}return best;}
 function benchCtrl(B,i){const c=B.D.ctrls[i];B.msg='';if(c.v)B.st[i]=(B.st[i]+1)%c.v.length;else if(c.act)c.act(B);SFX.lever();
  const k=B.knobs[i];if(k){k.rotation.y+=PI/3;k.position.y=1.42;setTimeout(()=>{k.position.y=1.5;},140);}benchView(B);learnAct('bench-'+B.id);}
-function benchTest(B){const D=B.D;learnAct('bench-'+B.id);B.flash=.4;B.tries++;
+function benchTest(B,ui){const D=B.D;learnAct('bench-'+B.id);B.flash=.4;B.tries++;
  if(B.goal>=D.goals.length){B.msg='✓ '+(D.done||'Done');benchView(B);toast(D.done||'All goals done.',5000);return true;}
  const G=D.goals[B.goal];if(G.ok(B.st,B)){B.msg='✓ '+(G.yes||'Yes!');B.goal++;const first=(SAVE.bench[B.id]||0)<B.goal;if(first){SAVE.bench[B.id]=B.goal;SAVE.dust+=5;$('#dust').textContent=SAVE.dust;persist();}
-  SFX.crystal();toast('✓ '+(G.yes||'Goal done!')+(first?' +5 ✦':''),5600);if(B.goal>=D.goals.length){SFX.coin();setTimeout(()=>toast('🧪 '+D.name+': all goals done! '+(D.done||''),6000),2600);zoneRefresh();}benchView(B);return true;}
+  SFX.crystal();toast('✓ '+(G.yes||'Goal done!')+(first?' +5 ✦':''),5600);if(B.goal>=D.goals.length){SFX.coin();setTimeout(()=>toast('🧪 '+D.name+': all goals done! '+(D.done||''),6000),2600);zoneRefresh();guideNow();
+   if(ui&&first&&!learnClear(B.id))setTimeout(()=>{if(!LX&&!busy&&!arenaOn())lxOpen(B.id,'home');},3400);}   /* played by hand: the lesson opens on what you found, with the quick check first */
+  benchView(B);return true;}
  B.msg='✗ '+(G.hint?G.hint(B.st,B):'Not yet. Change a dial and test again.');SFX.fizzle();toast('Not yet: '+B.msg.slice(2),6200);benchView(B);return false;}
+/* ---------- BEST step 3: each orbit is its own place ----------
+   A sky that glows in the orbit's colour at the horizon, a lighter patterned floor, crystals around the edge and one big
+   landmark in the distance that says what the orbit is about. Scenery only: no collisions, no lesson text. */
+function skyDome(W,top,hor){const c=document.createElement('canvas');c.width=4;c.height=128;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,128);
+ gr.addColorStop(0,hexs(top));gr.addColorStop(.36,hexs(top));gr.addColorStop(.5,hexs(hor));gr.addColorStop(1,hexs(hor));g.fillStyle=gr;g.fillRect(0,0,4,128);
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const m=mesh(new T.SphereGeometry(190,24,16),new T.MeshBasicMaterial({map:t,side:T.BackSide,fog:false,depthWrite:false}),0,0,0,W.scene);m.renderOrder=-10;return DYN(m);}
+function zoneDress(W,name,Z){const s=W.scene,acc=new T.Color(Z.accent),B=o=>new T.MeshBasicMaterial(Object.assign({fog:false},o));
+ skyDome(W,Z.bg,new T.Color(Z.fog).lerp(acc,.45).getHex());s.fog.color.copy(new T.Color(Z.fog).lerp(acc,.3));
+ for(const [r0,r1,op] of [[14.6,15,.5],[22.6,23,.4],[29.4,30.2,.7]]){const rg=mesh(new T.RingGeometry(r0,r1,72),new T.MeshBasicMaterial({color:Z.accent,transparent:true,opacity:op,depthWrite:false}),0,.014,0,s);rg.rotation.x=-PI/2;}
+ // crystals around the edge, in the orbit's colours
+ const cm=[TM({color:Z.accent,emissive:Z.accent,emissiveIntensity:.35,flatShading:true}),TM({color:Z.path,emissive:Z.path,emissiveIntensity:.25,flatShading:true})];
+ for(let i=0;i<18;i++){const a=i/18*TAU+.17,R=33+((i*7)%4),x=Math.sin(a)*R,z=Math.cos(a)*R;if(Math.abs(x)<5&&z>20)continue;
+  for(let k=0;k<3;k++){const h=1.6+((i*5+k*3)%7)*.45,c=mesh(new T.ConeGeometry(.5+k*.12,h,6),cm[(i+k)%2],x+(k-1)*.8,h/2,z+((k*7)%3-1)*.5,s);c.rotation.z=(k-1)*.22;}}
+ const far=new T.Group();far.position.set(0,0,-64);s.add(far);const spin=[];
+ if(name==='stars'){   // a cluster of stars of different colours and sizes, in a pink nebula
+  for(const [x,y,r,c] of [[-30,22,5.5,0xff6a4a],[-12,34,2.6,0x9fb8ff],[6,20,3.4,0xffd76a],[24,30,4.4,0x9fd0ff],[38,16,1.6,0xffffff],[-44,12,2.2,0xffb36b]]){mesh(new T.SphereGeometry(r,20,14),B({color:c}),x,y,0,far);const gl=glow(c,r*5,.5);gl.material.fog=false;gl.position.set(x,y,.5);far.add(gl);}
+  for(const [x,y,sz,c] of [[-20,26,70,0xff7fbf],[16,22,80,0x8a5cff],[0,38,60,0xff9ed2]]){const n=glow(c,sz,.16);n.material.fog=false;n.position.set(x,y,-6);far.add(n);}}
+ else if(name==='light'){   // a rainbow arch and a prism
+  [0xff5a5a,0xff9a3c,0xffe04a,0x5ad67a,0x4aa8ff,0x8a6cff].forEach((c,i)=>{const t=mesh(new T.TorusGeometry(40-i*1.9,.95,6,56,PI),B({color:c,transparent:true,opacity:.8}),0,0,0,far);});
+  const pr=mesh(new T.ConeGeometry(5,8,3),B({color:0xcfe8ff,transparent:true,opacity:.55}),-30,6,10,far);pr.rotation.y=.5;const bm=mesh(new T.BoxGeometry(26,.35,.35),B({color:0xffffff}),-46,7,10,far);bm.rotation.z=.12;}
+ else if(name==='orbital'){   // a ringed planet with two moons going round
+  const pl=mesh(new T.SphereGeometry(10,28,20),B({color:0x3fb7a6}),18,26,0,far);const rg=mesh(new T.RingGeometry(13,19,56),B({color:0xbff5e6,side:T.DoubleSide,transparent:true,opacity:.7}),18,26,0,far);rg.rotation.x=1.25;rg.rotation.y=.35;
+  const piv=DYN(new T.Group());piv.position.set(18,26,0);piv.rotation.x=.4;far.add(piv);mesh(new T.SphereGeometry(1.6,14,10),B({color:0xe6e0ff}),24,0,0,piv);mesh(new T.SphereGeometry(1.1,12,8),B({color:0xffd76a}),-30,0,0,piv);spin.push([piv,'y',.18]);}
+ else if(name==='galaxy'){   // a spiral galaxy turning slowly
+  const N=1500,pos=new Float32Array(N*3),col=new Float32Array(N*3),c1=new T.Color(0xffffff),c2=new T.Color(0xb58cff),c3=new T.Color(0x7de0ff);let sd=7;const rn=()=>{sd=(sd*9301+49297)%233280;return sd/233280;};
+  for(let i=0;i<N;i++){const r=2+Math.pow(rn(),.7)*34,arm=i%2,a=arm*PI+r*.22+(rn()-.5)*.7;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=(rn()-.5)*2.2*(1-r/40);pos[i*3+2]=Math.sin(a)*r;const c=(r<8?c1:rn()<.5?c2:c3);col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('color',new T.BufferAttribute(col,3));
+  const gal=new T.Points(geo,new T.PointsMaterial({size:2.4,sizeAttenuation:false,vertexColors:true,fog:false}));const gp=new T.Group();gp.position.set(0,34,-10);gp.rotation.x=.95;gp.add(gal);far.add(gp);const core=glow(0xfff2c8,26,.6);core.material.fog=false;core.position.set(0,34,-10);far.add(core);spin.push([gal,'y',.05]);}
+ else if(name==='horizon'){   // the first light: a mottled glow all around the horizon
+  const c=document.createElement('canvas');c.width=512;c.height=64;const g=c.getContext('2d');g.fillStyle='#3a1a12';g.fillRect(0,0,512,64);let sd=11;const rn=()=>{sd=(sd*9301+49297)%233280;return sd/233280;};
+  for(let i=0;i<240;i++){g.fillStyle=['rgba(255,138,92,.4)','rgba(255,215,106,.35)','rgba(90,174,255,.3)','rgba(255,90,60,.3)'][i%4];g.beginPath();g.arc(rn()*512,rn()*64,1.5+rn()*5,0,TAU);g.fill();}
+  const t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;t.repeat.set(3,1);t.colorSpace=T.SRGBColorSpace;const band=mesh(new T.CylinderGeometry(150,150,46,48,1,true),new T.MeshBasicMaterial({map:t,side:T.BackSide,fog:false,transparent:true,opacity:.42,depthWrite:false}),0,23,64,far);
+  const sunrise=glow(0xffc27a,90,.5);sunrise.material.fog=false;sunrise.position.set(0,10,-20);far.add(sunrise);}
+ else if(name==='mathlab'){   // big wire shapes and symbols floating in the sky
+  const L=(geo,c,x,y,z)=>{const l=new T.LineSegments(new T.EdgesGeometry(geo),new T.LineBasicMaterial({color:c,fog:false}));l.position.set(x,y,z);far.add(DYN(l));spin.push([l,'y',.2+spin.length*.05]);return l;};
+  L(new T.IcosahedronGeometry(8,0),0xffd76a,-26,22,0);L(new T.OctahedronGeometry(7,0),0x7de0ff,24,26,-4);L(new T.TorusGeometry(6,2.2,8,18),0xff8fc8,0,36,-10);L(new T.BoxGeometry(7,7,7),0x45d6a6,44,12,4);
+  [['π',-42,14],['Σ',-8,24],['∞',14,14],['Δ',34,38]].forEach(([t,x,y])=>{const sp=label(t,{h:5,border:'#ffd76a'});sp.material.fog=false;sp.position.set(x,y,6);far.add(sp);});}
+ else if(name==='research'){   // a big telescope dish and satellites
+  const dm=B({color:0xcfe8ff,side:T.DoubleSide});mesh(new T.CylinderGeometry(1.4,2.2,16,10),B({color:0x6f8fb0}),-22,8,6,far);const dish=mesh(new T.SphereGeometry(11,24,12,0,TAU,0,.9),dm,-22,20,6,far);dish.rotation.x=PI+.7;dish.rotation.z=.25;
+  mesh(new T.CylinderGeometry(.25,.25,10,6),B({color:0x6f8fb0}),-22,22,10,far).rotation.x=.9;const bl=glow(0xff4d6d,3,.9);bl.material.fog=false;bl.position.set(-22,27,13);far.add(bl);
+  const piv=DYN(new T.Group());piv.position.set(14,30,0);piv.rotation.z=.3;far.add(piv);for(const [x,c] of [[18,0x7de0ff],[-24,0xffd76a]]){const sg=new T.Group();sg.position.set(x,0,0);piv.add(sg);mesh(new T.BoxGeometry(1.6,1.6,1.6),B({color:0xe6e0ff}),0,0,0,sg);for(const sx of [-2.4,2.4])mesh(new T.BoxGeometry(2.6,.1,1.4),B({color:c}),sx,0,0,sg);}
+  spin.push([piv,'y',.15]);const moon=mesh(new T.SphereGeometry(6,20,14),B({color:0xd8d4e8}),34,34,-8,far);}
+ if(spin.length)W.anim.push(t=>{for(const [o,ax,v] of spin)o.rotation[ax]=t*v;});}
 // a zone: an open courtyard with up to 8 benches, lesson posts beside them, and a pad home to the Gateway
 function buildZone(name){const Z=ZONES[name],W=newWorld(name),s=W.scene;sky(W,Z.bg,Z.fog,45,130);
  s.add(new T.HemisphereLight(0xdcd2ff,0x2a2350,1.75));const sun=new T.DirectionalLight(0xfff0d0,1.4);sun.position.set(-14,24,10);s.add(sun);
- const fl=mesh(new T.CircleGeometry(31,64),mat(Z.floor),0,0,0,s);fl.rotation.x=-PI/2;
- const pm=mat(Z.path);for(const z of [10,-6,-21]){const p=mesh(new T.PlaneGeometry(30,2.6),pm,0,.018,z+4.2,s);p.rotation.x=-PI/2;}
+ const fcol=new T.Color(Z.floor).lerp(new T.Color(Z.accent),.2).getHex(),fl=mesh(new T.CircleGeometry(31,64),mat(fcol),0,0,0,s);fl.rotation.x=-PI/2;zoneDress(W,name,Z);
+ const pm=mat(new T.Color(Z.path).lerp(new T.Color(0xffffff),.12).getHex());for(const z of [10,-6,-21]){const p=mesh(new T.PlaneGeometry(30,2.6),pm,0,.018,z+4.2,s);p.rotation.x=-PI/2;}
  const sp=mesh(new T.PlaneGeometry(2.8,48),pm,0,.016,1,s);sp.rotation.x=-PI/2;
  W.bound={x:0,z:0,r:30};W.spawn={x:0,z:21,f:PI};W.entries={outdoor:W.spawn};
  const pad=mesh(new T.CylinderGeometry(1.4,1.4,.2,24),mat(0x6a59b8),0,.1,24.5,s);const pl=label('↩ Main map',{h:.5,border:'#45d6a6'});pl.position.set(0,2.2,24.5);s.add(pl);
@@ -1725,8 +1784,13 @@ function lxRender(){if(!LX)return;const L=LES[LX.id],st=STN[LX.id],box=$('#lxBox
  else if(LX.view==='reveal')h+=revealPanel();
  else if(LX.view==='boutique')h+=boutiquePanel();
  else if(LX.view==='home'){h+=eb+`<h2 id="lxT">${esc(L.title)}</h2><p>${esc(L.objective)}</p>${lxStatus(LX.id)}`;
-  if(st&&!(SAVE.learn[LX.id]||{}).act)h+=`<p class="try">Try it (optional): ${esc(st.try)}</p>`;else if(st)h+=`<p class="try">${esc(st.why)}</p>`;
-  h+=`<div class="lxbtns"><button class="act" data-lx="read">▶ Read the lesson</button><button class="act alt" data-lx="check">✓ Quick check (3)</button><button class="act alt" data-lx="test">⚡ Test out (2)</button><button class="act alt" data-lx="about">Sources and limits</button><button class="act alt" data-lx="atlas">📘 Learning Atlas</button></div>`;}
+  // BEST step 3: do first. Until the station is done the first button sends you to it; once it is done the panel shows
+  // what you found there (the bench's own goal results) and the first button is the quick check. Clearing is unchanged.
+  const dn=lessonDone(LX.id),cl=learnClear(LX.id),BD=BDEF[LX.id],bdone=BD&&(SAVE.bench[LX.id]||0)>=BD.goals.length;
+  if(bdone){const fs=BD.goals.map(g=>g.yes).filter(Boolean);h+=`<div class="found"><b>🧪 What you found at ${esc(BD.name)}:</b><ul>${fs.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`;}
+  else if(st&&!(SAVE.learn[LX.id]||{}).act)h+=`<p class="try">Try it first: ${esc(st.try)}</p>`;else if(st)h+=`<p class="try">${esc(st.why)}</p>`;
+  const bRead=`<button class="act${st&&!dn||dn&&!cl?' alt':''}" data-lx="read">▶ Read the lesson (${L.slides.length} slides)</button>`,bChk=`<button class="act${dn&&!cl?'':' alt'}" data-lx="check">✓ Quick check (3)${cl?'':' · +60 ✦'}</button>`,bExp=st&&!dn?`<button class="act" data-lx="goexp">🧪 Do the experiment</button>`:'';
+  h+=`<div class="lxbtns">${bExp}${dn&&!cl?bChk+bRead:bRead+bChk}<button class="act alt" data-lx="test">⚡ Test out (2)</button><button class="act alt" data-lx="about">Sources and limits</button><button class="act alt" data-lx="atlas">📘 Learning Atlas</button></div>`;}
  else if(LX.view==='read'){const pg=lxPages(L),i=LX.i,s=pg[i];
   if(!s.refresher&&!ART){h+=eb+`<h2 id="lxT">${esc(L.title)}</h2><p class="lxprog">Loading the lesson pictures…</p>`;artLoad().then(()=>{if(LX&&LX.view==='read')lxRender();});}
   const A=s.refresher?null:artHTML(L,s);LX.art=A;
@@ -1764,6 +1828,7 @@ $('#lx').addEventListener('click',e=>{if(!LX)return;const ab=e.target.closest('.
  if(a==='close')return lxClose();if(a!=='say')speakStop();
  if(a==='home'||a==='about'||a==='atlas'){LX.view=a;if(a==='atlas')LX.atlasO=L.o;}
  else if(a==='lesson'){LX.id=b.dataset.id;LX.view='home';}
+ else if(a==='goexp'){GUIDE_PIN=LX.id;guideNow();lxClose();toast('Follow the gold arrow at the top to the station.',4200);return;}
  else if(a==='read'){LX.view='read';LX.i=0;}
  else if(a==='prev'){LX.i=Math.max(0,LX.i-1);}
  else if(a==='next'){LX.i=Math.min(lxPages(L).length-1,LX.i+1);if(LX.i===lxPages(L).length-1){learnRec(LX.id).read=1;persist();}}
@@ -1871,7 +1936,7 @@ function musicTick(){const tr=LEG.music&&LEG.music[MUS.key];if(!tr||!AC||!tr.ev.
  for(let k=0;k<4000;k++){if(MUS.next>=tr.ev.length){MUS.next=0;MUS.t0+=tr.len;}const ev=tr.ev[MUS.next],at=MUS.t0+ev[0];if(at>until)break;if(at>=now-.02)musicNote(ev,at);MUS.next++;}}
 function musicStop(){clearInterval(MUS.timer);MUS.timer=0;if(MUS.gain){try{MUS.gain.disconnect();}catch(e){}}MUS.gain=null;MUS.key=null;}
 function musicPlay(key){musicStop();if(!key||!LEG.music||!LEG.music[key]||!AC||!SAVE.sound)return;MUS.key=key;MUS.gain=AC.createGain();MUS.gain.gain.value=.16;MUS.gain.connect(AC.destination);MUS.t0=AC.currentTime+.15;MUS.next=0;musicTick();MUS.timer=setInterval(musicTick,400);}
-function musicSet(key){SAVE.music=key||null;persist();audio();musicPlay(SAVE.music);}
+function musicSet(key){SAVE.music=key||null;persist();audio();musicPlay(SAVE.music);musUI();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)musicStop();else if(SAVE.music&&AC&&SAVE.sound)musicPlay(SAVE.music);});
 // Save Codes: the whole world save as text, to move between browsers (Safari and the Home Screen app keep separate storage)
 const SC_PREFIX='SQW1:';
@@ -1968,6 +2033,7 @@ function ensureWorld(name){if(WORLDS[name])return WORLDS[name];
    Riding: your follower (or Moon Mochi) grows, carries the captain and moves 1.75 times faster. R or the Ride button.
    Squish: tap or click any pet (or USE next to it): it squashes, bounces back and sends up a heart. */
 let RIDE=null,RIDE_Y=0;const RIDE_SPD=1.75,RIDE_SCALE=1.9;
+SFX.step=()=>tone(150+Math.random()*50,.045,'triangle',.022,.55);SFX.hop=()=>tone(118,.09,'sine',.045,1.5);
 SFX.squish=()=>{tone(640,.08,'sine',.08,.55);tone(360,.13,'sine',.07,1.6,.07);};SFX.mount=()=>{tone(392,.08,'triangle',.06);tone(523,.1,'triangle',.06,0,.07);tone(659,.14,'triangle',.06,0,.14);};
 const petNameOf=p=>p.o.name||'your pet';
 function rideUI(){$('#bRide').setAttribute('aria-pressed',RIDE?'true':'false');$('#rideLbl').textContent=RIDE?'Hop off':'Ride';}
@@ -2031,6 +2097,8 @@ cam.yaw=P.f+PI;
    hatch the free egg -> the next station of the next orbit -> that orbit's boss (once 60% is done) -> the next orbit.
    Its arrow points to the next waypoint: the thing itself if it is in this place, otherwise the way out or the entrance. */
 function guideStep(){
+ if(GUIDE_PIN){   // a station the player chose in its lesson panel comes first, until it is done
+  if(STN[GUIDE_PIN]&&!lessonDone(GUIDE_PIN)){const Lp=LES[GUIDE_PIN],sp=STN[GUIDE_PIN];return {k:'stn',t:`Try “${Lp.title}”`,w:sp.world,id:GUIDE_PIN,o:Lp.o,tip:`You chose “${Lp.title}” at ${sp.place}.`};}GUIDE_PIN=null;}
  if(!SAVE.pets.length&&(SAVE.free.solar||0)>0)return {k:'egg',t:'Hatch your free Solar Egg',w:'outdoor',item:'egg-solar',tip:'Your first pet is inside the Solar Egg, beside the Orbit 1 entrance. Walk up to it and press USE. A better Egg Exam score gives better odds for a rare pet.'};
  const o=nextOrbit();if(!o){const left=LEG.creatures.length-Object.keys(SAVE.cr).length;return {k:'done',t:left?`All 8 bosses beaten · ${left} creatures to find`:'Everything found. You did it!',w:null,tip:'You have beaten every boss. Keep hatching eggs to finish the Pet Book and the scientist cards.'};}
  const zone=ZONE_OF_ORBIT[o],zn=o===1?'Solar Walk':ZONES[zone].name,pr=orbitProgress(o);
@@ -2049,7 +2117,7 @@ function guideWaypoint(g){if(!g.w)return null;if(W.name===g.w)return guideSpot(g
  if(W.name!=='outdoor'){const ex=W.items.find(i=>i.id==='zone-home'||i.id==='solar-home'||i.id==='rocket'||i.id==='home-exit');return ex?{x:ex.x,z:ex.z,via:'the way back to the main map'}:W.name==='nursery'?{x:0,z:7.2,via:'the Nursery door'}:null;}
  if(g.w==='nursery')return {x:0,z:-13.4,via:'the Star Nursery'};if(g.w==='moon'){const r=W.items.find(i=>i.id==='rocket');return r&&{x:r.x,z:r.z,via:'the Moon rocket'};}
  const a=ARCH.find(q=>ZONE_OF_ORBIT[q.o]===g.w);return a?{x:a.x,z:a.z,via:`the Orbit ${a.o} entrance`}:null;}
-let GUIDE=null,guideN=0,gwLast='',guideKey=null;
+let GUIDE=null,guideN=0,gwLast='',guideKey=null,GUIDE_PIN=null;
 function gwPtrTick(){
  const el=$('#gwPtr');if(LX||busy||cardBench||arenaOn()){if(gwLast!=='hide'){el.style.display='none';gwLast='hide';}return;}
  if(!GUIDE||guideN++%20===0){GUIDE=guideStep();const k=GUIDE.k+':'+(GUIDE.id||GUIDE.o||'');if(guideKey!==null&&k!==guideKey&&GUIDE.w)softToast(`✓ Step done! Next: ${GUIDE.t}`,4200);guideKey=k;}
@@ -2110,14 +2178,18 @@ holdBtn($('#bJump'),()=>{P.jbuf=.13;jumpHeld=true;},()=>{jumpHeld=false;});
 holdBtn($('#bUse'),()=>{usePressed=true;});
 $('#bCam').addEventListener('click',()=>{audio();camNext();});
 $('#bRide').addEventListener('click',()=>{audio();rideToggle();});
+// BEST: one tap turns the original music on or off (Settings still chooses the piece)
+function musUI(){$('#bMus').setAttribute('aria-pressed',SAVE.music?'true':'false');$('#bMus').style.opacity=SAVE.music?1:.55;}
+$('#bMus').addEventListener('click',()=>{audio();const ks=Object.keys(LEG.music||{});const cur=SAVE.music;if(cur)MUS.last=cur;musicSet(cur?'':(MUS.last||ks[0]||''));if(SAVE.music&&!SAVE.sound)toast('Sound is off (🔇). Turn it on to hear the music.',3500);else if(SAVE.music)toast('🎵 '+LEG.music[SAVE.music].name,2500);});
 // after a click on Ride, Camera or Sound the keyboard goes back to the game, so Space jumps instead of pressing that button again
-for(const id of ['#bRide','#bCam','#bSnd'])$(id).addEventListener('click',()=>{if(!LX)canvas.focus({preventScroll:true});});
+for(const id of ['#bRide','#bCam','#bSnd','#bMus'])$(id).addEventListener('click',()=>{if(!LX)canvas.focus({preventScroll:true});});
 // BEST1: on a phone the camera, sound, settings and help buttons live in one ☰ menu, so the top of the screen stays clear
 function hudMenu(open){$('#hudR').classList.toggle('open',open);$('#bMenu').setAttribute('aria-expanded',open?'true':'false');}
 $('#bMenu').addEventListener('click',()=>{audio();hudMenu(!$('#hudR').classList.contains('open'));});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#hudR'))hudMenu(false);},true);
 $('#hudMore').addEventListener('click',e=>{if(e.target.closest('#bSet,#bHelp'))hudMenu(false);});
 setMode(SAVE.cam); // the view chosen last time
+musUI();
 $('#bSnd').addEventListener('click',()=>{audio();SAVE.sound=!SAVE.sound;if(!SAVE.sound)musicStop();else if(SAVE.music)musicPlay(SAVE.music);$('#bSnd').textContent=SAVE.sound?'🔊':'🔇';$('#bSnd').setAttribute('aria-pressed',SAVE.sound);persist();});
 function toggleHelp(){$('#help').classList.toggle('on');}
 $('#bHelp').addEventListener('click',toggleHelp);$('#bHelpClose').addEventListener('click',()=>{$('#help').classList.remove('on');canvas.focus({preventScroll:true});});
@@ -2154,8 +2226,8 @@ function tick(dt){TICKS++;if(busy||LX)return;
  stepNeeds(dt);
  near=pickNear(); // reach from each object's edge; the one you face wins; machines always beat pets
  // at a bench, the camera turns to face it once and lifts to show the model and readout (dragging still wins)
- if(near&&near.bench){if(cardBench!==near.bench&&!LX)benchCardShow(BENCH[near.bench]);}else if(cardBench)benchCardShow(null);
- if(near&&near.bench){cam.watchT=Math.max(cam.watchT,.35);cam.watchY=3.1;if(near.bench!==camBench){camBench=near.bench;const Bc=BENCH[near.bench];if(Bc&&!cam.dragging){cam.focusYaw=Math.atan2(P.x-Bc.x,P.z-Bc.z);cam.focusT=1;}}}
+ const nb=benchNear();if(nb){if(cardBench!==nb.id&&!LX)benchCardShow(nb);}else if(cardBench)benchCardShow(null);
+ if(nb){cam.watchT=Math.max(cam.watchT,.35);cam.watchY=innerWidth<innerHeight?5.2:3.4;   /* on a tall phone the view lifts so the model shows below the card */if(nb.id!==camBench){camBench=nb.id;if(!cam.dragging){cam.focusYaw=Math.atan2(P.x-nb.x,P.z-nb.z);cam.focusT=1;}}}
  else if(camBench&&BENCH[camBench]&&Math.hypot(P.x-BENCH[camBench].x,P.z-BENCH[camBench].z)>6)camBench=null;
  // a Use press is remembered for 0.2 s, so pressing just before something comes into reach still works
  if(usePressed){useBuf=.2;usePressed=false;}if(useBuf>0){if(near&&near.ok()){useBuf=0;near.act();}else useBuf-=dt;}
@@ -2172,7 +2244,8 @@ function animate(dt,t){
  for(const f of W.fx.slice()){f.t+=dt;const k=f.t/.7;f.g.scale.setScalar(.6+k*2.4);f.g.material.opacity=.8*(1-k);if(k>=1){W.scene.remove(f.g);W.fx.splice(W.fx.indexOf(f),1);}}
  // captain
  const spd=Math.hypot(P.vx,P.vz);P.walk+=dt*spd*2.1;cap.g.position.set(P.x,P.y+(RIDE?RIDE_Y:0),P.z);cap.g.rotation.y=P.f;
- const sw=P.ground&&!RIDE?Math.sin(P.walk)*clamp(spd/4,0,1):0;cap.feet[0].position.z=.04+sw*.22;cap.feet[1].position.z=.04-sw*.22;cap.feet[0].position.y=.12+Math.max(0,sw)*.1;cap.feet[1].position.y=.12+Math.max(0,-sw)*.1;
+ const sw=P.ground&&!RIDE?Math.sin(P.walk)*clamp(spd/4,0,1):0;
+ { const ph=Math.sin(RIDE?RIDE.hop:P.walk)>=0;if(P.ground&&spd>1.2&&ph!==P.stepPh){if(RIDE)SFX.hop();else SFX.step();}P.stepPh=ph; }   // BEST: a soft footstep on each stride, a low hop when ridingcap.feet[0].position.z=.04+sw*.22;cap.feet[1].position.z=.04-sw*.22;cap.feet[0].position.y=.12+Math.max(0,sw)*.1;cap.feet[1].position.y=.12+Math.max(0,-sw)*.1;
  cap.arms[0].position.z=.05-sw*.18;cap.arms[1].position.z=.05+sw*.18;cap.body.position.y=P.ground&&!RIDE?Math.abs(Math.sin(P.walk))*.06*clamp(spd/4,0,1):0;
  if(P.land>0){P.land-=dt;cap.body.scale.set(1.15,.82,1.15);}else{cap.body.scale.x=lerp(cap.body.scale.x,1,dt*12);cap.body.scale.y=lerp(cap.body.scale.y,1,dt*12);cap.body.scale.z=lerp(cap.body.scale.z,1,dt*12);}
  if(!P.ground){cap.body.rotation.x=lerp(cap.body.rotation.x,P.vy>0?-.12:.1,dt*8);}else cap.body.rotation.x=lerp(cap.body.rotation.x,spd>.5?.08:0,dt*8);
@@ -2220,7 +2293,7 @@ if(!TEST)setTimeout(()=>toast(TOUCH?'Drag on the left to walk, on the right to l
 canvas.focus({preventScroll:true});
 
 /* ---------- test hook (only with #wtest in the address) ---------- */
-if(TEST)window.__w={persist,get ride(){return RIDE;},rideToggle,squishPet,tapWorld,homeList,get rideY(){return RIDE_Y;},MAXSPD,RIDE_SPD,guideStep,guideWaypoint,get guide(){return GUIDE;},guideNow,qualityStep,deviceReport,camNext,get quality(){return quality;},get draws(){return DRAWS;},get labels(){return LABELS.length;},get ctxLost(){return ctxLost;},renderer,get camera(){return camera;},get hubNext(){return HUBNEXT.o;},ARCH,LUMC,nextOrbit,zoneRefresh,get ART(){return ART;},artLoad,speakParts,P,cam,pets,SAVE,WORLDS,ZONE_NAMES,get zonesBuilt(){return zonesBuilt;},ensureWorld,buildAllZones(){for(const z of ZONE_NAMES)ensureWorld(z);return Object.keys(WORLDS).length;},get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
+if(TEST)window.__w={SFX,BDEF,benchNear,benchTest,get guidePin(){return GUIDE_PIN;},persist,get ride(){return RIDE;},rideToggle,squishPet,tapWorld,homeList,get rideY(){return RIDE_Y;},MAXSPD,RIDE_SPD,guideStep,guideWaypoint,get guide(){return GUIDE;},guideNow,qualityStep,deviceReport,camNext,get quality(){return quality;},get draws(){return DRAWS;},get labels(){return LABELS.length;},get ctxLost(){return ctxLost;},renderer,get camera(){return camera;},get hubNext(){return HUBNEXT.o;},ARCH,LUMC,nextOrbit,zoneRefresh,get ART(){return ART;},artLoad,speakParts,P,cam,pets,SAVE,WORLDS,ZONE_NAMES,get zonesBuilt(){return zonesBuilt;},ensureWorld,buildAllZones(){for(const z of ZONE_NAMES)ensureWorld(z);return Object.keys(WORLDS).length;},get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
  teleport(x,z,f){P.x=x;P.z=z;P.vx=P.vz=0;P.y=groundAt(W,x,z,99);if(f!=null)P.f=f;cam.yaw=P.f+PI;cam.tx=x;cam.tz=z;pets.forEach((p,i)=>{p.x=x+(i?-1:1);p.z=z+1;p.follow=false;});near=pickNear();},
  setMode,perf(){const i=renderer.info.render;return {fps:+PF.fps.toFixed(1),avgMs:+PF.avg.toFixed(2),calls:i.calls,triangles:i.triangles,ratio:renderer.getPixelRatio(),frames};},
  camDist(){return Math.hypot(camera.position.x-cam.tx,camera.position.y-cam.ty,camera.position.z-cam.tz);},camPos(){return camera.position.toArray();},

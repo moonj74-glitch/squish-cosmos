@@ -162,12 +162,72 @@ async function step2(b, URL, label, opts) {
   await ctx.close();
 }
 
+// ---------- Step 3: hands-on stations, orbit looks, do first, sound ----------
+async function step3(b, URL, label, opts) {
+  const ctx = await b.newContext(opts), pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
+  const QB = JSON.parse(fs.readFileSync(path.join(__dirname, 'v7-content.json'), 'utf8')); const XQ = Object.fromEntries(QB.lessons.flatMap((l) => l.checks.map((c) => [c.id, c])));
+  await pg.goto(URL + '#wtest-fresh-adv'); await ready(pg); await sleep(400);
+  // ----- every orbit zone has its own sky, floor colour and landmark -----
+  const looks = [];
+  for (const z of ['stars', 'light', 'orbital', 'galaxy', 'horizon', 'mathlab', 'research']) { await go(pg, z); looks.push(await E(pg, () => { const W = __w.WORLDS[__w.world]; let dome = 0, far = 0; W.scene.traverse((o) => { if (o.isMesh && o.geometry.type === 'SphereGeometry' && o.geometry.parameters.radius === 190) dome++; if (o.parent && o.parent.position && o.parent.position.z === -64 && o.parent.parent === W.scene) far++; });
+    return { z: __w.world, dome, far, fog: W.scene.fog.color.getHexString() }; })); await go(pg, 'outdoor'); }
+  check(`${label}: each of the seven orbit zones has its own sky dome, its own colour and a landmark in the distance`, looks.every((l) => l.dome === 1 && l.far >= 2) && new Set(looks.map((l) => l.fog)).size === 7, looks);
+  // ----- a station worked from the screen -----
+  await go(pg, 'stars'); await E(pg, () => { const B = __w.BENCH['o2-color']; __w.teleport(B.x, B.z + 4.3, Math.PI); });
+  const shown = await waitFor(pg, () => document.getElementById('benchCard').classList.contains('on') && __w.benchNear() && __w.benchNear().id === 'o2-color', undefined, 4000);
+  const card0 = await E(pg, () => { const el = document.getElementById('benchCard'), r = el.getBoundingClientRect(), bs = [...el.querySelectorAll('.bc button')]; return { n: bs.length, small: bs.filter((x) => x.getBoundingClientRect().height < 43.5).length, inside: r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight, text: el.innerText, guide: getComputedStyle(document.getElementById('gwPtr')).display, ctrls: __w.BENCH['o2-color'].D.ctrls.length }; });
+  check(`${label}: standing in front of a station shows its card with one button per dial, TEST and the lesson button (all 44 px or taller, on screen)`, shown && card0.n === card0.ctrls + 2 && card0.small === 0 && card0.inside && /Goal 1 of 3/.test(card0.text) && card0.guide === 'none', card0);
+  await pg.screenshot({ path: path.join(SHOTS, `best-${opts.isMobile ? 'iphone13' : 'desktop'}-station.png`) });
+  const tapSel = async (sel) => { if (opts.isMobile) await pg.tap(sel); else await pg.click(sel); await sleep(120); };
+  const v0 = await E(pg, () => __w.BENCH['o2-color'].st.slice()); await tapSel('#benchCard [data-bc="0"]'); const v1 = await E(pg, () => ({ st: __w.BENCH['o2-color'].st.slice(), act: (__w.SAVE.learn['o2-color'] || {}).act }));
+  check(`${label}: tapping a dial button on the card turns that dial (and counts as trying the station)`, v1.st[0] !== v0[0] && v1.act === 1, { v0, v1 });
+  // a wrong TEST gives a hint; then solve all three goals with the card's buttons only
+  const plan = () => E(pg, () => { const B = __w.BENCH['o2-color'], D = B.D, G = D.goals[B.goal]; if (!G) return null; const idx = D.ctrls.map((c, i) => c.v ? i : -1).filter((i) => i >= 0); let found = null;
+    const rec = (k, cand) => { if (found) return; if (k === idx.length) { if (G.ok(cand, B)) found = cand.slice(); return; } const i = idx[k]; for (let v = 0; v < D.ctrls[i].v.length; v++) { cand[i] = v; rec(k + 1, cand); } }; rec(0, B.st.slice()); return { found, st: B.st.slice(), ok: G.ok(B.st, B) }; });
+  let p0 = await plan(); if (p0.ok) { await tapSel('#benchCard [data-bc="0"]'); p0 = await plan(); }
+  if (!p0.ok) { await tapSel('#benchCard [data-bc=test]'); }
+  const hint = await E(pg, () => { const n = document.querySelector('#benchCard .no'); return n ? n.textContent : ''; });
+  check(`${label}: a wrong TEST costs nothing and shows a hint on the card`, hint.length > 8 && (await E(pg, () => __w.BENCH['o2-color'].goal)) === 0, hint);
+  for (let g = 0; g < 3; g++) { const pl = await plan(); if (!pl || !pl.found) break; for (let i = 0; i < pl.found.length; i++) { let n = 0; while ((await E(pg, (i) => __w.BENCH['o2-color'].st[i], i)) !== pl.found[i] && n++ < 12) await tapSel(`#benchCard [data-bc="${i}"]`); } await tapSel('#benchCard [data-bc=test]'); await sleep(200); }
+  const solved = await E(pg, () => ({ goal: __w.BENCH['o2-color'].goal, saved: __w.SAVE.bench['o2-color'], dust: __w.SAVE.dust }));
+  check(`${label}: all three goals are solved from the card (saved, +5 ✦ each)`, solved.goal === 3 && solved.saved === 3 && solved.dust >= 15, solved);
+  const recap = await waitFor(pg, () => __w.lx && __w.lx.view === 'home' && __w.lx.id === 'o2-color', undefined, 9000);
+  const rc = await E(pg, () => { const box = document.getElementById('lxBox'), f = box.querySelector('.found'), bs = [...box.querySelectorAll('.lxbtns button')].map((b) => b.dataset.lx); return { found: f ? [...f.querySelectorAll('li')].map((li) => li.textContent) : [], yes: __w.BDEF['o2-color'].goals.map((g) => g.yes).filter(Boolean), first: bs[0], bs }; });
+  check(`${label}: finishing the station by hand opens the lesson on "What you found" (the bench's own results), with the quick check as the first button`, recap && rc.found.length === rc.yes.length && rc.found.every((t, i) => t === rc.yes[i]) && rc.first === 'check' && !rc.bs.includes('goexp'), rc);
+  await pg.screenshot({ path: path.join(SHOTS, `best-${opts.isMobile ? 'iphone13' : 'desktop'}-recap.png`) });
+  const d0 = await E(pg, () => __w.SAVE.dust); await tapSel('#lxBox [data-lx=check]');
+  for (let i = 0; i < 3; i++) { const st = await E(pg, () => __w.lx.q); const q = XQ[st.ids[st.i]]; await sleep(430); const idx = await E(pg, (t) => [...document.querySelectorAll('#lxBox .ans')].findIndex((b) => b.querySelector('span:last-child').textContent === t), q.a); await tapSel(`#lxBox .ans[data-i="${idx}"]`); await tapSel('#lxBox [data-lx=qnext]'); }
+  await waitFor(pg, () => __w.lx && __w.lx.view === 'done', undefined, 6000);
+  const cl = await E(pg, () => ({ s: (__w.SAVE.learn['o2-color'] || {}).s, dust: __w.SAVE.dust })); await E(pg, () => __w.lxClose());
+  check(`${label}: the quick check still decides clearing, with the original reward (+60 ✦ for the first clear)`, cl.s === 'learned' && cl.dust - d0 === 60, { cl, d0 });
+  await E(pg, () => __w.teleport(0, 18, Math.PI)); const gone = await waitFor(pg, () => !document.getElementById('benchCard').classList.contains('on') && getComputedStyle(document.getElementById('gwPtr')).display !== 'none', undefined, 4000);
+  check(`${label}: walking away closes the station card and the next-step chip comes back`, gone);
+  // ----- do first: the lesson panel sends you to the station -----
+  await E(pg, () => __w.lxOpen('o2-sky', 'home')); await sleep(200);
+  const hb = await E(pg, () => [...document.querySelectorAll('#lxBox .lxbtns button')].map((b) => b.dataset.lx)); await tapSel('#lxBox [data-lx=goexp]'); await sleep(500);
+  const pin = await E(pg, () => ({ open: !!__w.lx, pin: __w.guidePin, chip: document.getElementById('gwPtr').innerText.replace(/\s+/g, ' ').trim(), wp: __w.guideWaypoint(__w.guideStep()), B: { x: __w.BENCH['o2-sky'].x, z: __w.BENCH['o2-sky'].z } }));
+  check(`${label}: a lesson whose station is not done offers "Do the experiment" first; tapping it closes the panel and points the arrow at that station`, hb[0] === 'goexp' && hb.includes('read') && hb.includes('check') && !pin.open && pin.pin === 'o2-sky' && /Reading the Night Sky/.test(pin.chip) && Math.hypot(pin.wp.x - pin.B.x, pin.wp.z - pin.B.z) < .1, { hb, pin });
+  await E(pg, () => __w.lxOpen('o2-color', 'home')); const hc = await E(pg, () => [...document.querySelectorAll('#lxBox .lxbtns button')].map((b) => b.dataset.lx)); await E(pg, () => __w.lxClose());
+  check(`${label}: a cleared lesson opens with reading first (no "Do the experiment")`, hc[0] === 'read' && !hc.includes('goexp'), hc);
+  // ----- sound -----
+  await go(pg, 'outdoor'); await E(pg, () => { __w.teleport(0, 20, Math.PI); window.__st = 0; window.__hp = 0; const a = __w.SFX.step, h = __w.SFX.hop; __w.SFX.step = () => { window.__st++; a(); }; __w.SFX.hop = () => { window.__hp++; h(); }; }); await sleep(300);
+  await pg.keyboard.down('w'); await sleep(1500); await pg.keyboard.up('w'); const st1 = await E(pg, () => window.__st);
+  await E(pg, () => __w.rideToggle()); await sleep(500); await pg.keyboard.down('w'); await sleep(1500); await pg.keyboard.up('w'); const hp1 = await E(pg, () => ({ hop: window.__hp, step: window.__st })); await E(pg, () => __w.rideToggle());
+  check(`${label}: walking makes footsteps (${st1} in 1.5 s) and riding makes hops instead (${hp1.hop})`, st1 >= 2 && hp1.hop >= 2 && hp1.step === st1, { st1, hp1 });
+  if (opts.isMobile) await pg.tap('#bMenu'); await tapSel('#bMus'); const m1 = await E(pg, () => ({ music: __w.SAVE.music, pressed: document.getElementById('bMus').getAttribute('aria-pressed'), first: Object.keys(__w.LEG.music)[0] }));
+  if (opts.isMobile && !(await pg.isVisible('#bMus'))) await pg.tap('#bMenu'); await tapSel('#bMus'); const m2 = await E(pg, () => ({ music: __w.SAVE.music, pressed: document.getElementById('bMus').getAttribute('aria-pressed') }));
+  check(`${label}: the 🎵 button turns the original music on (first piece) and off again, and the choice is saved`, m1.music === m1.first && m1.pressed === 'true' && m2.music === null && m2.pressed === 'false', { m1, m2 });
+  check(`${label}: no page errors in step 3`, errs.length === 0, errs);
+  await ctx.close();
+}
+
 (async () => {
   const srv = await serve(), URL = `http://127.0.0.1:${srv.address().port}/index.html`;
   const b = await chromium.launch({ args: ARGS });
   for (const [label, opts] of [['desktop', { viewport: { width: 1100, height: 720 } }], ['iPhone 13', { ...devices['iPhone 13'] }]]) {
     if (!ONLY || ONLY === 'step1') await step1(b, URL, label, opts);
     if (!ONLY || ONLY === 'step2') await step2(b, URL, label, opts);
+    if (!ONLY || ONLY === 'step3') await step3(b, URL, label, opts);
   }
   await b.close(); srv.close();
   console.log(`\n${pass} passed, ${fail} failed (Chromium emulation; not Safari or a real phone)`); process.exit(fail ? 1 : 0);
