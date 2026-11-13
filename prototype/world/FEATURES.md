@@ -95,6 +95,10 @@ The eight orbit zones open directly from the main map (GPT's ring map; the separ
 
 GPT checked the ring map with source adapters in Node (no browser). Since then it has been run in a real browser engine here: the world suites below drive the actual page in Chromium (software WebGL), on a desktop-size window and emulated iPhones. That is still not Safari, a real phone or a real graphics chip.
 
-RESULTS_PLACEHOLDER
+**Results (Nov 13, 2026), full run on the unchanged commit `b06f850`, each suite alone, on a frozen copy:** bridges `--check` OK (curriculum 55/244/165/55, legacy 99 creatures, arena, lessons), 0 files with the child's name. best 93/93 · nav 42/42 · solar-static 9/9 · zones 26/26 · benches 18/18 · bosses 14/14 · missions 29/29 · settings 14/14 · arena 14/14 · outfits 13/13 · pets 16/16 · curriculum 44/44 · iPhone journey 12/12 (start 450 ms) · lessons 539/539 · proto 130/130 = 1,013 checks, 0 failed. index.html sha256 `5e1c1672c249…`, benches.js `93e6d87dc72c…`, arena.js `45e4358ef881…`, lessons.js `d7ea04604231…`. Chromium with software WebGL, desktop window and emulated iPhones; not Safari, not a real phone or graphics chip.
+
+The first full run, on `665470a`, found three things, all fixed in `b06f850`: the iPhone journey stopped because the station card covered the open ☰ menu; one bench check still expected the old card wording; and a read-through found that a `//` comment had switched off the captain's walking feet (now checked by a test and by a static check for comments that hide code).
+
+Playtest package: the nine game files of this folder (`index.html`, `three.min.js`, `curriculum.js`, `legacy.js`, `benches.js`, `arena.js`, `lessons.js`, `speech.js`, `sw.js`), built from the tested files. A fresh unzip opened straight from disk starts, shows the next-step chip, loads lesson pictures and saves only under `sqcw1.proto`.
 
 Multiplayer and Roblox are discussion and planning topics only. Not merged into `main`, not deployed. GPT's playtest site (https://squish-cosmos-navv2-playtest.leanclover2.chatgpt.site/) still shows GPT's earlier build, not WORLDv11 BEST3.

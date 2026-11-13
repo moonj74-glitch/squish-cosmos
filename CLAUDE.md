@@ -476,7 +476,7 @@ The tests are Playwright scripts. Run them from `tools/`, for example `node test
 
 ## Current 3D world build: WORLDv11 BEST3 (Nov 13, 2026)
 
-**Where it is.** Branch `claude/world-prototype`, draft PR #17. This is the build line now. GPT's ring main map (draft PR #20, `codex/world-visual-polish`, commits `d103ee1` and `ebe851a`) was fast-forwarded into it, and the three BEST steps are on top (`a23d950`, `7c84d01`, `ea3aa74`, `665470a`). Do not continue on `codex/world-visual-polish`. Not merged into `main`, not deployed. GPT's private playtest site (https://squish-cosmos-navv2-playtest.leanclover2.chatgpt.site/) still shows GPT's earlier build (its tested HTML was `12ff762f…`, checked with source adapters only); GPT publishes playtests.
+**Where it is.** Branch `claude/world-prototype`, draft PR #17. This is the build line now. GPT's ring main map (draft PR #20, `codex/world-visual-polish`, commits `d103ee1` and `ebe851a`) was fast-forwarded into it, and the three BEST steps are on top (`a23d950`, `7c84d01`, `ea3aa74`, `665470a`, fixes `b06f850`). Do not continue on `codex/world-visual-polish`. Not merged into `main`, not deployed. GPT's private playtest site (https://squish-cosmos-navv2-playtest.leanclover2.chatgpt.site/) still shows GPT's earlier build (its tested HTML was `12ff762f…`, checked with source adapters only); GPT publishes playtests.
 
 **Why.** Jason (Nov 2026): "You build now. GPT is paused. Go to town making this the best game we can make it." GPT's note said Jason had authorised the main-map change.
 
@@ -508,7 +508,17 @@ The tests are Playwright scripts. Run them from `tools/`, for example `node test
 
 **Tests.** `tools/test-world-best.js [step1|step2|step3]` (89 checks). `test-world-nav.js` was rewritten for the ring map and the guide (42). The other world suites were adapted to the ring map and the ☰ menu. To run suites without touching the working tree, copy the repo to a scratch folder and run them there (screenshots would otherwise change files in the repo). Run one browser suite at a time.
 
-RESULTS_PLACEHOLDER
+**Results (Nov 13, 2026), full run on the unchanged commit `b06f850`, each suite alone, on a frozen copy:** bridges `--check` OK (curriculum 55/244/165/55, legacy 99 creatures, arena, lessons), 0 files with the child's name. best 93/93 · nav 42/42 · solar-static 9/9 · zones 26/26 · benches 18/18 · bosses 14/14 · missions 29/29 · settings 14/14 · arena 14/14 · outfits 13/13 · pets 16/16 · curriculum 44/44 · iPhone journey 12/12 (start 450 ms) · lessons 539/539 · proto 130/130 = 1,013 checks, 0 failed. index.html sha256 `5e1c1672c249…`, benches.js `93e6d87dc72c…`, arena.js `45e4358ef881…`, lessons.js `d7ea04604231…`. Chromium with software WebGL, desktop window and emulated iPhones; not Safari, not a real phone or graphics chip.
+
+The first full run, on `665470a`, found three things, all fixed in `b06f850`: the iPhone journey stopped because the station card covered the open ☰ menu; one bench check still expected the old card wording; and a read-through found that a `//` comment had switched off the captain's walking feet (now checked by a test and by a static check for comments that hide code).
+
+**After-run fixes in `b06f850` (details):**
+- `toastPlace()` puts `#toast` under `#benchCard` when the card is on; `#toast` is centred with `left:0;right:0;margin:auto;width:max-content` (it was limited to half the screen on phones).
+- `benchTest` shows no toast when the station card is up; the card shows `B.msg` and `+5 ✦` (`B.plus`).
+- `#hudR.open{z-index:8}`; `body.touch #prompt` bottom 178 px.
+- `test-world-best.js` begins with `hiddenCode()`: no `//` comment in `index.html` or `benches.js` may be followed by code on the same line. Use `/* */` for a comment inside a line.
+
+**Playtest package:** `SC WORLDv11 PLAYTEST - 3D World.zip` (folder `squish-cosmos-world`, the nine game files), built from the tested files and given to Jason on Nov 13. It is not in the repository and not published.
 
 **Holds (unchanged).** No merge into `main`, no deploy, no migration of real saves, `BOSS_CAST` empty, no family likeness or child's name in `prototype/world/`. Multiplayer and Roblox are discussion and planning only.
 

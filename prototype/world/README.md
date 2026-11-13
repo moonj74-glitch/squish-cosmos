@@ -310,33 +310,34 @@ Checkpoint C1 passed static integrity and syntax checks but has NOT passed a bro
 
 ## iPhone playtest (when Jason chooses)
 
-This folder has to be on the web for an iPhone to open it. GPT publishes the approved GitHub commit to the temporary playtest address. Claude Code does not deploy it. squishcosmos.netlify.app does not change.
+This folder has to be on the web for an iPhone to open it. GPT publishes the approved GitHub commit to the temporary playtest address. Claude Code does not deploy it. squishcosmos.netlify.app does not change. On a Windows computer the folder also runs straight from disk: open `index.html` in Chrome or Edge.
+
+Steps for the WORLDv11 BEST build (the ring map):
 
 1. Open the playtest address on the iPhone in Safari.
-2. Make sure the page is the new version: the top bar shows the 🐾, 📘 and ⚙ buttons.
-3. Play.
-4. Try these steps in order and note what happened at each:
+2. Make sure the page is the new version: the top bar shows 🐾, 📘 and ☰, and a purple chip with a gold arrow sits under the place name.
+3. Try these in order and note what happened at each:
    1. Read the first tip. Walk with the left thumb and look around with the right thumb.
-   2. Switch the camera with 🎥 and decide which camera feels better.
-   3. Walk the path, collect sparkles, and try the rock steps.
-   4. Walk into the Star Nursery, make a star (a tap, then the Gravity lever) and watch the egg hatch.
-   5. Use the rocket to fly to the Moon Base. Try a big jump and drop the hammer and feather.
-   6. Back in the neighbourhood, walk into the purple Cosmic Gateway portal.
-   7. At the Solar Egg (free), take the Egg Exam and hatch a pet. Open 🐾 and make it your follower.
-   8. Enter the Orbit 1 arch (Solar Walk). Turn five of the models' gold knobs.
-   9. Challenge the Orbit 1 boss. Try losing once on purpose (nothing is lost), then win.
-   10. Enter the Orbit 2 arch. At two benches, turn the dials, press TEST, read the hint after a miss, then solve it.
-   11. Open a 📘 post beside a bench and try its quick check.
-   12. Open ⚙: pick a music track, then make a Save Code and copy it somewhere safe.
-   13. Turn on Airplane Mode and reopen the page: does the world still open?
-5. Report back:
-   - Did anything feel slow or jerky?
-   - Was anything hard to tap?
+   2. Follow the gold arrow to the Solar Egg (beside the Orbit 1 entrance). Take the Egg Exam and hatch a pet.
+   3. Tap **🐾 Ride**. Ride around, jump while riding, then tap **Hop off**. Tap your pet to squish it.
+   4. Walk into the **Home** door beside the start. Your pet lives there. Walk out again.
+   5. Follow the arrow into Orbit 1 (Solar Walk) and do the stations it points to.
+   6. When the arrow says the boss is ready, battle it (3D or Classic). Lose once on purpose (nothing is lost), then win.
+   7. Follow the arrow into Orbit 2. At a station, use the buttons on the card, press **TEST**, read the hint after a miss, then finish all its goals. The lesson should open with "What you found". Do its quick check.
+   8. Open 📘, pick a lesson whose station is not done, and tap **🧪 Do the experiment**. The arrow should lead you there.
+   9. Tap ☰, then 🎥, and try the three camera views (Follow, Close, High). Which feels best?
+   10. Tap ☰, then 🎵 for music. Tap ☰, then ⚙: make a Save Code and copy it somewhere safe.
+   11. Make a star in the Star Nursery, and fly the rocket to the Moon Base.
+   12. Turn on Airplane Mode and reopen the page: does the world still open?
+   13. If anything goes wrong: ☰, ⚙, **📋 Make a device report**, **Copy**, and send the text.
+4. Report back:
+   - Did anything feel slow or jerky, or freeze?
+   - Was anything hard to tap or hidden behind something else?
    - Did the camera ever hide the captain?
-   - Did the explanations make sense?
+   - Was it always clear what to do next?
+   - Were the stations fun to work from the card? Which were confusing?
+   - Is riding fun? Is Home worth visiting?
    - Would the player want more of the game to work this way?
-   - Which benches were fun, and which were confusing?
-   - Was the boss battle exciting enough, or should it become a first-person arena?
 
 ## WORLDv9: faster start, and the original lesson pictures and labs
 
@@ -420,5 +421,11 @@ the ring map and the guide. The other suites were adapted to the ring map (no `h
 Tests use the old High camera unless the address has `-adv` (`#wtest-adv`, `#wtest-fresh-adv`), which gives the player's
 Follow camera.
 
-RESULTS_PLACEHOLDER
+**Fixes after the first full run** (`b06f850`):
+- The captain's feet swing again when walking. A `//` comment had switched that code off; a test and a static check now guard against it.
+- On a phone, the open ☰ menu sits above the station card, so Settings can be tapped at a station.
+- At a station, the TEST result shows once, in the card. Other messages sit under the card, and phone messages use the full width.
+- The phone prompt sits clear of the Ride button.
+
+**Results (Nov 13, 2026), full run on the unchanged commit `b06f850`, each suite alone, on a frozen copy:** bridges `--check` OK (curriculum 55/244/165/55, legacy 99 creatures, arena, lessons), 0 files with the child's name. best 93/93 · nav 42/42 · solar-static 9/9 · zones 26/26 · benches 18/18 · bosses 14/14 · missions 29/29 · settings 14/14 · arena 14/14 · outfits 13/13 · pets 16/16 · curriculum 44/44 · iPhone journey 12/12 (start 450 ms) · lessons 539/539 · proto 130/130 = 1,013 checks, 0 failed. index.html sha256 `5e1c1672c249…`, benches.js `93e6d87dc72c…`, arena.js `45e4358ef881…`, lessons.js `d7ea04604231…`. Chromium with software WebGL, desktop window and emulated iPhones; not Safari, not a real phone or graphics chip.
 
