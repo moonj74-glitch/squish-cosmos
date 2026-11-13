@@ -158,3 +158,22 @@ the save, renderLP and the question bank; `esc` is the game's own. One redirect 
 game's `#overlay` scroller. `lessons.js` (1.1 MB) loads the first time a lesson is read; `speech.js` (narration only, 6 KB) at start.
 The reader shows a picture only when the original slide's words equal the world's slide words (all 55 lessons do). The lab's
 "done" mark is saved as `learn[id].lab`. Labs remain practice; clearing is still the quick check. Test: `tools/test-world-lessons.js`.
+
+## 10. WORLDv11 BEST (ring map, guide, pets, stations): what changed for integration
+
+**Places.** The Cosmic Gateway world (`hub`) no longer exists. The eight orbits open from entrances on the main map (GPT's ring
+map), and the eggs stand beside them in the neighbourhood (`outdoor`). Start-up builds four worlds (neighbourhood, Star Nursery,
+Moon Base, Solar Walk). The seven zones and the new Home room are built on the first visit. Section 9's "five home worlds" describes
+the earlier layout.
+
+**Content contract.** Unchanged. The lessons, questions, checks, creatures, odds, rewards and the copied arena, lesson pictures and
+labs are the same generated files; all four bridge checks pass on this build. The "do first" order only changes which button a lesson
+panel shows first. A lesson is still cleared by its quick check (2 of 3) or test-out, and pays by the original 13.3 rules. A station
+still pays +5 ✦ per new goal.
+
+**Save (`sqcw1.proto`).** Two small fields were added, both validated on load: `camV` (2 once the camera choice uses the new names;
+`cam` may now be `adv`, `close` or `high`) and `rideTip` (the ride hint was shown). `hubSeen` is still read from older saves and
+no longer used. Older prototype saves load. The world still never reads or writes `sqc2.*`.
+
+**Tests.** `tools/test-world-best.js` (the three steps) and the rewritten `tools/test-world-nav.js`. See README.md, last section.
+

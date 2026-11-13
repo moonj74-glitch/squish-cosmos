@@ -1,4 +1,6 @@
-# Squish Cosmos world prototype (SQUISH-COSMOS WORLDv1, WORLDv2 Moon Base, WORLDv3 Moon Base gameplay)
+# Squish Cosmos world prototype (WORLDv1 to WORLDv11 BEST3)
+
+This file is a history: the newest build is described in the last section, and `FEATURES.md` lists everything in it.
 
 A separate, playable test of a 3D Squish Cosmos world, with an explore → experiment → reward loop. It is **not** part of the game:
 
@@ -89,9 +91,13 @@ The game's 55 lessons, 244 questions, 165 transfer checks, creatures, saves, rew
 | Use (taps, lever, Clear, Star Log, pets, rockets, drop tower, dial, press, crates; pick up / put down) | **USE** (lights up green when something is in reach) | E or Enter |
 | Turn the camera | drag on the right side (works while the left thumb walks) | drag with the mouse, or the , and . keys |
 | Zoom | pinch with two fingers on the right side | mouse wheel, or - and = |
-| Camera mode | 🎥 button: **High** (13 m, above) ↔ **Close** (5 m, behind, swings round behind you as you walk) | C |
-| Retro pixels (idea from Vibe's PR #16) | ▦ button | P |
-| Help | ? | H |
+| Camera view | 🎥 button (in the ☰ menu on a phone): **Follow** (behind you, shows the horizon; the default since WORLDv11) → **Close** (5 m) → **High** (13 m, from above) | C |
+| Ride your pet | **🐾 Ride** / **Hop off** | R |
+| Squish a pet | tap it | click it |
+| Work a station | the card that appears when you walk up to it: a button for each dial, TEST and the lesson | the same card, or E on the 3D knobs |
+| Pet Book, Learning Atlas | 🐾, 📘 | B, L |
+| Music | 🎵 (in the ☰ menu on a phone) | 🎵 |
+| Help | ? (in the ☰ menu on a phone) | H |
 
 Walls, roofs and tree tops between the camera and the captain fade out, so you can see inside the Nursery from any angle.
 
@@ -376,3 +382,43 @@ Planets" had no visible place to look at it.
   reopens it after a reload, and the 22-card mapping is compared with the original game.
 - **Results:** all 14 world suites passed (nav 46/46, lessons 539/539, proto 130/130 and the rest). Bosses, nav and proto
   were rerun after the last change (a hint on locked cards); the other 11 ran just before it. Chromium only.
+
+## WORLDv11 BEST: built on the ring map (steps 1–3)
+
+Jason asked for the best game this can be. This build starts from GPT's ring main map (eight orbit entrances around the
+neighbourhood, no separate Gateway room) and adds six things in three steps. Nothing here is merged into `main` or deployed.
+
+**Step 1: smooth and safe, camera, phone screen**
+- **Follow camera (new default).** It sits behind the captain and shows the horizon, so the Nursery, the Boutique and the
+  orbit entrances are in view from the start. The old view from above is still there as High; 🎥 or C cycles Follow → Close → High.
+- **Phone buttons.** Pet Book, Atlas and ☰ stay on screen. Camera, sound, music, settings and help open from ☰.
+- **Freeze protection.**
+  - While a panel covers the world, the picture is redrawn at most 4 times a second.
+  - Resolution drops quickly when frames are slow and comes back slowly. It never goes under half.
+  - Hearts share one texture and are freed. Removed apples and balls free their shapes.
+  - If the browser drops the graphics context, a card offers to reload. The screen no longer just freezes.
+- **Device report.** Settings → "📋 Make a device report" gives a short text to copy: device, screen, graphics chip,
+  frame rate, scene size, progress counts and recent errors. It has no name and no answers.
+
+**Step 2: one next step, and pets as the heart**
+- **Next-step chip.** Under the place name: what to do next, an arrow and the distance. Hatch the free egg → the next
+  station of your orbit → the boss when it opens → the next orbit. It leads you through doors, rockets and return pads.
+- **Ride your pet.** 🐾 Ride or R. The pet grows, carries you at 1.75× walking speed and can jump.
+- **Squish your pet.** Tap or click any pet: it squashes, bounces back and gives a heart.
+- **Home.** The Home door beside the start leads to a room where up to 16 of your hatched pets live (rarest first).
+
+**Step 3: stations as hands-on toys, each orbit its own place, sound**
+- **Station card.** Walk up to a station and a card shows the goal, the readout and a big button for every dial, plus
+  TEST and the lesson. The models are 1.3× larger and the readout board is higher.
+- **Do first.** A lesson opened before its station is done offers "🧪 Do the experiment" first. After you finish the
+  station by hand, the lesson opens with "What you found" and the quick check first. Reading, clearing and rewards are as before.
+- **Orbit looks.** Each zone has its own sky, floor tint, edge crystals and a far landmark.
+- **Sound.** Footsteps, hops, squish and mount sounds, and a one-tap 🎵 music button.
+
+**Tests:** `tools/test-world-best.js` (run with `step1`, `step2` or `step3`), and `tools/test-world-nav.js` rewritten for
+the ring map and the guide. The other suites were adapted to the ring map (no `hub` world) and the ☰ menu.
+Tests use the old High camera unless the address has `-adv` (`#wtest-adv`, `#wtest-fresh-adv`), which gives the player's
+Follow camera.
+
+RESULTS_PLACEHOLDER
+

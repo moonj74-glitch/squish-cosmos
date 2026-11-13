@@ -474,10 +474,42 @@ The tests are Playwright scripts. Run them from `tools/`, for example `node test
 - **Sharing:** don't publish to Claude artifact links unless he asks. Netlify is the game's home.
 - **Explaining:** keep explanations plain. He isn't a programmer, so give click-by-click steps for anything he has to do himself.
 
-## Current main-map navigation candidate
+## Current 3D world build: WORLDv11 BEST3 (Nov 13, 2026)
 
-Continue the 3D candidate on `codex/world-visual-polish`, draft PR #20, based on WORLDv10 NAVv2 plus the accepted visual polish. The main map now has a 62 m walking radius and eight direct orbit entrances around a ring promenade. The old Gateway room is removed from this candidate. Eggs stand beside their own orbit entrances, and each orbit returns to its corresponding main-map entrance. The Moon rocket, Nursery, curriculum, progression and save namespace retain their existing roles.
+**Where it is.** Branch `claude/world-prototype`, draft PR #17. This is the build line now. GPT's ring main map (draft PR #20, `codex/world-visual-polish`, commits `d103ee1` and `ebe851a`) was fast-forwarded into it, and the three BEST steps are on top (`a23d950`, `7c84d01`, `ea3aa74`, `665470a`). Do not continue on `codex/world-visual-polish`. Not merged into `main`, not deployed. GPT's private playtest site (https://squish-cosmos-navv2-playtest.leanclover2.chatgpt.site/) still shows GPT's earlier build (its tested HTML was `12ff762f…`, checked with source adapters only); GPT publishes playtests.
 
-The tested game HTML SHA-256 is `12ff762fde2df4923ffb08249f2e049804571a986fc6dd8a1ff6e8d63aa8a8e7`. The detailed check scope is in `prototype/world/FEATURES.md`. Verification used source/renderer adapters and does not count as WebGL or physical-device testing. Keep the historical NAVv2 browser results attached to their original source. The private playtest URL is https://squish-cosmos-navv2-playtest.leanclover2.chatgpt.site/ .
+**Why.** Jason (Nov 2026): "You build now. GPT is paused. Go to town making this the best game we can make it." GPT's note said Jason had authorised the main-map change.
 
-Jason authorized the main-map change now. Multiplayer and Roblox remain discussion/planning only. Keep existing production, family-likeness and real-save migration holds.
+**The ring map (GPT).** The main map has a 62 m walking radius and eight orbit entrances around a ring promenade (`buildOrbitEntrances`, `ARCH[{o,film,x,z,entry}]`, items `arch-1..8`). The Gateway room (`hub` world) is gone. Eggs stand beside their own entrances (`egg-<key>` in `outdoor`), and each orbit returns beside its entrance. Start-up builds outdoor, nursery, moon and solar; the seven zones and `home` are built on the first visit (`ensureWorld`).
+
+**BEST step 1: smooth and safe, camera, phone bar**
+- **Camera:** `MODES` adv (Follow, the player default), close, high. `CAM0` is `'high'` under `#wtest` unless the hash has `adv`, so old tests keep the High view; use `#wtest-adv` / `#wtest-fresh-adv` for the player's camera. `camNext()` (C / 🎥). Save: `cam`, `camV:2`; a save without `camV` keeps `close`, otherwise gets the default.
+- **Phone bar:** `#bMenu` (☰) and `#hudMore` (camera, sound, music, settings, help) at 540 px and under; Pet Book and Atlas stay out. Tests on a phone must open ☰ before `#bCam` or `#bSet`.
+- **Freeze protection:**
+  - `frame()` draws at most every 250 ms while a panel (`LX`) is open, and not at all in the arena or after a lost context.
+  - `qualityStep`: 1.5 s windows; over 34 ms → ×0.8, over 80 ms → ×0.6, floor `QMIN` 0.5; up ×1.12 only after 4 good windows. It is off under `#wtest` (tests call it directly).
+  - Hearts share `HEART0` and are freed (`heartGone`). `freeObj` frees removed props; `mat()` marks shared materials so they are never disposed.
+  - `webglcontextlost` shows `#ctxlost` with a reload button.
+- **Device report:** `deviceReport()` (Settings). No name, no answers.
+- **Correction:** REVIEWv25 said apples were unlimited. They were already capped at 7 (balls 4) by `trimProps`; the real defect was that removed ones never freed their shapes.
+
+**BEST step 2: guide, ride, squish, Home**
+- **Guide:** `guideStep()` (a pinned lesson first → the free egg → for the current orbit, `nextOrbit()`: its boss as soon as `bossOpen`, otherwise its next station → done), `guideWaypoint()` (the way there through exits, rockets, doors and `ARCH` entrances), `gwPtrTick()` (chip `#gwPtr`), `GUIDE_PIN`.
+- **Ride:** `rideToggle()` (R, `#bRide`), `RIDE_SPD` 1.75, `RIDE_SCALE` 1.9; `rideOff()` on travel, arena and pet changes. Save: `rideTip`.
+- **Squish:** `tapWorld(x,y)` raycasts short taps and clicks onto pets → `squishPet`.
+- **Home:** `buildHome()` (world `home`, door item `home-door` at (-6.75,22)), `homeList()` (rarest first, `HOME_MAX` 16), `homeRefresh` rebuilds only when the collection changes.
+
+**BEST step 3: stations, orbit looks, do first, sound**
+- **Station card:** `benchCardShow(B)` renders the goal, readout and buttons (`data-bc` = dial index, `test`, `lesson`); `benchNear()` (within 4.6 m of the front) shows it. `BENCH_SCALE` 1.3. The 3D knobs still work with USE.
+- **Do first:** the lesson `home` view offers `goexp` (sets `GUIDE_PIN`) until the station is done; then it shows `.found` (the station's `goals[].yes`) and the quick check first. `benchTest(B,true)` opens the lesson 3.4 s after the last goal is first solved by hand. Clearing and rewards are unchanged.
+- **Orbit looks:** `skyDome`, `zoneDress(W,name,Z)` (floor tint, accent rings, edge crystals, a far landmark per zone).
+- **Sound:** `SFX.step/hop/squish/mount`; `#bMus` one-tap music (`musUI`).
+- `sw.js` cache: `sqc-world-v11-1`.
+
+**Tests.** `tools/test-world-best.js [step1|step2|step3]` (89 checks). `test-world-nav.js` was rewritten for the ring map and the guide (42). The other world suites were adapted to the ring map and the ☰ menu. To run suites without touching the working tree, copy the repo to a scratch folder and run them there (screenshots would otherwise change files in the repo). Run one browser suite at a time.
+
+RESULTS_PLACEHOLDER
+
+**Holds (unchanged).** No merge into `main`, no deploy, no migration of real saves, `BOSS_CAST` empty, no family likeness or child's name in `prototype/world/`. Multiplayer and Roblox are discussion and planning only.
+
+**Next.** Jason's real-iPhone playtest of this build (GPT publishes the playtest when Jason says so). Then: his choice on the boss cast and his music; whether the 3D world becomes the game (needs a save plan). Ideas not built: haptics, creature chat, Daily Star, splitting the large single file.

@@ -49,7 +49,7 @@ const go = async (pg, w) => { await pg.evaluate((w) => __w.go(w), w); return wai
     await at('bench-o2-shine-1'); const pr = await pg.evaluate(() => document.querySelector('#prompt').innerText); await pg.keyboard.press('KeyE'); await sleep(200); await pg.keyboard.press('KeyE'); await sleep(200);
     const st = await pg.evaluate(() => __w.BENCH['o2-shine'].st.slice());
     const card = await pg.evaluate(() => ({ on: document.querySelector('#benchCard').classList.contains('on'), t: document.querySelector('#benchCard').innerText }));
-    check('desktop: at a bench, a readable card mirrors its readout (name, goal, state)', card.on && /Fusion Furnace/.test(card.t) && /Goal 1\/3/.test(card.t) && /15 million|Fusion!/.test(card.t), card);
+    check('desktop: at a bench, a readable card mirrors its readout (name, goal, state)', card.on && /Fusion Furnace/.test(card.t) && /Goal 1 of 3/.test(card.t) && /15 million|Fusion!/.test(card.t) && /TEST/.test(card.t), card);
     check('desktop: USE on the "Core heat" dial turns it (prompt names the dial and its setting)', /Core heat: 5,500 °C/.test(pr) && st[1] === 2, { pr, st });
     await at('bench-o2-shine-test'); await pg.keyboard.press('KeyE'); await sleep(300);
     const f2 = await pg.evaluate(() => ({ goal: __w.BENCH['o2-shine'].goal, dust: __w.SAVE.dust, act: (__w.SAVE.learn['o2-shine'] || {}).act, saved: JSON.parse(localStorage.getItem('sqcw1.proto')).bench }));
