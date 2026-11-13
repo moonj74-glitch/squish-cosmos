@@ -40,10 +40,10 @@ const fits = (pg, sel) => pg.evaluate((s) => { const e = document.querySelector(
   const ctx = await b.newContext({ ...devices['iPhone 13'] }); const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
   const t0 = Date.now(); await pg.goto(URL + '#wtest-sw'); await ready(pg); const startMs = Date.now() - t0;
   check(`iPhone: the world starts (${startMs} ms in this container's software renderer)`, startMs < 15000, startMs);
-  // neighbourhood -> Gateway
-  const g = await tapAt(pg, 'hub-gate'); const inHub = await waitFor(pg, () => __w.world === 'hub' && !__w.busy, undefined, 8000);
+  // the main map: all eight orbit entrances stand around the ring (the old Gateway room is gone)
+  const ring = await pg.evaluate(() => [1, 2, 3, 4, 5, 6, 7, 8].every((o) => __w.WORLDS.outdoor.items.some((i) => i.id === 'arch-' + o)));
   await pg.screenshot({ path: path.join(SHOTS, 'v7-iphone-gateway.png') });
-  check('iPhone: tapping USE at the purple portal enters the Cosmic Gateway', g && inHub);
+  check('iPhone: the main map has an entrance for each of the eight orbits', ring);
   // Solar Egg by taps
   await tapAt(pg, 'egg-solar'); await waitFor(pg, () => __w.lx && __w.lx.view === 'egg'); await pg.tap('#lxBox [data-lx=exam]');
   for (let i = 0; i < 5; i++) { await answerTap(pg, i !== 2); await pg.tap('#lxBox [data-lx=qnext]'); await sleep(60); }

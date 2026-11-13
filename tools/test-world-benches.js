@@ -31,12 +31,9 @@ const go = async (pg, w) => { await pg.evaluate((w) => __w.go(w), w); return wai
     check('every bench station has a bench definition and is built in its zone', benches.every((s) => inv.defs.includes(s.lesson) && inv.built.includes(s.lesson) && inv.worlds.includes(s.world)), { missing: benches.filter((s) => !inv.built.includes(s.lesson)).map((s) => s.lesson) });
     const trivial = await pg.evaluate(() => Object.entries(__w.BENCH).filter(([k, B]) => B.D.goals[0].ok(B.st, B)).map(([k]) => k));
     check('no bench starts with its first goal already met (you have to change something)', trivial.length === 0, trivial);
-    check('the Cosmic Gateway exists, with its zones', inv.worlds.includes('hub') && benches.every((s) => inv.worlds.includes(s.world)), inv.worlds);
-    // walk in: neighbourhood gate -> Gateway -> Orbit 2 arch
-    await pg.evaluate(() => __w.teleport(-11, -10.8, Math.PI)); const atGate = await waitFor(pg, () => __w.near === 'hub-gate', undefined, 3000);
-    await pg.keyboard.press('KeyE'); const inHub = await waitFor(pg, () => __w.world === 'hub' && !__w.busy, undefined, 6000);
-    check('desktop: USE at the neighbourhood\'s Cosmic Gateway portal enters the Gateway', atGate && inHub);
-    const arch = await pg.evaluate(() => { const it = __w.WORLDS.hub.items.find((i) => i.id === 'arch-2'); return { x: it.x, z: it.z }; });
+    check('every bench zone exists, and the main map has all eight orbit entrances', benches.every((s) => inv.worlds.includes(s.world)) && await pg.evaluate(() => [1, 2, 3, 4, 5, 6, 7, 8].every((o) => __w.WORLDS.outdoor.items.some((i) => i.id === 'arch-' + o))), inv.worlds);
+    // walk in: the main map's Orbit 2 entrance (the ring map has one entrance per orbit; the old Gateway room is gone)
+    const arch = await pg.evaluate(() => { const it = __w.WORLDS.outdoor.items.find((i) => i.id === 'arch-2'); return { x: it.x, z: it.z }; });
     await pg.evaluate(([x, z]) => { const d = Math.hypot(x, z), ux = x / d, uz = z / d; __w.teleport(x - ux * 1.9, z - uz * 1.9, Math.atan2(ux, uz)); }, [arch.x, arch.z]);
     const atArch = await waitFor(pg, () => __w.near === 'arch-2', undefined, 3000); await settle(pg); const ap = await pg.evaluate(() => document.querySelector('#prompt').innerText);
     await pg.keyboard.press('KeyE'); const inZone = await waitFor(pg, () => __w.world === 'stars' && !__w.busy, undefined, 6000);

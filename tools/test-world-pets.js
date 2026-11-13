@@ -32,10 +32,9 @@ const click = (pg, sel) => pg.evaluate((s) => { const b = document.querySelector
     await pg.goto(URL + '#wtest-fresh'); await ready(pg);
     const L = await pg.evaluate(() => ({ n: __w.LEG.creatures.length, eggs: Object.keys(__w.LEG.eggs), free: __w.SAVE.free, crew: __w.LEG.creatures.filter((c) => c.cat === 'crew').length, fox: !!__w.LEG.creatures.find((c) => c.id === 'cuddlefox') }));
     check('D1: 99 original creatures (crew left out for privacy), 8 eggs, the Cuddle Fox; a new player has a free Solar Egg', L.n === 99 && L.eggs.length === 8 && L.crew === 0 && L.fox && L.free.solar === 1, L);
-    // the Gateway's Solar Egg pedestal, by walking
-    await pg.evaluate(() => __w.go('hub')); await waitFor(pg, () => __w.world === 'hub' && !__w.busy, undefined, 8000);
-    const eg = await pg.evaluate(() => { const i = __w.WORLDS.hub.items.find((x) => x.id === 'egg-solar'); return { x: i.x, z: i.z }; });
-    await pg.evaluate(([x, z]) => { const d = Math.hypot(x, z), ux = x / d, uz = z / d; __w.teleport(x + ux * 1.3, z + uz * 1.3, Math.atan2(-ux, -uz)); }, [eg.x, eg.z]);
+    // the Solar Egg pedestal beside the Orbit 1 entrance on the main map, by walking (approached from the map's centre side)
+    const eg = await pg.evaluate(() => { const i = __w.WORLDS.outdoor.items.find((x) => x.id === 'egg-solar'); return { x: i.x, z: i.z }; });
+    await pg.evaluate(([x, z]) => { const d = Math.hypot(x, z), ux = x / d, uz = z / d; __w.teleport(x - ux * 1.3, z - uz * 1.3, Math.atan2(ux, uz)); }, [eg.x, eg.z]);
     const atEgg = await waitFor(pg, () => __w.near === 'egg-solar' && /free!/.test(document.querySelector('#prompt').innerText), undefined, 3000);
     await pg.keyboard.press('KeyE'); await waitFor(pg, () => __w.lx && __w.lx.view === 'egg', undefined, 3000); const ep = await lxText(pg);
     check('D1: walking up to the Solar Egg says it is free; USE shows the egg, its odds table and the exam button', atEgg && /Solar Egg/.test(ep) && /5 questions from Orbit 1/.test(ep) && /Take the Egg Exam \(free\)/.test(ep) && /Cosmic Mythic/.test(ep), ep.slice(0, 300));

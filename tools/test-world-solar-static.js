@@ -80,7 +80,9 @@ check('inline world JavaScript parses', () => {
 check('the world constructs the Solar Walk and connects back to the neighbourhood', () => {
   assert.match(world, /function buildSolarWalk\(\)/);
   assert.match(world, /solar:buildSolarWalk\(\)/);
-  assert.match(world, /id:'solar-gate'/);
+  // ring map: Orbit 1's entrance (arch-1) leads to the Solar Walk (the old 'solar-gate' portal is gone)
+  assert.match(world, /id:'arch-'\+orbit/);
+  assert.match(world, /ZONE_OF_ORBIT=\{1:'solar'/);
   assert.match(world, /id:'solar-home'/);
   assert.match(world, /learnAct\(a\.kind\)/);
   assert.match(world, /const LOCN=\{[^}]*solar:'Solar Walk'/);
