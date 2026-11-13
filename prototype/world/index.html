@@ -21,7 +21,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 #hudLoc{top:calc(60px + var(--sat));left:calc(10px + var(--sal));flex-direction:column;align-items:flex-start}#needChip{font-size:.85rem;max-width:min(60vw,320px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 #loc{font-size:.85rem;min-height:32px;padding:4px 10px}
 #ctxlost{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(10,6,30,.92);text-align:center;font-weight:800;line-height:1.6}#ctxlost.on{display:grid}#ctxlost button{margin-top:12px;min-height:48px;padding:10px 18px;border-radius:14px;border:0;background:var(--mint);color:#0b2a20;font-weight:900;font-size:16px}
-#gwPtr{font-size:.85rem;min-height:36px;padding:4px 12px;border-color:#b58cff;background:rgba(58,40,130,.92);font-weight:800}#gwArrow{display:inline-block;transition:transform .15s linear;color:#d9c4ff}
+#bRide{position:fixed;z-index:6;right:calc(14px + var(--sar));bottom:calc(14px + var(--sab));min-height:44px;font-weight:800;border-color:#ff8fc8}body.touch #bRide{right:calc(24px + var(--sar));bottom:calc(124px + var(--sab))}#bRide[aria-pressed=true]{background:#ff8fc8;color:#1a1036}body.in-arena #bRide{display:none}
+#gwPtr{font-size:.85rem;min-height:36px;padding:4px 12px;border-color:#b58cff;background:rgba(58,40,130,.92);font-weight:800}#gwArrow{display:inline-block;transition:transform .15s linear;color:#ffd76a;flex:none}#gwPtr{max-width:min(92vw,460px);gap:6px}#gwTarget{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#gwDist{flex:none;color:#d9c4ff}
 .chip{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;display:flex;gap:6px;align-items:center;min-height:40px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .chip.btn{min-width:44px;min-height:44px;justify-content:center}
 .chip.btn[aria-pressed=true]{border-color:var(--mint);color:#cbffea}
@@ -119,7 +120,7 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
  <span class="chip" title="Star types made in the Star Forge"><span class="ic">★</span><span id="stars">0/5</span></span>
  <span class="proto">World prototype</span>
 </div>
-<div class="hud" id="hudLoc"><span class="chip" id="loc" aria-live="polite">Neighbourhood</span><button class="chip btn" id="needChip" style="display:none" aria-label="Your pet needs something">🐾</button><button class="chip btn" id="gwPtr" style="display:none"><span id="gwArrow" aria-hidden="true">⬆</span> <span id="gwTarget">Orbit 1</span> <span id="gwDist"></span></button></div>
+<div class="hud" id="hudLoc"><span class="chip" id="loc" aria-live="polite">Neighbourhood</span><button class="chip btn" id="needChip" style="display:none" aria-label="Your pet needs something">🐾</button><button class="chip btn" id="gwPtr" style="display:none"><span id="gwArrow" aria-hidden="true">⬆</span><span id="gwTarget">Next step</span><span id="gwDist"></span></button></div>
 <div class="hud" id="hudR">
  <button class="chip btn" id="bPets" title="Pet Book (B)" aria-label="Pet Book">🐾</button>
  <button class="chip btn" id="bAtlas" title="Learning Atlas: all 55 lessons (L)" aria-label="Learning Atlas">📘</button>
@@ -137,6 +138,7 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
 <div id="flash" aria-hidden="true"></div>
 <div id="ctxlost" role="alertdialog" aria-label="Graphics paused"><div><b>The graphics paused.</b><br>Your progress is saved.<br><button id="ctxReload">Tap to reload</button></div></div>
 <div id="card" role="dialog" aria-live="polite"></div>
+<button class="chip btn" id="bRide" aria-pressed="false" title="Ride your pet (R)">🐾 <span id="rideLbl">Ride</span></button>
 <div id="tc">
  <div id="joyHint">drag here<br>to move</div>
  <div id="joyBase"><div id="joyKnob"></div></div>
@@ -148,9 +150,9 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
  <h2>How to play</h2>
  <p><b>Explore:</b> follow the ring path around the main map. Each of the eight orbits has its own numbered entrance. The Star Nursery and Moon rocket are nearby too.</p>
  <b>iPhone / iPad</b>
- <ul><li>Left thumb: drag anywhere on the left side to walk.</li><li>Right thumb: drag on the right side to turn the camera. Pinch with two fingers to zoom.</li><li><b>JUMP</b> to jump (hold for a higher jump). <b>USE</b> works when a green prompt shows.</li><li>🎥 switches between the high camera and the close camera behind you.</li></ul>
+ <ul><li>Left thumb: drag anywhere on the left side to walk.</li><li><b>RIDE</b> to ride your pet: it is faster. Tap a pet to squish it.</li><li>Right thumb: drag on the right side to turn the camera. Pinch with two fingers to zoom.</li><li><b>JUMP</b> to jump (hold for a higher jump). <b>USE</b> works when a green prompt shows.</li><li>🎥 switches between the high camera and the close camera behind you.</li></ul>
  <b>Keyboard</b>
- <ul><li>W A S D or arrow keys: walk. Space: jump.</li><li>E or Enter: use. C: switch camera.</li><li>Mouse drag, or the , and . keys: turn the camera. Mouse wheel, or - and =: zoom.</li><li>L or 📘: the Learning Atlas (all 55 lessons). Esc closes it.</li><li>H: this help.</li></ul>
+ <ul><li>W A S D or arrow keys: walk. Space: jump.</li><li>E or Enter: use. C: switch camera. R: ride your pet. Click a pet to squish it.</li><li>Mouse drag, or the , and . keys: turn the camera. Mouse wheel, or - and =: zoom.</li><li>L or 📘: the Learning Atlas (all 55 lessons). Esc closes it.</li><li>H: this help.</li></ul>
  <p><b>Lessons:</b> a 📘 post stands next to some experiments. Walk up and USE it to read the lesson, try a quick check or test out. All optional: nothing is lost by a wrong answer.</p>
  <p class="proto">This is a separate test of a 3D world. It doesn't touch your Squish Cosmos saves, pets or progress.</p>
  <button class="act" id="bHelpClose">Let's go</button>
@@ -206,7 +208,7 @@ if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKE
  if(r.cr&&typeof r.cr==='object')for(const [id,v] of Object.entries(r.cr))if(CIDS.has(id)&&v&&int(v.n,1,1e5))SAVE.cr[id]={n:v.n,s:int(v.s,0,v.n)?v.s:0};
  SAVE.nu=Math.max(1,...SAVE.pets.map(p=>p.u+1),int(r.nu,1,1e7)?r.nu:1);if(SAVE.pets.some(p=>p.u===r.active))SAVE.active=r.active;
  if(r.free&&typeof r.free==='object'){SAVE.free={};for(const [k,v] of Object.entries(r.free))if(EIDS.has(k)&&int(v,0,5))SAVE.free[k]=v;}
- if(r.pendEgg&&EIDS.has(r.pendEgg.egg))SAVE.pendEgg={egg:r.pendEgg.egg,free:!!r.pendEgg.free};if(r.eggTip)SAVE.eggTip=1;if(r.hubSeen)SAVE.hubSeen=1;const MK=Object.keys((L0.music)||{});if(MK.includes(r.music))SAVE.music=r.music;
+ if(r.pendEgg&&EIDS.has(r.pendEgg.egg))SAVE.pendEgg={egg:r.pendEgg.egg,free:!!r.pendEgg.free};if(r.eggTip)SAVE.eggTip=1;if(r.rideTip)SAVE.rideTip=1;if(r.hubSeen)SAVE.hubSeen=1;const MK=Object.keys((L0.music)||{});if(MK.includes(r.music))SAVE.music=r.music;
  // WORLDv7: question boxes (original spaced repetition), elements, recipes found, stats
  const QIDS=new Set(C0.bank?C0.bank.map(q=>q.id):[]);if(r.q&&typeof r.q==='object')for(const [id,v] of Object.entries(r.q))if(QIDS.has(id)&&v&&int(v.b,0,5))SAVE.q[id]={b:v.b,r:int(v.r,0,1e6)?v.r:0,w:int(v.w,0,1e6)?v.w:0};
  const ELKS=new Set((L0.elements||[]).map(e=>e.k));if(r.el&&typeof r.el==='object')for(const [k,v] of Object.entries(r.el))if(ELKS.has(k)&&int(v,0,1e6))SAVE.el[k]=v;
@@ -473,7 +475,9 @@ function buildOutdoor(){const W=newWorld('outdoor'),s=W.scene;
  mesh(new T.CylinderGeometry(3.3,3.4,.3,32),mat(0x6b4fd0),-10,.15,22,s);
  const pd=mesh(new T.PlaneGeometry(1.4,2),mat(0x2a1f66,{side:T.DoubleSide}),-7.15,1,22,s);pd.rotation.y=PI/2;
  for(const a of[.6,1.4,2.2]){const w=mesh(new T.CircleGeometry(.4,16),new T.MeshBasicMaterial({color:0xffe6a8}),-10+Math.cos(a)*3.15,1.9,22+Math.sin(a)*3.15,s);w.lookAt(-10+Math.cos(a)*9,1.9,22+Math.sin(a)*9);}
- const hl=label('Home',{border:'#45d6a6'});hl.position.set(-10,4.1,22);s.add(hl);
+ const hl=label('🏠 Home · your pets',{border:'#45d6a6'});hl.position.set(-10,4.1,22);s.add(hl);
+ W.items.push({id:'home-door',x:-6.75,z:22,size:.7,reach:1.5,cue:true,top:2.6,label:()=>'Go inside your Home: the creatures you hatch live here',ok:()=>true,act:()=>goWorld('home')});
+ W.entries=Object.assign(W.entries||{},{home:{x:-5.4,z:22,f:PI/2}});
  // launch pad and rocket
  mesh(new T.CylinderGeometry(2.4,2.5,.3,32),mat(0x9aa3c2),10,.15,22,s);W.circles.push({x:10,z:22,r:2.4,top:.3});
  makeRocket(W,10,22);const ml=label('🚀 To the Moon Base',{border:'#9ad7ff',h:.5});ml.position.set(10,5,22);s.add(ml);
@@ -1628,7 +1632,7 @@ function arenaHost(){if(ARX||!window.SQC_ARENA)return ARX;
   crewName:()=>'',captainSpec:()=>null,HUMANS:{},save:()=>{SAVE.arSet=Object.assign({},ARSET.ar);persist();},
   S:{set:ARSET,name:'Captain',get q(){return SAVE.q;},get stats(){return SAVE.stats;}},ALLQ,Q2C:QOWNER,LESSON:LES,BOSSES:LEG.bosses});
  return ARX;}
-function arenaGo(o){const A=arenaHost();if(!A)return false;if(LX)lxClose();hideCard();arenaO=o;keys.clear();A.arenaStart(o);return true;}
+function arenaGo(o){const A=arenaHost();if(!A)return false;rideOff();if(LX)lxClose();hideCard();arenaO=o;keys.clear();A.arenaStart(o);return true;}
 
 /* ---------- player, pets, worlds ---------- */
 const WORLDS={outdoor:buildOutdoor(),nursery:buildNursery(),moon:buildMoon(),solar:buildSolarWalk()};
@@ -1853,7 +1857,7 @@ function makeCreature3D(c){const g=new T.Group(),sh={round:[1,1,1],wide:[1.25,.8
 let petFollower=null;
 function petsRefresh(){const act=SAVE.pets.find(p=>p.u===SAVE.active),want=act?act.id:null;
  if(petFollower&&petFollower.cid===want&&petFollower.u===(act&&act.u))return;
- if(petFollower){const i=pets.indexOf(petFollower);if(i>=0)pets.splice(i,1);W.scene.remove(petFollower.o.g,petFollower.o.shadow);petFollower=null;}
+ if(petFollower){if(RIDE===petFollower)rideOff();const i=pets.indexOf(petFollower);if(i>=0)pets.splice(i,1);W.scene.remove(petFollower.o.g,petFollower.o.shadow);petFollower=null;}
  if(!want||!CRE[want])return;const o=makeCreature3D(CRE[want]);if(act.sh){o.g.traverse(m=>{if(m.material&&m.material.emissive){m.material=m.material.clone();m.material.emissive=new T.Color(0xffe680);m.material.emissiveIntensity=.25;}});}
  if(act.fit)o.g.add(fitAccessory(act.fit,o.sh));o.g.scale.setScalar(.8+.08*(act.age||0));if(act.nova){o.g.traverse(m=>{if(m.material&&m.material.emissive){m.material=m.material.clone();m.material.emissive=new T.Color(act.nova===2?0xff7ad9:0x7af0ff);m.material.emissiveIntensity=.35;}});const gl=glow(act.nova===2?0xff7ad9:0x7af0ff,2.2,.45);gl.position.y=.4;o.g.add(gl);}
  const pt={o,cid:want,x:P.x+.6,z:P.z+2.2,y:0,f:P.f,hop:0,side:0,dist:2.6,cheer:1,hearts:[],follow:true};pt.u=act.u;pets.push(pt);W.scene.add(o.g,o.shadow);petFollower=pt;needChip();}
@@ -1918,28 +1922,86 @@ function hatchStarling(F,Wd){SFX.hatch();const col=SAVE.starlingColor||'#ffe08a'
  const bur=glow(new T.Color(col),5,1);bur.position.set(e.x,1,e.z);Wd.scene.add(bur);let k=1;const fade=()=>{k-=.05;bur.material.opacity=k;bur.scale.setScalar(5+(1-k)*4);if(k>0)requestAnimationFrame(fade);else Wd.scene.remove(bur);};fade();
  toast('The egg hatched! A Starling joined you. It glows the colour of the star that warmed it.',5200);}
 if(SAVE.hatched){starling=makeStarling(SAVE.starlingColor||'#ffe08a');pets.push({o:starling,x:P.x-1.2,z:P.z+1.4,y:.6,f:P.f,hop:0,side:-1,dist:1.9,cheer:0,hearts:[],fly:true});W.scene.add(starling.g,starling.shadow);}
-petsRefresh();refundEgg();if(!SAVE.pets.length&&(SAVE.free.solar||0)>0&&!SAVE.eggTip)softToast('🥚 Your free Solar Egg waits beside the Orbit 1 entrance on the left side of the main map.',6000,()=>{SAVE.eggTip=1;persist();});
+petsRefresh();refundEgg();if(!SAVE.pets.length&&(SAVE.free.solar||0)>0&&!SAVE.eggTip)softToast('Follow the gold arrow at the top: it always shows your next step. Tap it for a hint.',6000,()=>{SAVE.eggTip=1;persist();});
 // pets can be petted
 Object.values(WORLDS).forEach(world=>world.items.push(petItem()));
 Object.values(WORLDS).forEach(cueRings);Object.values(WORLDS).forEach(buildWorldDetails);Object.values(WORLDS).forEach(mergeStatic);
 // E4: an orbit zone is built once, on the first visit, with everything the start-up build used to give it
 // (benches, 📘 posts, boss pod, Mission Control, Fusion Core and Nova Lab in Orbit 2, petting, cue rings, merged scenery)
-function ensureWorld(name){if(WORLDS[name])return WORLDS[name];if(!ZONE_NAMES.includes(name))return null;
+/* ---------- BEST step 2: Home. The creatures you have hatched live here (up to 16, rarest in the middle). ----------
+   Walk up and USE (or tap) one to squish it and hear its fact. The room is built on the first visit and re-filled whenever
+   the collection has changed. Names, rarities and facts are the original game's (legacy.js). */
+const HOME_MAX=16;
+function buildHome(){const W=newWorld('home'),s=W.scene;sky(W,0x241440,0x3a2466,34,90);
+ s.add(new T.HemisphereLight(0xffeaf6,0x4a3070,2));const sun=new T.DirectionalLight(0xfff0d8,1.1);sun.position.set(6,18,8);s.add(sun);
+ const fl=mesh(new T.CircleGeometry(11,48),mat(0x6b4fa8),0,0,0,s);fl.rotation.x=-PI/2;
+ const rug=mesh(new T.CircleGeometry(7.8,48),mat(0xff9ec8),0,.012,0,s);rug.rotation.x=-PI/2;const r2=mesh(new T.RingGeometry(4,4.35,48),mat(0xffe08a),0,.016,0,s);r2.rotation.x=-PI/2;
+ mesh(new T.CylinderGeometry(11,11,3.4,48,1,true),TM({color:0xe6daff,side:T.BackSide}),0,1.7,0,s);   // round wall, seen from inside only
+ for(let k=0;k<8;k++){const a=k/8*TAU+.39,w=mesh(new T.CircleGeometry(.7,20),new T.MeshBasicMaterial({color:0xffe6a8}),Math.sin(a)*10.9,2.1,Math.cos(a)*10.9,s);w.lookAt(0,2.1,0);}
+ W.bound={x:0,z:0,r:10.1};W.spawn={x:0,z:7.4,f:PI};W.entries={outdoor:W.spawn};W.camIn=.72;
+ mesh(new T.CylinderGeometry(1.2,1.2,.16,24),mat(0x6a59b8),0,.08,9.2,s);const pl=label('↩ Main map',{h:.5,border:'#45d6a6'});pl.position.set(0,2.2,9.2);s.add(pl);
+ W.items.push({id:'home-exit',x:0,z:9.2,size:1.1,reach:1.4,cue:true,top:2.4,label:()=>'Back to the main map',ok:()=>true,act:()=>goWorld('outdoor')});
+ const tl=label('🏠 Home',{h:.7,border:'#ff8fc8'});tl.position.set(0,5.2,-9.5);s.add(tl);
+ mesh(rboxGeo(1.1,1,.7),mat(0x2a1f66),-8.2,.5,3.4,s);const bk=label('🐾 Pet Book',{h:.4,border:'#ffd76a'});bk.position.set(-8.2,1.9,3.4);s.add(bk);W.circles.push({x:-8.2,z:3.4,r:.8,top:9});
+ W.items.push({id:'home-book',x:-8.2,z:3.4,size:.7,reach:1.4,cue:true,top:1.7,label:()=>'Open the Pet Book',ok:()=>true,act:()=>$('#bPets').click()});
+ W.homePets=[];W.homeSig=null;W.homeG=null;return W;}
+function homeList(){const rank=k=>LEG.tiers.indexOf(k);return Object.keys(SAVE.cr).filter(id=>CRE[id]&&(SAVE.cr[id].n||0)>0).sort((a,b)=>rank(CRE[b].rar)-rank(CRE[a].rar)||CRE[a].name.localeCompare(CRE[b].name)).slice(0,HOME_MAX);}
+function homeRefresh(W){const ids=homeList(),sig=ids.map(id=>id+(SAVE.cr[id].s?'*':'')).join();if(sig===W.homeSig)return;W.homeSig=sig;
+ if(W.homeG){W.scene.remove(W.homeG);freeObj(W.homeG);W.homeG.traverse(o=>{const k=LABELS.indexOf(o);if(k>=0)LABELS.splice(k,1);});}
+ W.homePets.forEach(h=>h.hearts.forEach(heartGone));W.homePets=[];W.items=W.items.filter(i=>!/^homepet-/.test(i.id));W.circles=W.circles.filter(c=>!c.home);
+ const g=W.homeG=new T.Group();W.scene.add(g);
+ if(!ids.length){const e=label('No creatures yet. Hatch an egg and it will live here!',{h:.5,border:'#ffd76a'});e.position.set(0,2.4,0);g.add(e);return;}
+ const n=ids.length,inner=Math.min(n,5),outer=n-inner;
+ ids.forEach((id,i)=>{const c=CRE[id],own=SAVE.cr[id],mid=i<inner,k=mid?i:i-inner,cnt=mid?inner:outer,a=(k/cnt)*TAU+(mid?0:.3),R=mid?(inner===1?0:2.4):6.2,x=Math.sin(a)*R,z=-Math.cos(a)*R-(mid?.4:0);
+  const col=new T.Color(rarCol(c.rar));mesh(new T.CylinderGeometry(.78,.86,.22,24),TM({color:col}),x,.11,z,g);
+  const o=makeCreature3D(c);if(own.s){const sp=glow(0xfff2a8,1.5,.55);sp.position.y=.5;o.g.add(sp);}g.add(o.g);
+  const lb=label(c.name+(own.s?' ✨':''),{h:.32,border:rarCol(c.rar)});lb.position.set(x,2+(c.shape==='big'?.3:0),z);g.add(lb);
+  const e={o,id,x,z,y:.22,f:0,hop:i*1.7,cheer:0,squish:0,hearts:[]};W.homePets.push(e);W.circles.push({x,z,r:.8,top:9,home:1});
+  W.items.push({id:'homepet-'+id,x,z,size:.75,reach:1.25,top:2.3,label:()=>`Squish ${c.name}`,ok:()=>true,act:()=>{squishPet(e);SFX.squish();toast(`${c.name} · ${rarLbl(c.rar)}${own.n>1?` · you have ${own.n}`:''}. ${c.fact||''}`,6500);}});});}
+function homeStep(dt,t){for(const e of W.homePets){e.cheer=Math.max(0,e.cheer-dt);const bob=Math.sin(t*1.6+e.hop)*.03+(e.cheer>0?Math.abs(Math.sin(e.cheer*9))*.35:0);
+  e.f+=angDiff(e.f,Math.atan2(P.x-e.x,P.z-e.z))*Math.min(1,dt*3);e.o.g.position.set(e.x,e.y+bob,e.z);e.o.g.rotation.y=e.f;petScale(e,1+Math.sin(t*2.2+e.hop)*.025,dt);heartsStep(e,dt,e.y+bob);}}
+function ensureWorld(name){if(WORLDS[name])return WORLDS[name];
+ if(name==='home'){const Wh=buildHome();WORLDS.home=Wh;Wh.items.push(petItem());cueRings(Wh);mergeStatic(Wh);return Wh;}   // built on the first visit, like the zones
+ if(!ZONE_NAMES.includes(name))return null;
  const Wz=buildZone(name);WORLDS[name]=Wz;zonesBuilt++;buildPosts(name);postRefresh();Wz.items.push(petItem());cueRings(Wz);buildWorldDetails(Wz);mergeStatic(Wz);zoneRefresh();if(FC.W===Wz)fcPaint();return Wz;}
-function petItem(){return {id:'pet',dyn:true,get x(){return pets[0].x;},get z(){return pets[0].z;},size:.4,reach:.85,r:1.25,label:()=>`Pet ${mochi.name}`+(starling?' and Starling':''),ok:()=>true,act:()=>{for(const p of pets){p.cheer=1.2;heart(p);}SFX.pet();}};}
+/* ---------- BEST step 2: ride your pet, squish your pet ----------
+   Riding: your follower (or Moon Mochi) grows, carries the captain and moves 1.75 times faster. R or the Ride button.
+   Squish: tap or click any pet (or USE next to it): it squashes, bounces back and sends up a heart. */
+let RIDE=null,RIDE_Y=0;const RIDE_SPD=1.75,RIDE_SCALE=1.9;
+SFX.squish=()=>{tone(640,.08,'sine',.08,.55);tone(360,.13,'sine',.07,1.6,.07);};SFX.mount=()=>{tone(392,.08,'triangle',.06);tone(523,.1,'triangle',.06,0,.07);tone(659,.14,'triangle',.06,0,.14);};
+const petNameOf=p=>p.o.name||'your pet';
+function rideUI(){$('#bRide').setAttribute('aria-pressed',RIDE?'true':'false');$('#rideLbl').textContent=RIDE?'Hop off':'Ride';}
+function rideOff(){if(!RIDE)return;RIDE.o.g.scale.setScalar(RIDE.base||1);RIDE.follow=false;RIDE=null;RIDE_Y=0;rideUI();}
+function rideToggle(){if(busy||LX||arenaOn())return;if(RIDE){rideOff();SFX.thunk();return;}
+ const p=petFollower||pets[0];if(!p)return;p.base=p.o.g.scale.x;RIDE=p;SFX.mount();rideUI();
+ if(!SAVE.rideTip){SAVE.rideTip=1;persist();toast(`You are riding ${petNameOf(p)}! Riding is faster. ${TOUCH?'Tap the button':'Press R'} again to hop off.`,5200);}}
+function rideStep(p,dt){const spd=Math.hypot(P.vx,P.vz),k=clamp(spd/6,0,1),s=lerp(p.o.g.scale.x,(p.base||1)*RIDE_SCALE,1-Math.exp(-dt*10));
+ p.x=P.x;p.z=P.z;p.y=P.y;p.f=P.f;p.hop+=dt*spd*1.5;p.cheer=Math.max(0,p.cheer-dt);const hop=P.ground?Math.abs(Math.sin(p.hop))*.16*k:0;
+ p.o.g.scale.setScalar(s);p.o.g.position.set(P.x,P.y+hop,P.z);p.o.g.rotation.y=P.f;petScale(p,1+Math.sin(p.hop*2)*.07*k,dt);
+ const gnd=groundAt(W,P.x,P.z,P.y,.1);p.o.shadow.position.set(P.x,gnd+.025,P.z);p.o.shadow.scale.setScalar(s*clamp(1-(P.y-gnd)*.2,.4,1));
+ RIDE_Y=(p.o.sh?.78*p.o.sh[1]:.62)*s+hop;heartsStep(p,dt,P.y+RIDE_Y+.6);}
+function squishPet(p){p.cheer=1.2;p.squish=.45;heart(p);}
+function petScale(p,sq,dt){let y=sq,xz=1/Math.sqrt(sq);if(p.squish>0){p.squish-=dt;const k=Math.sin(clamp(1-p.squish/.45,0,1)*PI);y*=1-.45*k;xz*=1+.32*k;}p.o.body.scale.set(xz,y,xz);}
+function heartsStep(p,dt,fy){for(const h of p.hearts.slice()){h.t+=dt;h.h.position.set(p.x,fy+1.1+h.t*1.2,p.z);h.h.material.opacity=clamp(1.4-h.t,0,1);if(h.t>1.4){heartGone(h);p.hearts.splice(p.hearts.indexOf(h),1);}}}
+// a tap or click on a pet squishes it
+const tapRay=new T.Raycaster(),tapV=new T.Vector2();
+function tapWorld(x,y){if(LX||busy||arenaOn())return false;tapV.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);tapRay.setFromCamera(tapV,camera);
+ const cands=pets.concat(W.homePets||[]),hit=tapRay.intersectObjects(cands.map(q=>q.o.g),true)[0];if(!hit)return false;
+ const p=cands.find(q=>{let o=hit.object;while(o){if(o===q.o.g)return true;o=o.parent;}return false;});if(!p)return false;squishPet(p);SFX.squish();return true;}
+function petItem(){return {id:'pet',dyn:true,get x(){return pets[0].x;},get z(){return pets[0].z;},size:.4,reach:.85,r:1.25,label:()=>`Pet ${mochi.name}`+(starling?' and Starling':''),ok:()=>true,act:()=>{for(const p of pets)squishPet(p);SFX.pet();}};}
 // BEST1: every heart used to make its own canvas texture and stay in the sign list for ever; now all hearts share one texture
 let HEART0=null;
 function heart(p){if(!HEART0){const s0=label('♥',{bg:'rgba(255,127,191,.95)',border:'#ffffff',h:.42});LABELS.splice(LABELS.indexOf(s0),1);HEART0={map:s0.material.map,x:s0.scale.x,y:s0.scale.y};s0.material.dispose();}
  const h=new T.Sprite(new T.SpriteMaterial({map:HEART0.map,transparent:true,depthWrite:false}));h.scale.set(HEART0.x,HEART0.y,1);h.renderOrder=5;h.position.set(p.x,p.y+1.3,p.z);W.scene.add(h);p.hearts.push({h,t:0});}
 function heartGone(h){if(h.h.parent)h.h.parent.remove(h.h);h.h.material.dispose();}
 function petCheer(){for(const p of pets){p.cheer=1.4;heart(p);}}
-function goWorld(name){if(busy||!(WORLDS[name]||ZONE_NAMES.includes(name)))return;busy=true;SFX.door();
+function goWorld(name){if(busy||!(WORLDS[name]||ZONE_NAMES.includes(name)||name==='home'))return;busy=true;SFX.door();
  if(WORLDS[name])return fadeSwitch(name);$('#fade').classList.add('on');setTimeout(()=>{ensureWorld(name);fadeSwitch(name);},40); /* first visit: build behind the fade */}
 // one switch for doors and rockets: the captain and every pet move together; each pet group lives in exactly one scene
 function fadeSwitch(name,after){const to=WORLDS[name];if(cardBench)benchCardShow(null);if(HELD)releaseHeld(true);useBuf=0;usePressed=false; /* a Use press never carries over to the next place */$('#fade').classList.add('on');
  setTimeout(()=>{for(const p of pets){W.scene.remove(p.o.g,p.o.shadow);p.hearts.forEach(heartGone);p.hearts=[];}W.scene.remove(cap.g,cap.shadow);
-  const from=W.name;W=to;const sp=(W.entries&&W.entries[from])||W.spawn;P.x=sp.x;P.z=sp.z;P.f=sp.f;P.vx=P.vz=P.vy=0;P.y=groundAt(W,P.x,P.z,0);P.ground=true;P.jbuf=0;
-  pets.forEach((p,i)=>{p.x=P.x-Math.sin(sp.f)*1.4+Math.cos(sp.f)*(i?-1:1)*1.1;p.z=P.z-Math.cos(sp.f)*1.4-Math.sin(sp.f)*(i?-1:1)*1.1;p.y=groundAt(W,p.x,p.z,0);});attach();
+  const from=W.name;W=to;if(W.name==='home')homeRefresh(W);const sp=(W.entries&&W.entries[from])||W.spawn;P.x=sp.x;P.z=sp.z;P.f=sp.f;P.vx=P.vz=P.vy=0;P.y=groundAt(W,P.x,P.z,0);P.ground=true;P.jbuf=0;
+  pets.forEach((p,i)=>{p.x=P.x-Math.sin(sp.f)*1.4+Math.cos(sp.f)*(i?-1:1)*1.1;p.z=P.z-Math.cos(sp.f)*1.4-Math.sin(sp.f)*(i?-1:1)*1.1;p.y=groundAt(W,p.x,p.z,0);});if(RIDE){RIDE.x=P.x;RIDE.z=P.z;RIDE.y=P.y;}attach();
   cap.g.visible=cap.shadow.visible=true;pets.forEach(p=>{p.o.g.visible=p.o.shadow.visible=true;});
   cam.yaw=P.f+PI;cam.tx=P.x;cam.ty=P.y+1;cam.tz=P.z;cam.focusT=0;hideCard();$('#prompt').style.display='none';setLoc();gwPtrTick();if(after)after();
   setTimeout(()=>{$('#fade').classList.remove('on');busy=false;useBuf=0;usePressed=false;},60);
@@ -1947,14 +2009,14 @@ function fadeSwitch(name,after){const to=WORLDS[name];if(cardBench)benchCardShow
   if(name==='moon'&&!visited.moon){visited.moon=1;setTimeout(()=>toast('Moon Base! Everything feels lighter here. Try a big jump.',5500),300);}},230);}
 // rockets: board, lift off (captain and pets ride inside), fade, and land at the other pad
 let launch=null,landing=null;
-function travel(name){if(busy||!WORLDS[name]||!W.rocket)return;if(HELD)releaseHeld(true);busy=true;useBuf=0;usePressed=false;const R=W.rocket;
+function travel(name){if(busy||!WORLDS[name]||!W.rocket)return;rideOff();if(HELD)releaseHeld(true);busy=true;useBuf=0;usePressed=false;const R=W.rocket;
  cap.g.visible=cap.shadow.visible=false;pets.forEach(p=>{p.o.g.visible=p.o.shadow.visible=false;p.hearts.forEach(heartGone);p.hearts=[];});
  hideCard();SFX.launch();launch={R,t:0,y0:R.position.y,to:name,switched:false};}
 function stepRockets(dt){
  if(launch){const L=launch;L.t+=dt;L.R.position.y=L.y0+Math.max(0,L.t-.15)**2*10;const f=L.R.userData.flame;f.material.opacity=Math.min(1,L.t*4);const fs=2+Math.random()*.6;f.scale.set(fs,fs*1.6,1);
   if(L.t>.75&&!L.switched){L.switched=true;fadeSwitch(L.to,()=>{L.R.position.y=L.y0;f.material.opacity=0;launch=null;const R2=W.rocket;if(R2){landing={R:R2,t:0,y0:R2.position.y};SFX.land();puff(W,R2.position.x,.4,R2.position.z,0xffe6c2);}});}}
  if(landing){const L=landing;L.t+=dt;const k=clamp(L.t/.8,0,1);L.R.position.y=L.y0+(1-k)*(1-k)*1.2;L.R.userData.flame.material.opacity=1-k;if(k>=1){L.R.position.y=L.y0;L.R.userData.flame.material.opacity=0;landing=null;}}}
-const LOCN={outdoor:'Neighbourhood',nursery:'Star Nursery',moon:'Moon Base',solar:'Solar Walk',...Object.fromEntries(Object.entries(ZONES).map(([k,z])=>[k,`Orbit ${z.o} · ${z.name}`]))};
+const LOCN={home:'Home',outdoor:'Neighbourhood',nursery:'Star Nursery',moon:'Moon Base',solar:'Solar Walk',...Object.fromEntries(Object.entries(ZONES).map(([k,z])=>[k,`Orbit ${z.o} · ${z.name}`]))};
 function setLoc(){const el=$('#loc');if(!el)return;const f=inField();el.textContent=f?`🌀 Gravity field: ${GP_MODES[W.gp.mode].name}${W.gp.mode===2?' (game only)':''}`:W.name==='moon'?`🌙 Moon Base · gravity ⅙ · ◆ ${SAVE.moon.got.length}/3`:'📍 '+LOCN[W.name];}
 function inField(){const gp=W&&W.gp;return !!(gp&&Math.hypot(P.x-gp.cx,P.z-gp.cz)<gp.r);}
 let wasInField=false,camBench=null;
@@ -1964,28 +2026,50 @@ const visited={};let busy=false;
 const MODES={adv:{d:9.5,pitch:.46,la:.9,turn:1.25},high:{d:13,pitch:.86,la:0,turn:0},close:{d:5,pitch:.3,la:.36,turn:2.2}};
 const cam={mode:CAM0,yaw:0,zoom:1,pitchAdj:0,d:MODES[CAM0].d,pitch:MODES[CAM0].pitch,tx:P.x,ty:1,tz:P.z,lastDrag:-9,dragging:false,focusYaw:0,focusT:0,watchT:0,watchY:0};
 cam.yaw=P.f+PI;
-// On the main map, point directly to the next orbit entrance.
-let gwLast='';
+/* ---------- BEST step 2: one "next step" at all times ----------
+   A single chip under the place name says what to do next, worked out from the save (nothing new is stored):
+   hatch the free egg -> the next station of the next orbit -> that orbit's boss (once 60% is done) -> the next orbit.
+   Its arrow points to the next waypoint: the thing itself if it is in this place, otherwise the way out or the entrance. */
+function guideStep(){
+ if(!SAVE.pets.length&&(SAVE.free.solar||0)>0)return {k:'egg',t:'Hatch your free Solar Egg',w:'outdoor',item:'egg-solar',tip:'Your first pet is inside the Solar Egg, beside the Orbit 1 entrance. Walk up to it and press USE. A better Egg Exam score gives better odds for a rare pet.'};
+ const o=nextOrbit();if(!o){const left=LEG.creatures.length-Object.keys(SAVE.cr).length;return {k:'done',t:left?`All 8 bosses beaten · ${left} creatures to find`:'Everything found. You did it!',w:null,tip:'You have beaten every boss. Keep hatching eggs to finish the Pet Book and the scientist cards.'};}
+ const zone=ZONE_OF_ORBIT[o],zn=o===1?'Solar Walk':ZONES[zone].name,pr=orbitProgress(o);
+ if(bossOpen(o))return {k:'boss',t:`Battle the Orbit ${o} boss`,w:zone,o,tip:`The Orbit ${o} boss is ready in the ${zn}. Win to open Orbit ${o+1<=8?o+1:8} and earn a free egg.`};
+ const cands=CUR.lessons.filter(l=>l.o===o&&!lessonDone(l.id)&&STN[l.id]),L=cands.find(l=>STN[l.id].world===zone)||cands[0];   // this orbit's own place first
+ if(L){const st=STN[L.id];return {k:'stn',t:`Try “${L.title}”`,w:st.world,id:L.id,o,tip:`Next: “${L.title}” at ${st.place}. ${pr.done} of the ${pr.need} stations needed before the Orbit ${o} boss are done.`};}
+ return {k:'boss',t:`Battle the Orbit ${o} boss`,w:zone,o,tip:`The Orbit ${o} boss waits in the ${zn}.`};}
+// where that step is, inside its own world
+function guideSpot(g){
+ if(g.k==='egg'){const it=WORLDS.outdoor.items.find(i=>i.id===g.item);return it&&{x:it.x,z:it.z};}
+ if(g.k==='boss'){const b=BOSS3D[g.o];return b?{x:b.x,z:b.z}:{x:0,z:g.o===1?-16:-27};}
+ if(g.k==='stn'){const st=STN[g.id];if(BDEF[g.id]&&st.slot!=null){const [bx,bz]=SLOTS[st.slot];return {x:bx,z:bz};}return {x:st.x,z:st.z};}
+ return null;}
+// the next waypoint from where the captain stands now
+function guideWaypoint(g){if(!g.w)return null;if(W.name===g.w)return guideSpot(g);
+ if(W.name!=='outdoor'){const ex=W.items.find(i=>i.id==='zone-home'||i.id==='solar-home'||i.id==='rocket'||i.id==='home-exit');return ex?{x:ex.x,z:ex.z,via:'the way back to the main map'}:W.name==='nursery'?{x:0,z:7.2,via:'the Nursery door'}:null;}
+ if(g.w==='nursery')return {x:0,z:-13.4,via:'the Star Nursery'};if(g.w==='moon'){const r=W.items.find(i=>i.id==='rocket');return r&&{x:r.x,z:r.z,via:'the Moon rocket'};}
+ const a=ARCH.find(q=>ZONE_OF_ORBIT[q.o]===g.w);return a?{x:a.x,z:a.z,via:`the Orbit ${a.o} entrance`}:null;}
+let GUIDE=null,guideN=0,gwLast='',guideKey=null;
 function gwPtrTick(){
- const el=$('#gwPtr'),orbit=nextOrbit(),target=ARCH.find(arch=>arch.o===orbit);
- if(W.name!=='outdoor'||LX||!target){el.style.display='none';gwLast='';return;}
- el.style.display='';
- const dx=target.x-P.x,dz=target.z-P.z,distance=Math.round(Math.hypot(dx,dz));
- const fx=cam.tx-camera.position.x,fz=cam.tz-camera.position.z,length=Math.hypot(fx,fz)||1;
- const ux=fx/length,uz=fz/length;
- const angle=Math.atan2(dx*(-uz)+dz*ux,dx*ux+dz*uz)*180/PI;
- $('#gwArrow').style.transform=`rotate(${angle.toFixed(0)}deg)`;
- const key=orbit+':'+distance;
- if(key!==gwLast){$('#gwTarget').textContent=`Orbit ${orbit}`;$('#gwDist').textContent=`· ${distance} m`;el.setAttribute('aria-label',`Orbit ${orbit} is ${distance} metres away on the main map.`);gwLast=key;}
+ const el=$('#gwPtr');if(LX||busy||cardBench||arenaOn()){if(gwLast!=='hide'){el.style.display='none';gwLast='hide';}return;}
+ if(!GUIDE||guideN++%20===0){GUIDE=guideStep();const k=GUIDE.k+':'+(GUIDE.id||GUIDE.o||'');if(guideKey!==null&&k!==guideKey&&GUIDE.w)softToast(`✓ Step done! Next: ${GUIDE.t}`,4200);guideKey=k;}
+ const g=GUIDE,wp=guideWaypoint(g);let dist='',ang=0;
+ if(wp){const dx=wp.x-P.x,dz=wp.z-P.z,fx=cam.tx-camera.position.x,fz=cam.tz-camera.position.z,fl=Math.hypot(fx,fz)||1,ux=fx/fl,uz=fz/fl;
+  ang=Math.atan2(dx*(-uz)+dz*ux,dx*ux+dz*uz)*180/PI;const m=Math.round(Math.hypot(dx,dz));dist=m>3||wp.via?`· ${m} m`:'· here!';}
+ const key=g.t+'|'+dist+'|'+!!wp;
+ if(wp)$('#gwArrow').style.transform=`rotate(${ang.toFixed(0)}deg)`;
+ if(key!==gwLast){el.style.display='';$('#gwArrow').style.visibility=wp?'visible':'hidden';$('#gwTarget').textContent=g.t;$('#gwDist').textContent=dist;
+  el.setAttribute('aria-label',`Next step: ${g.t}${wp?`. ${wp.via?'Go through '+wp.via+', ':''}${dist.replace('· ','')} away`:''}.`);gwLast=key;}
 }
-$('#gwPtr').addEventListener('click',()=>{audio();toast('Each orbit has its own entrance around the edge. Follow the ring path: Orbits 1–4 on the left, 5–8 on the right. ★ NEXT marks your next orbit.',6000);});
+function guideNow(){GUIDE=null;gwLast='';}
+$('#gwPtr').addEventListener('click',()=>{audio();const g=GUIDE||guideStep(),wp=guideWaypoint(g);toast(g.tip+(wp&&wp.via?` Follow the arrow to ${wp.via}.`:wp?' Follow the arrow.':''),7000);});
 function setMode(m){if(!MODES[m]||!CAMS.includes(m))m=CAM0;cam.mode=m;$('#camLbl').textContent=CAMN[m];$('#bCam').setAttribute('aria-pressed',m==='close');if(SAVE.cam!==m){SAVE.cam=m;persist();}}
 function camNext(){setMode(CAMS[(CAMS.indexOf(cam.mode)+1)%CAMS.length]);}
 function updateCamera(dt,now){const M=MODES[cam.mode];const k=1-Math.exp(-dt*9);cam.tx=lerp(cam.tx,P.x,k);cam.tz=lerp(cam.tz,P.z,k);if(cam.watchT>0)cam.watchT-=dt;cam.ty=lerp(cam.ty,cam.watchT>0?Math.max(P.y+1,cam.watchY):P.y+1,1-Math.exp(-dt*5));
  const spd=Math.hypot(P.vx,P.vz);
  if(cam.focusT>0){cam.focusT-=dt;if(cam.dragging)cam.focusT=0;else cam.yaw+=angDiff(cam.yaw,cam.focusYaw)*Math.min(1,dt*4);}
  else if(M.turn&&spd>1&&!cam.dragging&&now-cam.lastDrag>900){const want=P.f+PI,d=angDiff(cam.yaw,want);if(Math.abs(d)<2.6)cam.yaw+=d*Math.min(1,dt*M.turn*clamp(spd/6,0,1));}
- const tgtD=M.d*cam.zoom*(cam.mode==='adv'&&W.camIn||1),tgtP=clamp(M.pitch+(cam.mode==='high'&&W.camPitch||0)+cam.pitchAdj,.12,1.3);cam.d=lerp(cam.d,tgtD,1-Math.exp(-dt*6));cam.pitch=lerp(cam.pitch,tgtP,1-Math.exp(-dt*6));
+ const tgtD=M.d*cam.zoom*(cam.mode==='adv'&&W.camIn||1)*(RIDE?1.15:1),tgtP=clamp(M.pitch+(cam.mode==='high'&&W.camPitch||0)+cam.pitchAdj,.12,1.3);cam.d=lerp(cam.d,tgtD,1-Math.exp(-dt*6));cam.pitch=lerp(cam.pitch,tgtP,1-Math.exp(-dt*6));
  const cx=cam.tx+Math.sin(cam.yaw)*Math.cos(cam.pitch)*cam.d,cy=cam.ty+Math.sin(cam.pitch)*cam.d,cz=cam.tz+Math.cos(cam.yaw)*Math.cos(cam.pitch)*cam.d;
  camera.position.set(cx,Math.max(.5,cy),cz);camera.lookAt(cam.tx,cam.ty+M.la,cam.tz);}
 // fade walls/trees/roofs that block the view of the captain
@@ -2002,19 +2086,21 @@ addEventListener('keydown',e=>{audio();if(e.target&&e.target.tagName==='BUTTON'&
  const k=e.code;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))e.preventDefault();
  if(e.repeat&&(k==='KeyE'||k==='Enter'||k==='KeyC'||k==='KeyP'||k==='KeyH'))return;
  keys.add(k);if(k==='Space'){if(!jumpHeld)P.jbuf=.13;jumpHeld=true;}
- if(k==='KeyE'||k==='Enter'){usePressed=true;if(TEST)window.__ek=(window.__ek||0)+1;}if(k==='KeyC')camNext();if(k==='KeyH'||e.key==='?')toggleHelp();if(k==='KeyL'&&!e.repeat)$('#bAtlas').click();if(k==='KeyB'&&!e.repeat)$('#bPets').click();
+ if(k==='KeyE'||k==='Enter'){usePressed=true;if(TEST)window.__ek=(window.__ek||0)+1;}if(k==='KeyC')camNext();if(k==='KeyR'&&!e.repeat)rideToggle();if(k==='KeyH'||e.key==='?')toggleHelp();if(k==='KeyL'&&!e.repeat)$('#bAtlas').click();if(k==='KeyB'&&!e.repeat)$('#bPets').click();
  if(k==='Escape'){hideCard();$('#help').classList.remove('on');if(LX)lxClose();}});
 addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space')jumpHeld=false;});
 addEventListener('blur',()=>{keys.clear();jumpHeld=false;stick.id=null;stick.x=stick.y=0;$('#joyBase').style.display='none';});
 canvas.addEventListener('pointerdown',e=>{audio();canvas.focus({preventScroll:true});
- if(e.pointerType!=='mouse'&&e.clientX<innerWidth*.45&&stick.id===null){stick.id=e.pointerId;stick.ox=e.clientX;stick.oy=e.clientY;stick.x=stick.y=0;const b=$('#joyBase');b.style.left=e.clientX+'px';b.style.top=e.clientY+'px';b.style.display='block';$('#joyKnob').style.transform='';$('#joyHint').style.display='none';}
- else{look.set(e.pointerId,{x:e.clientX,y:e.clientY});cam.dragging=true;if(look.size===2){const [a,b]=[...look.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);zoom0=cam.zoom;}}
+ if(e.pointerType!=='mouse'&&e.clientX<innerWidth*.45&&stick.id===null){stick.id=e.pointerId;stick.ox=e.clientX;stick.oy=e.clientY;stick.x=stick.y=0;stick.t0=performance.now();const b=$('#joyBase');b.style.left=e.clientX+'px';b.style.top=e.clientY+'px';b.style.display='block';$('#joyKnob').style.transform='';$('#joyHint').style.display='none';}
+ else{look.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t0:performance.now()});cam.dragging=true;if(look.size===2){const [a,b]=[...look.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);zoom0=cam.zoom;}}
  try{canvas.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
 canvas.addEventListener('pointermove',e=>{if(e.pointerId===stick.id){let dx=e.clientX-stick.ox,dy=e.clientY-stick.oy;const d=Math.hypot(dx,dy),R=55;if(d>R){dx*=R/d;dy*=R/d;}stick.x=dx/R;stick.y=-dy/R;$('#joyKnob').style.transform=`translate(${dx}px,${dy}px)`;return;}
  const l=look.get(e.pointerId);if(!l)return;const dx=e.clientX-l.x,dy=e.clientY-l.y;l.x=e.clientX;l.y=e.clientY;
  if(look.size>=2){const [a,b]=[...look.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0)cam.zoom=clamp(zoom0*pinch0/Math.max(20,d),.55,1.7);}
  else if(e.pointerType!=='mouse'||e.buttons){cam.yaw-=dx*.006;cam.pitchAdj=clamp(cam.pitchAdj+dy*.004,-.5,.5);cam.lastDrag=performance.now();}});
-function endPtr(e){if(e.pointerId===stick.id){stick.id=null;stick.x=stick.y=0;$('#joyBase').style.display='none';}if(look.delete(e.pointerId)){pinch0=0;if(!look.size){cam.dragging=false;cam.lastDrag=performance.now();}else{const [a]=[...look.values()];}}}
+function endPtr(e){if(e.type==='pointerup'){const l=look.get(e.pointerId),now=performance.now();   // a short press that barely moved is a tap: it squishes a pet under it
+  if(l?(Math.hypot(e.clientX-l.x0,e.clientY-l.y0)<10&&now-l.t0<350):(e.pointerId===stick.id&&Math.hypot(stick.x,stick.y)<.12&&now-stick.t0<350))tapWorld(e.clientX,e.clientY);}
+ if(e.pointerId===stick.id){stick.id=null;stick.x=stick.y=0;$('#joyBase').style.display='none';}if(look.delete(e.pointerId)){pinch0=0;if(!look.size){cam.dragging=false;cam.lastDrag=performance.now();}else{const [a]=[...look.values()];}}}
 canvas.addEventListener('pointerup',endPtr);canvas.addEventListener('pointercancel',endPtr);canvas.addEventListener('lostpointercapture',endPtr);
 canvas.addEventListener('wheel',e=>{e.preventDefault();cam.zoom=clamp(cam.zoom*(e.deltaY>0?1.1:1/1.1),.55,1.7);},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
@@ -2023,6 +2109,9 @@ function holdBtn(el,down,up){el.addEventListener('pointerdown',e=>{audio();e.pre
 holdBtn($('#bJump'),()=>{P.jbuf=.13;jumpHeld=true;},()=>{jumpHeld=false;});
 holdBtn($('#bUse'),()=>{usePressed=true;});
 $('#bCam').addEventListener('click',()=>{audio();camNext();});
+$('#bRide').addEventListener('click',()=>{audio();rideToggle();});
+// after a click on Ride, Camera or Sound the keyboard goes back to the game, so Space jumps instead of pressing that button again
+for(const id of ['#bRide','#bCam','#bSnd'])$(id).addEventListener('click',()=>{if(!LX)canvas.focus({preventScroll:true});});
 // BEST1: on a phone the camera, sound, settings and help buttons live in one ☰ menu, so the top of the screen stays clear
 function hudMenu(open){$('#hudR').classList.toggle('open',open);$('#bMenu').setAttribute('aria-expanded',open?'true':'false');}
 $('#bMenu').addEventListener('click',()=>{audio();hudMenu(!$('#hudR').classList.contains('open'));});
@@ -2043,7 +2132,7 @@ function tick(dt){TICKS++;if(busy||LX)return;
  if(keys.has('Comma'))cam.yaw+=dt*2.2;if(keys.has('Period'))cam.yaw-=dt*2.2;if(keys.has('Minus'))cam.zoom=clamp(cam.zoom*(1+dt*1.2),.55,1.7);if(keys.has('Equal'))cam.zoom=clamp(cam.zoom/(1+dt*1.2),.55,1.7);
  let mag=Math.min(1,Math.hypot(ix,iy));if(mag<.12)mag=0;const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
  let wx=fx*iy+rx*ix,wz=fz*iy+rz*ix;const wl=Math.hypot(wx,wz)||1;wx/=wl;wz/=wl;
- const tvx=wx*MAXSPD*mag,tvz=wz*MAXSPD*mag,acc=mag?(P.ground?42:20):(P.ground?34:5);
+ const ms=MAXSPD*(RIDE?RIDE_SPD:1),tvx=wx*ms*mag,tvz=wz*ms*mag,acc=mag?(P.ground?42:20):(P.ground?34:5);
  const dvx=tvx-P.vx,dvz=tvz-P.vz,dl=Math.hypot(dvx,dvz),st=acc*dt;if(dl<=st){P.vx=tvx;P.vz=tvz;}else{P.vx+=dvx/dl*st;P.vz+=dvz/dl*st;}
  if(mag>0)P.f+=angDiff(P.f,Math.atan2(wx,wz))*Math.min(1,dt*14);
  P.jbuf-=dt;if(P.ground)P.coy=.1;else P.coy-=dt;
@@ -2082,24 +2171,25 @@ function animate(dt,t){
  if(W.lab&&W.lab.shown){const sh=W.lab.shown;if(sh.userData.pair)sh.children.forEach(c=>c.rotation.y+=dt*.6);else sh.rotation.y+=dt*.6;}
  for(const f of W.fx.slice()){f.t+=dt;const k=f.t/.7;f.g.scale.setScalar(.6+k*2.4);f.g.material.opacity=.8*(1-k);if(k>=1){W.scene.remove(f.g);W.fx.splice(W.fx.indexOf(f),1);}}
  // captain
- const spd=Math.hypot(P.vx,P.vz);P.walk+=dt*spd*2.1;cap.g.position.set(P.x,P.y,P.z);cap.g.rotation.y=P.f;
- const sw=P.ground?Math.sin(P.walk)*clamp(spd/4,0,1):0;cap.feet[0].position.z=.04+sw*.22;cap.feet[1].position.z=.04-sw*.22;cap.feet[0].position.y=.12+Math.max(0,sw)*.1;cap.feet[1].position.y=.12+Math.max(0,-sw)*.1;
- cap.arms[0].position.z=.05-sw*.18;cap.arms[1].position.z=.05+sw*.18;cap.body.position.y=P.ground?Math.abs(Math.sin(P.walk))*.06*clamp(spd/4,0,1):0;
+ const spd=Math.hypot(P.vx,P.vz);P.walk+=dt*spd*2.1;cap.g.position.set(P.x,P.y+(RIDE?RIDE_Y:0),P.z);cap.g.rotation.y=P.f;
+ const sw=P.ground&&!RIDE?Math.sin(P.walk)*clamp(spd/4,0,1):0;cap.feet[0].position.z=.04+sw*.22;cap.feet[1].position.z=.04-sw*.22;cap.feet[0].position.y=.12+Math.max(0,sw)*.1;cap.feet[1].position.y=.12+Math.max(0,-sw)*.1;
+ cap.arms[0].position.z=.05-sw*.18;cap.arms[1].position.z=.05+sw*.18;cap.body.position.y=P.ground&&!RIDE?Math.abs(Math.sin(P.walk))*.06*clamp(spd/4,0,1):0;
  if(P.land>0){P.land-=dt;cap.body.scale.set(1.15,.82,1.15);}else{cap.body.scale.x=lerp(cap.body.scale.x,1,dt*12);cap.body.scale.y=lerp(cap.body.scale.y,1,dt*12);cap.body.scale.z=lerp(cap.body.scale.z,1,dt*12);}
  if(!P.ground){cap.body.rotation.x=lerp(cap.body.rotation.x,P.vy>0?-.12:.1,dt*8);}else cap.body.rotation.x=lerp(cap.body.rotation.x,spd>.5?.08:0,dt*8);
  cap.thr.forEach(f=>{f.material.opacity=lerp(f.material.opacity,P.ground?0:.9,dt*10);});
- const gnd=groundAt(W,P.x,P.z,P.y,.1);cap.shadow.position.set(P.x,gnd+.03,P.z);const hs=clamp(1-(P.y-gnd)*.18,.45,1);cap.shadow.scale.setScalar(hs);cap.shadow.material.opacity=.3*hs;
+ const gnd=groundAt(W,P.x,P.z,P.y,.1);cap.shadow.position.set(P.x,gnd+.03,P.z);const hs=clamp(1-(P.y-gnd)*.18,.45,1);cap.shadow.scale.setScalar(hs);cap.shadow.material.opacity=RIDE?0:.3*hs;
  // pets follow behind and to the side, hopping; they catch up if far away
- pets.forEach((p,i)=>{const bx=P.x-Math.sin(P.f)*p.dist+Math.cos(P.f)*p.side*.9,bz=P.z-Math.cos(P.f)*p.dist-Math.sin(P.f)*p.side*.9;const dx=bx-p.x,dz=bz-p.z,d=Math.hypot(dx,dz);
+ pets.forEach((p,i)=>{if(p===RIDE){rideStep(p,dt);return;}const bx=P.x-Math.sin(P.f)*p.dist+Math.cos(P.f)*p.side*.9,bz=P.z-Math.cos(P.f)*p.dist-Math.sin(P.f)*p.side*.9;const dx=bx-p.x,dz=bz-p.z,d=Math.hypot(dx,dz);
   const dc=Math.hypot(P.x-p.x,P.z-p.z);if(d>1.1&&(p.follow||dc>2.6))p.follow=true;else if(d<.3)p.follow=false; // pets settle near you and stay put until you've moved away; turning to walk up to one doesn't send it running behind you, so you can pet it
   if(d>14){p.x=bx;p.z=bz;}else if(p.follow&&d>.15){const sp=Math.min(d*3.2,10)*dt;p.x+=dx/d*sp;p.z+=dz/d*sp;p.f+=angDiff(p.f,Math.atan2(dx,dz))*Math.min(1,dt*10);p.hop+=dt*Math.min(d*3.2,10)*1.6;}
   else p.f+=angDiff(p.f,Math.atan2(P.x-p.x,P.z-p.z))*Math.min(1,dt*4);
   const q={x:p.x,z:p.z,y:p.y};collide(W,q,.35);p.x=q.x;p.z=q.z;const pg=groundAt(W,p.x,p.z,99,.2)>P.y+.5?groundAt(W,p.x,p.z,P.y+.1,.2):groundAt(W,p.x,p.z,99,.2);
   const moving=p.follow&&d>.3;p.cheer=Math.max(0,p.cheer-dt);const low=(W.grav||GRAV)<GRAV;const hop=(moving?Math.abs(Math.sin(p.hop*(low?.6:1)))*(low?.9:.35):0)+(p.cheer>0?Math.abs(Math.sin(p.cheer*(low?5:9)))*(low?1.4:.6):0);
   p.y=lerp(p.y,pg,1-Math.exp(-dt*12));const fy=p.o.name==='Starling'?p.y+1.25+Math.sin(t*2.5+i)*.15:p.y+hop;
-  p.o.g.position.set(p.x,fy,p.z);p.o.g.rotation.y=p.f;const sq=moving&&p.o.name!=='Starling'?1+Math.sin(p.hop*2)*.06:1;p.o.body.scale.set(1/Math.sqrt(sq),sq,1/Math.sqrt(sq));
+  p.o.g.position.set(p.x,fy,p.z);p.o.g.rotation.y=p.f;const sq=moving&&p.o.name!=='Starling'?1+Math.sin(p.hop*2)*.06:1;petScale(p,sq,dt);
   p.o.shadow.position.set(p.x,pg+.025,p.z);const ps=clamp(1-(fy-pg)*.25,.35,1);p.o.shadow.scale.setScalar(ps);
-  for(const h of p.hearts.slice()){h.t+=dt;h.h.position.set(p.x,fy+1.1+h.t*1.2,p.z);h.h.material.opacity=clamp(1.4-h.t,0,1);if(h.t>1.4){heartGone(h);p.hearts.splice(p.hearts.indexOf(h),1);}}});
+  heartsStep(p,dt,fy);});
+ if(W.homePets)homeStep(dt,t);
  if(starling){starling.core.rotation.z+=dt;starling.gl.material.opacity=.7+.2*Math.sin(t*3);}
  for(const sp of W.sparkles)if(!sp.got){sp.st.rotation.y+=dt*2.5;sp.g.position.y=sp.y+Math.sin(t*2.6+sp.id)*.15;}
  for(const a of W.anim)a(t);
@@ -2130,7 +2220,7 @@ if(!TEST)setTimeout(()=>toast(TOUCH?'Drag on the left to walk, on the right to l
 canvas.focus({preventScroll:true});
 
 /* ---------- test hook (only with #wtest in the address) ---------- */
-if(TEST)window.__w={qualityStep,deviceReport,camNext,get quality(){return quality;},get draws(){return DRAWS;},get labels(){return LABELS.length;},get ctxLost(){return ctxLost;},renderer,get camera(){return camera;},get hubNext(){return HUBNEXT.o;},ARCH,LUMC,nextOrbit,zoneRefresh,get ART(){return ART;},artLoad,speakParts,P,cam,pets,SAVE,WORLDS,ZONE_NAMES,get zonesBuilt(){return zonesBuilt;},ensureWorld,buildAllZones(){for(const z of ZONE_NAMES)ensureWorld(z);return Object.keys(WORLDS).length;},get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
+if(TEST)window.__w={persist,get ride(){return RIDE;},rideToggle,squishPet,tapWorld,homeList,get rideY(){return RIDE_Y;},MAXSPD,RIDE_SPD,guideStep,guideWaypoint,get guide(){return GUIDE;},guideNow,qualityStep,deviceReport,camNext,get quality(){return quality;},get draws(){return DRAWS;},get labels(){return LABELS.length;},get ctxLost(){return ctxLost;},renderer,get camera(){return camera;},get hubNext(){return HUBNEXT.o;},ARCH,LUMC,nextOrbit,zoneRefresh,get ART(){return ART;},artLoad,speakParts,P,cam,pets,SAVE,WORLDS,ZONE_NAMES,get zonesBuilt(){return zonesBuilt;},ensureWorld,buildAllZones(){for(const z of ZONE_NAMES)ensureWorld(z);return Object.keys(WORLDS).length;},get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
  teleport(x,z,f){P.x=x;P.z=z;P.vx=P.vz=0;P.y=groundAt(W,x,z,99);if(f!=null)P.f=f;cam.yaw=P.f+PI;cam.tx=x;cam.tz=z;pets.forEach((p,i)=>{p.x=x+(i?-1:1);p.z=z+1;p.follow=false;});near=pickNear();},
  setMode,perf(){const i=renderer.info.render;return {fps:+PF.fps.toFixed(1),avgMs:+PF.avg.toFixed(2),calls:i.calls,triangles:i.triangles,ratio:renderer.getPixelRatio(),frames};},
  camDist(){return Math.hypot(camera.position.x-cam.tx,camera.position.y-cam.ty,camera.position.z-cam.tz);},camPos(){return camera.position.toArray();},

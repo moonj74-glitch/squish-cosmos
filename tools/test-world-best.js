@@ -87,11 +87,87 @@ async function step1(b, URL, label, opts) {
   await ctx.close();
 }
 
+// ---------- Step 2: the next-step guide, riding, squishing, Home ----------
+async function step2(b, URL, label, opts) {
+  const ctx = await b.newContext(opts), pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
+  await pg.goto(URL + '#wtest-fresh-adv'); await ready(pg); await sleep(500);
+  const chip = () => E(pg, () => document.getElementById('gwPtr').innerText.replace(/\s+/g, ' ').trim());
+  // ----- the guide follows the save -----
+  const g0 = await E(pg, () => __w.guideStep());
+  check(`${label}: a new player's next step is the free Solar Egg`, g0.k === 'egg' && /Hatch your free Solar Egg/.test(await chip()), g0);
+  await E(pg, () => { __w.SAVE.pets.push({ u: 1, id: 'moon', sh: 0, at: 1, age: 0, xp: 0, nova: 0, needs: [] }); __w.SAVE.active = 1; __w.SAVE.cr.moon = { n: 1, s: 0 }; __w.SAVE.free.solar = 0; __w.guideNow(); });
+  await sleep(700); const g1 = await E(pg, () => ({ g: __w.guideStep(), wp: __w.guideWaypoint(__w.guideStep()), a1: __w.ARCH.find((a) => a.o === 1) }));
+  check(`${label}: with a pet, the next step is an Orbit 1 station, and on the main map the arrow points to the Orbit 1 entrance`, g1.g.k === 'stn' && g1.g.o === 1 && g1.wp && Math.hypot(g1.wp.x - g1.a1.x, g1.wp.z - g1.a1.z) < .1 && /Orbit 1 entrance/.test(g1.wp.via), g1);
+  await go(pg, 'solar'); await sleep(600);
+  const g2 = await E(pg, () => { const g = __w.guideStep(), wp = __w.guideWaypoint(g), st = __w.CUR.stations.find((s) => s.lesson === g.id); return { g, wp, st: { x: st.x, z: st.z, world: st.world } }; });
+  check(`${label}: inside the Solar Walk the arrow points at that station itself ("${await chip()}")`, g2.st.world === 'solar' && g2.wp && !g2.wp.via && Math.hypot(g2.wp.x - g2.st.x, g2.wp.z - g2.st.z) < .1, g2);
+  const g3 = await E(pg, () => { for (const l of __w.CUR.lessons.filter((l) => l.o === 1)) (__w.SAVE.learn[l.id] = __w.SAVE.learn[l.id] || {}).act = 1; __w.guideNow(); const g = __w.guideStep(); return { g, wp: __w.guideWaypoint(g) }; });
+  check(`${label}: once enough Orbit 1 stations are done, the next step is the Orbit 1 boss, here in the Solar Walk`, g3.g.k === 'boss' && g3.g.o === 1 && g3.wp && !g3.wp.via, g3);
+  const g4 = await E(pg, () => { __w.SAVE.beaten = [1]; __w.zoneRefresh(); __w.guideNow(); const g = __w.guideStep(); return { g, wp: __w.guideWaypoint(g) }; });
+  check(`${label}: after that boss the guide moves to Orbit 2 and points to the way back to the main map`, g4.g.o === 2 && g4.wp && /main map/.test(g4.wp.via), g4);
+  const g5 = await E(pg, () => { __w.SAVE.beaten = [1, 2, 3, 4, 5, 6, 7, 8]; __w.guideNow(); return __w.guideStep(); });
+  check(`${label}: with all eight bosses beaten the guide says so and needs no arrow`, g5.k === 'done' && g5.w === null, g5);
+  await E(pg, () => { __w.SAVE.beaten = [1]; __w.guideNow(); __w.lxOpen('o1-sun', 'home'); }); await sleep(300);
+  const hid = await E(pg, () => getComputedStyle(document.getElementById('gwPtr')).display); await E(pg, () => __w.lxClose());
+  check(`${label}: the guide chip hides while a panel is open`, hid === 'none', hid);
+  // ----- riding -----
+  await go(pg, 'outdoor'); await E(pg, () => __w.teleport(0, 20, Math.PI)); await sleep(500);
+  const walkFor = async (ms) => { const p0 = await E(pg, () => ({ x: __w.P.x, z: __w.P.z })); await pg.keyboard.down('w'); await sleep(ms); await pg.keyboard.up('w'); const p1 = await E(pg, () => ({ x: __w.P.x, z: __w.P.z })); return Math.hypot(p1.x - p0.x, p1.z - p0.z); };
+  const dWalk = await walkFor(1500); await E(pg, () => __w.teleport(0, 20, Math.PI)); await sleep(400);
+  if (opts.isMobile) await pg.tap('#bRide'); else await pg.click('#bRide'); await sleep(900);
+  const r0 = await E(pg, () => ({ on: !!__w.ride, name: __w.ride && __w.ride.o.name, lbl: document.getElementById('rideLbl').textContent, pressed: document.getElementById('bRide').getAttribute('aria-pressed'), capY: +(__w.rideY).toFixed(2), scale: +__w.ride.o.g.scale.x.toFixed(2) }));
+  check(`${label}: ${opts.isMobile ? 'tapping' : 'clicking'} Ride puts the captain on the pet (it grows; the button says "Hop off")`, r0.on && r0.lbl === 'Hop off' && r0.pressed === 'true' && r0.capY > .8 && r0.scale > 1.2, r0);
+  const dRide = await walkFor(1500);
+  check(`${label}: riding is clearly faster than walking (${dRide.toFixed(1)} m vs ${dWalk.toFixed(1)} m in 1.5 s)`, dRide > dWalk * 1.35, { dRide, dWalk });
+  await pg.screenshot({ path: path.join(SHOTS, `best-${opts.isMobile ? 'iphone13' : 'desktop'}-ride.png`) });
+  const together = await E(pg, () => { const p = __w.ride; return Math.hypot(p.x - __w.P.x, p.z - __w.P.z); });
+  await pg.keyboard.down('Space'); await sleep(260); const jy = await E(pg, () => ({ y: __w.P.y, on: !!__w.ride })); await pg.keyboard.up('Space'); await sleep(1000);   // (after a mouse click on Ride, Space must jump, not press Ride again)
+  check(`${label}: the pet stays under the captain, and you can still jump while riding`, together < .05 && jy.y > .3 && jy.on, { together, jy });
+  await go(pg, 'stars'); const r1 = await E(pg, () => ({ on: !!__w.ride, world: __w.world, d: Math.hypot(__w.ride.x - __w.P.x, __w.ride.z - __w.P.z) }));
+  check(`${label}: you stay on your pet through an orbit entrance`, r1.on && r1.world === 'stars' && r1.d < .05, r1);
+  await go(pg, 'outdoor');
+  if (opts.isMobile) await pg.tap('#bRide'); else await pg.keyboard.press('r'); await sleep(300);
+  const r2 = await E(pg, () => ({ on: !!__w.ride, lbl: document.getElementById('rideLbl').textContent, scale: +__w.pets[__w.pets.length - 1].o.g.scale.x.toFixed(2) }));
+  check(`${label}: ${opts.isMobile ? 'the same button' : 'the R key'} hops off, and the pet returns to its normal size`, !r2.on && r2.lbl === 'Ride' && r2.scale <= 1.01, r2);
+  // ----- squish by tap -----
+  await E(pg, () => { __w.teleport(0, 20, Math.PI); }); await sleep(1200);
+  const spot = await E(pg, () => { const p = __w.pets[0], T = window.THREE, v = new T.Vector3(p.x, p.y + .4, p.z).project(__w.camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; });
+  if (opts.isMobile) await pg.touchscreen.tap(spot.x, spot.y); else await pg.mouse.click(spot.x, spot.y); await sleep(150);
+  const sq = await E(pg, () => ({ squish: __w.pets[0].squish, hearts: __w.pets[0].hearts.length }));
+  check(`${label}: ${opts.isMobile ? 'tapping' : 'clicking'} Moon Mochi squishes it and sends up a heart`, sq.squish > 0 && sq.hearts >= 1, { sq, spot });
+  // ----- Home -----
+  const builtBefore = await E(pg, () => Object.keys(__w.WORLDS).includes('home'));
+  await E(pg, () => { const it = __w.WORLDS.outdoor.items.find((i) => i.id === 'home-door'); __w.teleport(it.x + 1.4, it.z, -Math.PI / 2); }); const atDoor = await waitFor(pg, () => __w.near === 'home-door', undefined, 3000);
+  await pg.keyboard.press('e'); const inHome = await waitFor(pg, () => __w.world === 'home' && !__w.busy, undefined, 10000); await sleep(500);
+  const h0 = await E(pg, () => ({ n: __w.WORLDS.home.homePets.map((h) => h.id), items: __w.WORLDS.home.items.filter((i) => /^homepet-/.test(i.id)).length, loc: document.getElementById('loc').textContent }));
+  check(`${label}: the Home door on the main map leads inside (built on the first visit), and the hatched Moon Mochi creature lives there`, !builtBefore && atDoor && inHome && h0.n.join() === 'moon' && h0.items === 1 && /Home/.test(h0.loc), { builtBefore, atDoor, inHome, h0 });
+  await E(pg, () => { for (const id of ['cuddlefox', 'sun', 'earth', 'mars', 'saturn', 'comet']) if (__w.LEG.creatures.find((c) => c.id === id)) __w.SAVE.cr[id] = { n: id === 'mars' ? 3 : 1, s: id === 'sun' ? 1 : 0 }; __w.persist(); });
+  await go(pg, 'outdoor'); await go(pg, 'home'); await sleep(500);
+  const h1 = await E(pg, () => ({ ids: __w.WORLDS.home.homePets.map((h) => h.id), list: __w.homeList(), rar: __w.WORLDS.home.homePets.map((h) => __w.LEG.creatures.find((c) => c.id === h.id).rar), tiers: __w.LEG.tiers }));
+  const ranks = h1.rar.map((r) => h1.tiers.indexOf(r));
+  check(`${label}: new creatures move in on the next visit (${h1.ids.length} now), rarest first (the Cuddle Fox in the middle)`, h1.ids.length === 7 && h1.ids[0] === 'cuddlefox' && ranks.every((r, i) => i === 0 || r <= ranks[i - 1]), h1);
+  const fact = await E(pg, () => { const e = __w.WORLDS.home.homePets[0], it = __w.WORLDS.home.items.find((i) => i.id === 'homepet-' + e.id); __w.teleport(it.x, it.z + 1.5, Math.PI); it.act(); const c = __w.LEG.creatures.find((c) => c.id === e.id); return { toast: document.getElementById('toast').innerText, fact: c.fact, name: c.name, squish: e.squish, hearts: e.hearts.length }; });
+  check(`${label}: USE on a creature at home squishes it and shows its name, rarity and original fact`, fact.squish > 0 && fact.hearts === 1 && fact.toast.includes(fact.name) && fact.toast.includes(fact.fact), fact);
+  await sleep(600); await pg.screenshot({ path: path.join(SHOTS, `best-${opts.isMobile ? 'iphone13' : 'desktop'}-home.png`) });
+  const m0 = await E(pg, () => __w.renderer.info.memory.geometries); for (let k = 0; k < 3; k++) { await E(pg, (k) => { __w.SAVE.cr.sun.s = k % 2; }, k); await go(pg, 'outdoor'); await go(pg, 'home'); }
+  const m1 = await E(pg, () => ({ geo: __w.renderer.info.memory.geometries, pets: __w.WORLDS.home.homePets.length, items: __w.WORLDS.home.items.filter((i) => /^homepet-/.test(i.id)).length }));
+  check(`${label}: re-filling the Home three times does not pile up shapes or duplicate creatures`, m1.pets === 7 && m1.items === 7 && m1.geo - m0 <= 12, { m0, m1 });
+  await E(pg, () => { const it = __w.WORLDS.home.items.find((i) => i.id === 'home-exit'); __w.teleport(it.x, it.z - 1.2, 0); }); await waitFor(pg, () => __w.near === 'home-exit', undefined, 3000); await pg.keyboard.press('e');
+  const out = await waitFor(pg, () => __w.world === 'outdoor' && !__w.busy, undefined, 10000); const at = await E(pg, () => ({ x: __w.P.x, z: __w.P.z }));
+  check(`${label}: the way out returns to the main map beside the Home`, out && Math.hypot(at.x + 5.4, at.z - 22) < 1.5, at);
+  await sleep(300); await pg.goto('about:blank'); await pg.goto(URL + '#wtest-adv'); await ready(pg);
+  const sv = await E(pg, () => ({ keys: Object.keys(localStorage), tip: __w.SAVE.rideTip, cr: Object.keys(__w.SAVE.cr).length }));
+  check(`${label}: the save is still only the prototype's own key, with the collection and the ride tip kept`, sv.keys.join() === 'sqcw1.proto' && sv.tip === 1 && sv.cr === 7, sv);
+  check(`${label}: no page errors in step 2`, errs.length === 0, errs);
+  await ctx.close();
+}
+
 (async () => {
   const srv = await serve(), URL = `http://127.0.0.1:${srv.address().port}/index.html`;
   const b = await chromium.launch({ args: ARGS });
   for (const [label, opts] of [['desktop', { viewport: { width: 1100, height: 720 } }], ['iPhone 13', { ...devices['iPhone 13'] }]]) {
     if (!ONLY || ONLY === 'step1') await step1(b, URL, label, opts);
+    if (!ONLY || ONLY === 'step2') await step2(b, URL, label, opts);
   }
   await b.close(); srv.close();
   console.log(`\n${pass} passed, ${fail} failed (Chromium emulation; not Safari or a real phone)`); process.exit(fail ? 1 : 0);

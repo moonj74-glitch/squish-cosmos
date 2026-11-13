@@ -1,9 +1,8 @@
 // WORLDv10 NAVv2: what a player actually experiences, on desktop and an emulated iPhone 13.
-// 1. Start fresh and find the Cosmic Gateway without knowing where it is: the test only follows the on-screen pointer
-//    (it reads the arrow's direction, like a player would, and steers with the movement keys), then presses USE.
-// 2. Inside the Gateway: from the entrance, Orbits 1–4 are on the LEFT of the screen and 5–8 on the RIGHT (projected with
-//    the real camera); every arch has its number, name and colour; ★ NEXT marks the next orbit; every arch can be entered;
-//    nothing blocks the walk from the aisle to any arch.
+// 1. Start fresh (the player's Follow camera) and follow only the next-step arrow (the test reads the arrow's direction,
+//    like a player would, and steers with the movement keys) to the free Solar Egg.
+// 2. The ring map: Orbits 1–4 on the left and 5–8 on the right, signposted; every entrance shows its number; ★ NEXT marks
+//    the next orbit; every entrance can be entered and each orbit returns beside its own entrance.
 // 3. Clear "The Rocky Planets" through the real quick check, tap VIEW YOUR NEW CARD, see Sally Ride's card, Keep exploring,
 //    reopen it from the 🃏 Scientist Cards tab, reload and find it still unlocked.
 // 4. All 22 scientist cards map to the same lessons and bosses as the original game, with the original text and art.
@@ -28,22 +27,22 @@ const E = (pg, f, a) => pg.evaluate(f, a);
 const inView = (pg, sel) => E(pg, (s) => { const e = document.querySelector(s); if (!e || !e.offsetParent) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1; }, sel);
 
 // steer by the pointer only: read the arrow's screen angle and hold the matching movement keys
-async function followPointer(pg, ms = 90000) {
-  const t0 = Date.now(); let held = new Set(), steps = 0, lastD = 1e9, stuck = 0;
+async function followPointer(pg, want, ms = 90000) {
+  const t0 = Date.now(); let held = new Set(), steps = 0, lastD = 1e9, stuck = 0, reached = false;
   const set = async (want) => { for (const k of held) if (!want.has(k)) await pg.keyboard.up(k); for (const k of want) if (!held.has(k)) await pg.keyboard.down(k); held = want; };
   while (Date.now() - t0 < ms) {
     const st = await E(pg, () => { const el = document.getElementById('gwPtr'), a = document.getElementById('gwArrow'); const m = /rotate\((-?[\d.]+)deg\)/.exec(a.style.transform || '');
       return { shown: el.style.display !== 'none' && !!el.offsetParent, ang: m ? +m[1] : 0, dist: document.getElementById('gwDist').textContent, near: __w.near, world: __w.world }; });
     if (st.world !== 'outdoor') break;
-    if (st.near === 'hub-gate') { await set(new Set()); await pg.keyboard.press('e'); await waitFor(pg, () => __w.world === 'hub' && !__w.busy, undefined, 8000); break; }
+    if (st.near === want) { await set(new Set()); reached = true; break; }
     if (!st.shown) { await set(new Set()); return { ok: false, why: 'pointer hidden', steps }; }
-    const a = st.ang, want = new Set(); if (Math.abs(a) < 67.5) want.add('w'); if (Math.abs(a) > 112.5) want.add('s'); if (a > 22.5 && a < 157.5) want.add('d'); if (a < -22.5 && a > -157.5) want.add('a');
+    const a = st.ang, keys = new Set(); if (Math.abs(a) < 67.5) keys.add('w'); if (Math.abs(a) > 112.5) keys.add('s'); if (a > 22.5 && a < 157.5) keys.add('d'); if (a < -22.5 && a > -157.5) keys.add('a');
     const dm = +(/(\d+)/.exec(st.dist) || [0, 0])[1]; if (dm >= lastD) stuck++; else stuck = 0; lastD = dm;
     if (stuck > 25) { await set(new Set(['a', 'w'])); await sleep(600); stuck = 0; }   // walk around something, like a player would
-    await set(want); await sleep(160); steps++;
+    await set(keys); await sleep(160); steps++;
   }
   await set(new Set());
-  return { ok: await E(pg, () => __w.world === 'hub'), steps, secs: Math.round((Date.now() - t0) / 1000) };
+  return { ok: reached, steps, secs: Math.round((Date.now() - t0) / 1000) };
 }
 async function answerRight(pg) {
   const st = await E(pg, () => __w.lx.q); const q = XQ[st.ids[st.i]]; await sleep(430);
@@ -70,38 +69,34 @@ async function answerRight(pg) {
   for (const [label, opts] of [['desktop', { viewport: { width: 1100, height: 760 } }], ['iPhone 13', { ...devices['iPhone 13'] }]]) {
     const ctx = await b.newContext(opts), pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
     const tag = label === 'desktop' ? 'desktop' : 'iphone13';
-    await pg.goto(URL + '#wtest-fresh'); await ready(pg); await sleep(600);
-    // ---------- 1. find the Gateway ----------
-    const start = await E(pg, () => { const W = __w.WORLDS.outdoor, G = W.gpath, end = G.along(G.total), gate = W.items.find((i) => i.id === 'hub-gate');
-      return { ptr: document.getElementById('gwPtr').textContent.trim(), chev: G.n, len: Math.round(G.total), endGap: +Math.hypot(end.x - gate.x, end.z - gate.z).toFixed(1), from: G.along(0) }; });
-    check(`${label}: at the start a pointer names the Cosmic Gateway and its distance`, /Cosmic Gateway · \d+ m/.test(start.ptr) && await inView(pg, '#gwPtr'), start.ptr);
-    check(`${label}: the glowing path (${start.chev} chevrons, ${start.len} m) starts by the start point and ends at the portal`, start.chev >= 15 && Math.abs(start.from.z - 20.5) < 1 && start.endGap < 4.5, start);
+    await pg.goto(URL + '#wtest-fresh-adv'); await ready(pg); await sleep(600);
+    // ---------- 1. the next-step guide leads a new player to the free egg ----------
+    const start = await E(pg, () => ({ ptr: document.getElementById('gwPtr').innerText.replace(/\s+/g, ' ').trim(), step: __w.guideStep().t }));
+    check(`${label}: at the start one chip names the next step and its distance ("${start.ptr}")`, /Hatch your free Solar Egg · \d+ m/.test(start.ptr) && await inView(pg, '#gwPtr'), start);
     await pg.screenshot({ path: path.join(SHOTS, `nav-${tag}-start.png`) });
-    const walk = await followPointer(pg);
-    check(`${label}: following only the pointer, the player walks to the Gateway and enters it with USE (${walk.secs || '?'} s)`, walk.ok, walk);
-    const after = await E(pg, () => ({ seen: __w.SAVE.hubSeen, ptr: getComputedStyle(document.getElementById('gwPtr')).display }));
-    check(`${label}: once the Gateway has been entered the pointer goes away (it is remembered)`, after.seen === 1 && after.ptr === 'none', after);
-    // ---------- 2. inside the Gateway ----------
-    await E(pg, () => __w.teleport(__w.WORLDS.hub.spawn.x, __w.WORLDS.hub.spawn.z, Math.PI)); await sleep(900);
-    const side = await E(pg, () => { const cam = __w.camera, T = window.THREE, out = []; cam.updateMatrixWorld(); for (const a of __w.ARCH) { const v = new T.Vector3(a.x, 2, a.z).project(cam); out.push({ o: a.o, sx: v.x }); } return out; });
-    check(`${label}: from the entrance, Orbits 1–4 are on the left of the screen and 5–8 on the right`, side.every((a) => a.o <= 4 ? a.sx < -0.05 : a.sx > 0.05), side);
-    const labels = await E(pg, () => { const W = __w.WORLDS.hub, txt = []; W.scene.traverse((o) => { if (o.isSprite && o.userData && o.userData.text) txt.push(o.userData.text); }); return txt; });
+    const walk = await followPointer(pg, 'egg-solar');
+    check(`${label}: following only the arrow, the player walks to the free Solar Egg (${walk.secs || '?'} s)`, walk.ok, walk);
+    const tip = await E(pg, () => { document.getElementById('gwPtr').click(); return document.getElementById('toast').innerText; });
+    check(`${label}: tapping the chip explains the step`, /Solar Egg/.test(tip) && /USE/.test(tip), tip);
+    // ---------- 2. the ring map: eight entrances, 1–4 on the left and 5–8 on the right ----------
+    await E(pg, () => __w.teleport(__w.WORLDS.outdoor.spawn.x, __w.WORLDS.outdoor.spawn.z, Math.PI)); await sleep(900);
+    const side = await E(pg, () => __w.ARCH.map((a) => ({ o: a.o, x: a.x })));
+    check(`${label}: from the starting view, Orbits 1–4 stand to the left of the map and 5–8 to the right`, side.length === 8 && side.every((a) => a.o <= 4 ? a.x < -5 : a.x > 5), side);
+    const labels = await E(pg, () => { const W = __w.WORLDS.outdoor, txt = []; W.scene.traverse((o) => { if (o.isSprite && o.userData && o.userData.text) txt.push(o.userData.text); }); return txt; });
     const want = ['◀ ORBITS 1–4', 'ORBITS 5–8 ▶', ...[1, 2, 3, 4, 5, 6, 7, 8].map((o) => 'ORBIT ' + o)];
-    check(`${label}: the two groups are labelled, and every arch shows its orbit number and name`, labels.length === 0 || want.every((w) => labels.includes(w)), labels.length ? want.filter((w) => !labels.includes(w)) : 'labels not inspectable');
+    check(`${label}: both sides are signposted, and every entrance shows its orbit number`, want.every((w) => labels.includes(w)), want.filter((w) => !labels.includes(w)));
     const nx = await E(pg, () => __w.hubNext); check(`${label}: ★ NEXT marks Orbit 1 on a new save`, nx === 1, nx);
-    const clear = await E(pg, () => { const W = __w.WORLDS.hub, bad = []; for (const a of __w.ARCH) { const sd = Math.sign(a.x); for (let x = 2.4; x <= Math.abs(a.x) - 2; x += .25) { const px = sd * x, pz = a.z; for (const c of W.circles) if (Math.hypot(px - c.x, pz - c.z) < c.r + .45) { bad.push({ o: a.o, x: px, c }); break; } } } return bad; });
-    check(`${label}: nothing blocks the walk from the aisle to any of the eight arches`, clear.length === 0, clear.slice(0, 4));
-    let enters = 0;
-    for (const a of await E(pg, () => __w.ARCH.map((q) => ({ o: q.o, x: q.x, z: q.z })))) {
-      await E(pg, (a) => { __w.teleport(a.x * .76, a.z, Math.atan2(a.x, 0)); }, a); const near = await waitFor(pg, (o) => __w.near === 'arch-' + o, a.o, 3000);
-      if (near) { await pg.keyboard.press('e'); const z = await waitFor(pg, () => __w.world !== 'hub' && !__w.busy, undefined, 15000); if (z) enters++; await E(pg, () => __w.go('hub')); await waitFor(pg, () => __w.world === 'hub' && !__w.busy, undefined, 15000); }
+    let enters = 0, backs = 0;
+    for (const a of await E(pg, () => __w.ARCH.map((q) => ({ o: q.o, x: q.x, z: q.z, ex: q.entry.x, ez: q.entry.z })))) {
+      await E(pg, (a) => { const d = Math.hypot(a.x, a.z); __w.teleport(a.x - a.x / d * 2.6, a.z - a.z / d * 2.6, Math.atan2(a.x, a.z)); }, a); const near = await waitFor(pg, (o) => __w.near === 'arch-' + o, a.o, 3000);
+      if (near) { await pg.keyboard.press('e'); const z = await waitFor(pg, () => __w.world !== 'outdoor' && !__w.busy, undefined, 15000); if (z) enters++;
+        await E(pg, () => __w.go('outdoor')); await waitFor(pg, () => __w.world === 'outdoor' && !__w.busy, undefined, 15000);
+        const back = await E(pg, (a) => Math.hypot(__w.P.x - a.ex, __w.P.z - a.ez), a); if (back < 1.5) backs++; }
     }
-    check(`${label}: all eight arches can be walked up to and entered with USE`, enters === 8, enters);
-    await E(pg, () => { __w.SAVE.beaten = [1]; }); await E(pg, () => __w.go('outdoor')); await waitFor(pg, () => __w.world === 'outdoor' && !__w.busy, undefined, 8000); await E(pg, () => __w.go('hub')); await waitFor(pg, () => __w.world === 'hub' && !__w.busy, undefined, 8000);
-    const nx2 = await E(pg, () => { __w.zoneRefresh(); /* what a boss win runs */ const a = __w.ARCH.find((q) => q.o === __w.hubNext); return { next: __w.hubNext, at: a && [a.x, a.z] }; });
-    check(`${label}: after the Orbit 1 boss, ★ NEXT moves to Orbit 2`, nx2.next === 2 && !!nx2.at, nx2);
-    await E(pg, () => { __w.SAVE.beaten = []; __w.zoneRefresh(); });
-    await E(pg, () => __w.teleport(__w.WORLDS.hub.spawn.x, __w.WORLDS.hub.spawn.z, Math.PI)); await sleep(800);
+    check(`${label}: all eight entrances can be walked up to and entered with USE, and each orbit returns beside its own entrance`, enters === 8 && backs === 8, { enters, backs });
+    await E(pg, () => { __w.SAVE.beaten = [1]; __w.zoneRefresh(); });
+    const nx2 = await E(pg, () => __w.hubNext); check(`${label}: after the Orbit 1 boss, ★ NEXT moves to Orbit 2`, nx2 === 2, nx2);
+    await E(pg, () => { __w.SAVE.beaten = []; __w.zoneRefresh(); __w.teleport(__w.WORLDS.outdoor.spawn.x, __w.WORLDS.outdoor.spawn.z, Math.PI); }); await sleep(800);
     await pg.screenshot({ path: path.join(SHOTS, `nav-${tag}-gateway.png`) });
     // ---------- 3. earn Sally Ride and look at her card ----------
     await pg.click('#bAtlas'); await waitFor(pg, () => __w.lx && __w.lx.view === 'atlas');

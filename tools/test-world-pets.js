@@ -87,7 +87,7 @@ const click = (pg, sel) => pg.evaluate((s) => { const b = document.querySelector
     await pg.screenshot({ path: path.join(SHOTS, 'v6-iphone-pet-book.png') });
     check('iPhone: the 🐾 button opens the Pet Book, which fits the screen with no sideways scrolling', lay.inside && !lay.hs, lay);
     await pg.tap('#lxBox .x'); await pg.evaluate(() => __w.startExam('solar')); for (let i = 0; i < 5; i++) { await answer(pg, i < 3, true); await pg.tap('#lxBox [data-lx=qnext]'); await sleep(80); }
-    for (let i = 0; i < 3; i++) { await pg.tap('#lxBox [data-lx=eggtap]'); await sleep(60); } await waitFor(pg, () => __w.lx.view === 'hatch', undefined, 6000);
+    for (let i = 0; i < 3; i++) { await pg.tap('#lxBox [data-lx=eggtap]', { force: true }); await sleep(60); } /* the egg wobbles without end after tap 2, so the 'stand still' wait is skipped; still a real touch */ await waitFor(pg, () => __w.lx.view === 'hatch', undefined, 6000);
     const r = await pg.evaluate(() => ({ view: __w.lx.view, pets: __w.SAVE.pets.length }));
     check('iPhone: the Egg Exam works by tap (3/5) and hatches a pet', r.view === 'hatch' && r.pets === 1, r);
     check('iPhone: no page errors', errs.length === 0, errs);
