@@ -290,6 +290,46 @@ async function step4(b, URL, label, opts) {
   await ctx.close();
 }
 
+// ---------- Step 5 (BEST4): wild critters on the main map ----------
+async function step5(b, URL, label, opts) {
+  const ctx = await b.newContext(opts), pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
+  await pg.goto(URL + '#wtest-fresh-adv'); await ready(pg); await sleep(400);
+  const n = await E(pg, () => [__w.critSpawn(), __w.critSpawn()]);
+  const c0 = await E(pg, () => __w.crit.map((k) => ({ id: k.id, x: k.x, z: k.z, inScene: !!k.o.g.parent })));
+  check(`${label}: six original critters (not Moon Mochi) roam the main map; spawning twice adds none`, n[0] === 6 && n[1] === 6 && c0.every((k) => k.inScene && k.id !== 'moon' && Math.hypot(k.x, k.z) <= 62) && new Set(c0.map((k) => k.id)).size === 6, c0);
+  await sleep(4000); const c1 = await E(pg, () => __w.crit.map((k) => ({ x: k.x, z: k.z })));
+  const moved = c1.filter((k, i) => Math.hypot(k.x - c0[i].x, k.z - c0[i].z) > .3).length;
+  check(`${label}: critters wander (${moved} of 6 moved in 4 s) and stay inside the map`, moved >= 2 && c1.every((k) => Math.hypot(k.x, k.z) <= 62.01), { moved });
+  // bump: walk into one
+  const b0 = await E(pg, () => { const k = __w.crit[0]; k.wait = 99; k.tx = k.x; k.tz = k.z; __w.teleport(k.x, k.z + 3, Math.PI); return { dust: __w.SAVE.dust, id: k.id }; });
+  await E(pg, () => { const k = __w.crit[0]; __w.teleport(k.x, k.z + 1, Math.PI); }); await sleep(600);
+  const b1 = await E(pg, () => { const k = __w.crit[0]; return { dust: __w.SAVE.dust, cd: k.cd, jt: k.jt, away: Math.hypot(k.tx - k.x, k.tz - k.z) }; });
+  await E(pg, () => { const k = __w.crit[0]; k.wait = 99; k.tx = k.x; k.tz = k.z; __w.teleport(k.x, k.z + 1, Math.PI); }); await sleep(600);
+  const b2 = await E(pg, () => __w.SAVE.dust);
+  check(`${label}: bumping a critter gives +4 ✦ (original), it hops and runs off; bumping again within 8 s gives nothing`, b1.dust === b0.dust + 4 && b1.cd > 6 && b2 === b1.dust, { b0, b1, b2 });
+  // chat: a near critter opens the chat with an original opener, your pet answers
+  await E(pg, () => { __w.CHAT.on = null; const k = __w.crit[1]; k.wait = 99; k.tx = k.x; k.tz = k.z; __w.teleport(k.x + 3, k.z + 3, Math.PI); __w.chatStart(); }); await sleep(400);
+  const ch = await E(pg, () => ({ t: document.getElementById('chat').innerText, name: __w.LEG.creatures.find((c) => c.id === __w.crit[1].id).name, open: __w.LEG.chat.open }));
+  check(`${label}: a critter near the captain starts the chat with an original opener`, ch.t.startsWith(ch.name + ':') && ch.open.some((o) => ch.t.endsWith(o)), ch);
+  // tap one
+  await E(pg, () => { __w.CHAT.on = null; __w.CHAT.tapAt = -99; }); await sleep(3500);
+  const k2 = await E(pg, () => { const k = __w.crit[2]; k.wait = 99; k.tx = k.x; k.tz = k.z; __w.teleport(k.x, k.z + 4.5, Math.PI); return k.id; }); await sleep(1500);
+  const spot = await E(pg, () => { const k = __w.crit[2], v = new window.THREE.Vector3(k.x, k.y + .35, k.z).project(__w.camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; });
+  if (opts.isMobile) await pg.touchscreen.tap(spot.x, spot.y); else await pg.mouse.click(spot.x, spot.y); await sleep(300);
+  const tp = await E(pg, () => ({ sq: __w.crit[2].cheer, t: document.getElementById('chat').innerText, facts: __w.LEG.chat.fact }));
+  check(`${label}: ${opts.isMobile ? 'tapping' : 'clicking'} a critter squishes it and it says a space fact`, tp.sq > 0 && tp.facts.some((f) => tp.t.endsWith(f)), { sq: tp.sq, t: tp.t, spot });
+  await pg.screenshot({ path: path.join(SHOTS, `best4-critters-${opts.isMobile ? 'iphone' : 'desktop'}.png`) });
+  // travel away and back: they stay in the main map only, and nothing piles up
+  await go(pg, 'nursery'); const inN = await E(pg, () => !!__w.WORLDS.nursery.crit); await go(pg, 'outdoor'); await sleep(500);
+  const back = await E(pg, () => ({ n: __w.crit.length, ok: __w.crit.every((k) => !!k.o.g.parent), labels: __w.labels }));
+  const cull = await E(pg, async () => { __w.teleport(0, 20, Math.PI); await new Promise((r) => setTimeout(r, 600)); const ks = __w.crit, P = __w.P;
+    return ks.map((k) => ({ d: Math.hypot(k.x - P.x, k.z - P.z), v: k.o.g.visible })); });
+  check(`${label}: critters more than 24 m away are not drawn; near ones are`, cull.every((c) => (c.d < 23 ? c.v : c.d > 25 ? !c.v : true)), cull);
+  check(`${label}: critters live only on the main map, and are still there after a trip (6)`, !inN && back.n === 6 && back.ok, back);
+  check(`${label}: no page errors in step 5`, errs.length === 0, errs);
+  await ctx.close();
+}
+
 // Static check: this file keeps many statements on one line, so a `//` comment added in the middle of a line silently
 // switches off the code after it (this happened twice). No `//` comment may be followed by code on the same line.
 function hiddenCode() { const out = [];
@@ -308,6 +348,7 @@ function hiddenCode() { const out = [];
     if (!ONLY || ONLY === 'step2') await step2(b, URL, label, opts);
     if (!ONLY || ONLY === 'step3') await step3(b, URL, label, opts);
     if (!ONLY || ONLY === 'step4') await step4(b, URL, label, opts);
+    if (!ONLY || ONLY === 'step5') await step5(b, URL, label, opts);
   }
   await b.close(); srv.close();
   console.log(`\n${pass} passed, ${fail} failed (Chromium emulation; not Safari or a real phone)`); process.exit(fail ? 1 : 0);

@@ -1,6 +1,6 @@
-# Squish Cosmos 3D world — WORLDv11 BEST3
+# Squish Cosmos 3D world — WORLDv12 BEST4
 
-Branch `claude/world-prototype` (draft PR #17). It includes GPT's ring main map (its commits `d103ee1` and `ebe851a`, from draft PR #20) and, on top of it, the three WORLDv11 BEST steps (Nov 2026). This folder is a separate prototype. It is not the deployed game (`squish-cosmos-site/`), it saves only under `sqcw1.proto` (plus `sqcw1.proto.bak` after a Save Code restore), and it never reads or writes the game's `sqc2.*` saves. "Original" means copied from or following the rules of `squish-cosmos-site/play/index.html`.
+Branch `claude/world-prototype` (draft PR #17). It includes GPT's ring main map (its commits `d103ee1` and `ebe851a`, from draft PR #20) and, on top of it, the WORLDv11 BEST steps and the WORLDv12 BEST4 additions (Nov 2026). This folder is a separate prototype. It is not the deployed game (`squish-cosmos-site/`), it saves only under `sqcw1.proto` (plus `sqcw1.proto.bak` after a Save Code restore), and it never reads or writes the game's `sqc2.*` saves. "Original" means copied from or following the rules of `squish-cosmos-site/play/index.html`.
 
 ## Places
 
@@ -38,7 +38,10 @@ Branch `claude/world-prototype` (draft PR #17). It includes GPT's ring main map 
 | Creatures | 99 original creatures with original art (the 4 family crew entries are left out for privacy); Pet Book with silhouettes |
 | Pet follower | The active pet follows in 3D, dressed in its outfits |
 | Ride your pet | 🐾 Ride button or R: the active pet grows and carries the captain, 1.75× walking speed, and it can jump. You hop off for place changes and the arena |
-| Squish your pet | Tap or click any pet: it squashes, bounces back and gives a heart, with a sound |
+| Squish your pet | Tap or click any pet: it squashes, bounces back and gives a heart, with a sound, and says a space fact |
+| Pet chat (BEST4) | The original game's chat lines: now and then Moon Mochi says hi and your pet answers with a real space fact in a bubble |
+| Wild critters (BEST4) | Six of the original galaxy's critters wander the main map. Bump one: "Boing!", it hops away and you get +4 ✦ (original), then 8 s before it pays again. A near critter starts a chat with your pet; tap one to squish it and hear a fact. Far ones (over 24 m) are not drawn |
+| Daily Star (BEST4) | Original rule: once a day, a free egg of the newest orbit you have opened (a new player's first day counts the starting Solar Egg) |
 | Pet needs and ages | Original 8 needs, met at places in the world; 6 ages |
 | Outfits | 12 originals at the Boutique, worn in 3D |
 | Fusion Core | 8 elements, 7 recipes (original), Hydrogen from missions and bosses |
@@ -68,7 +71,10 @@ Branch `claude/world-prototype` (draft PR #17). It includes GPT's ring main map 
 
 - Music: the 4 original public-domain tracks, off unless chosen (🎵 button, or Settings for the track).
 - Save Code (`SQW1:`), restore with Undo, all save fields validated on load; old prototype saves load.
-- Offline: service worker, network first; includes the lesson pictures; current cache `sqc-world-v11-1`.
+- Backups (BEST4, original rule): Settings shows when the Save Code was last copied; with 3+ pets or a boss beaten and no backup in 14 days, a reminder at most every 5 days.
+- Home Screen app (BEST4): manifest, icons and iPhone tags; Settings explains full-screen play and that the Home Screen app keeps its own progress; a one-time tip on iPhone Safari.
+- Vibration (BEST4): the original patterns (goal solved, miss, hatch, squish, ride, boss win), with a Settings switch. iPhone gives one light tap on iOS 18 or newer.
+- Offline: service worker, network first; includes the lesson pictures; current cache `sqc-world-v12-1` (also caches the manifest and icons).
 - Privacy: no child or family names anywhere in the prototype; `BOSS_CAST` stays empty (the build scripts fail otherwise).
 
 ## Not in the 3D world yet (from the original game)
@@ -77,9 +83,6 @@ Branch `claude/world-prototype` (draft PR #17). It includes GPT's ring main map 
 - Crew recruitment (Dad, Mom, Bro): left out for privacy.
 - Player profiles, PIN and the game's locked multi-tab save system (`sqc2.*`); the prototype has one save per browser.
 - Station modules and galaxy places (`MODS`, `LOCS`), constellations, comets and critters of the 2D galaxy.
-- Creature chat (teen-slang chat).
-- Daily Star, backup reminder, Add to Home Screen tip, Home Screen manifest and icons.
-- Haptics (deferred).
 - A tested migration between `sqcw1.proto` and the game's `sqc2.*` saves (needs Jason's approval; not started).
 
 ## Known limits

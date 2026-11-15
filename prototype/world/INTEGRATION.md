@@ -177,3 +177,15 @@ no longer used. Older prototype saves load. The world still never reads or write
 
 **Tests.** `tools/test-world-best.js` (the three steps) and the rewritten `tools/test-world-nav.js`. See README.md, last section.
 
+## 11. WORLDv12 BEST4: what changed for integration
+
+- **Copied from the original game (legacy.js, rebuilt and `--check`ed):** the creature chat lines (`chat.open`, `chat.fact`)
+  and the vibration patterns (`hap`). The build fails if they are missing or empty.
+- **Original rules followed:** Daily Star (`dailyCheck`, `bestEgg`, `today`) and the backup reminder (`bkNudge`). One
+  difference: a brand-new player's first day counts the starting Solar Egg, so a new player does not get two Solar Eggs.
+- **Critters:** `CRIT_IDS` follows the original `CRITTERS` list without `moon` (Moon Mochi is the companion); bump reward +4 ✦ and an 8 s cool-down, as the original's two 2-✦ orbs. Not saved.
+- **Save (`sqcw1.proto`):** new fields `lastDaily`, `bk`, `bkNag`, `a2hsTip`, `chatTip`, `hapOff`, all validated on load.
+  Free eggs may now be 0–99 each (was 0–5, which dropped larger counts). Older saves load.
+- **Test mode:** under `#wtest` the Daily Star, backup reminder, iPhone tip and automatic chat do not run by themselves;
+  `test-world-best.js step4` calls them directly.
+

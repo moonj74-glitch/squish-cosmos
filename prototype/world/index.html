@@ -2066,7 +2066,7 @@ function heartsStep(p,dt,fy){for(const h of p.hearts.slice()){h.t+=dt;h.h.positi
 // a tap or click on a pet squishes it
 const tapRay=new T.Raycaster(),tapV=new T.Vector2();
 function tapWorld(x,y){if(LX||busy||arenaOn())return false;tapV.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);tapRay.setFromCamera(tapV,camera);
- const cands=pets.concat(W.homePets||[]),hit=tapRay.intersectObjects(cands.map(q=>q.o.g),true)[0];if(!hit)return false;
+ const cands=pets.concat(W.homePets||[],W.crit||[]),hit=tapRay.intersectObjects(cands.map(q=>q.o.g),true)[0];if(!hit)return false;
  const p=cands.find(q=>{let o=hit.object;while(o){if(o===q.o.g)return true;o=o.parent;}return false;});if(!p)return false;squishPet(p);SFX.squish();chatTap(p);return true;}
 function petItem(){return {id:'pet',dyn:true,get x(){return pets[0].x;},get z(){return pets[0].z;},size:.4,reach:.85,r:1.25,label:()=>`Pet ${mochi.name}`+(starling?' and Starling':''),ok:()=>true,act:()=>{for(const p of pets)squishPet(p);SFX.pet();}};}
 // BEST1: every heart used to make its own canvas texture and stay in the sign list for ever; now all hearts share one texture
@@ -2277,7 +2277,7 @@ function animate(dt,t){
   p.o.g.position.set(p.x,fy,p.z);p.o.g.rotation.y=p.f;const sq=moving&&p.o.name!=='Starling'?1+Math.sin(p.hop*2)*.06:1;petScale(p,sq,dt);
   p.o.shadow.position.set(p.x,pg+.025,p.z);const ps=clamp(1-(fy-pg)*.25,.35,1);p.o.shadow.scale.setScalar(ps);
   heartsStep(p,dt,fy);});
- if(W.homePets)homeStep(dt,t);
+ if(W.homePets)homeStep(dt,t);if(W.crit)critStep(dt,t);
  if(starling){starling.core.rotation.z+=dt;starling.gl.material.opacity=.7+.2*Math.sin(t*3);}
  for(const sp of W.sparkles)if(!sp.got){sp.st.rotation.y+=dt*2.5;sp.g.position.y=sp.y+Math.sin(t*2.6+sp.id)*.15;}
  for(const a of W.anim)a(t);
@@ -2308,6 +2308,33 @@ if(!TEST)setTimeout(()=>toast(TOUCH?'Drag on the left to walk, on the right to l
 canvas.focus({preventScroll:true});
 
 /* ---------- test hook (only with #wtest in the address) ---------- */
+/* ---------- BEST4: wild critters on the main map (the original galaxy's critters) ----------
+   Six of the original game's wandering critters roam the neighbourhood. Bump into one and it hops away with a "Boing!" and
+   drops stardust (original: two orbs worth 2 each, so +4 here, then 8 s before that critter pays again). When one is near,
+   it starts a chat with your pet (original lines). Tap one to squish it and hear a fact. Moon Mochi is your companion, so
+   it is left out. */
+const CRIT_IDS=['asteroid','photon','reddwarf','nebula','radio','mercury','browndwarf'];
+function critSpot(W){for(let i=0;i<40;i++){const a=Math.random()*TAU,r=12+Math.random()*44,q={x:Math.sin(a)*r,z:Math.cos(a)*r,y:0},x0=q.x,z0=q.z;collide(W,q,.6);if(Math.hypot(q.x-x0,q.z-z0)<.01&&Math.hypot(q.x,q.z-5)>8)return q;}return {x:20,z:20};}
+function critSpawn(){const W0=WORLDS.outdoor;if(!W0||W0.crit)return W0&&W0.crit.length;W0.crit=[];
+ const ids=CRIT_IDS.filter(id=>CRE[id]).sort(()=>Math.random()-.5).slice(0,6);
+ for(const id of ids){const q=critSpot(W0),o=makeCreature3D(CRE[id]);o.g.scale.setScalar(.85);DYN(o.g);DYN(o.shadow);W0.scene.add(o.g,o.shadow);
+  const t0=critSpot(W0);W0.crit.push({o,id,x:q.x,z:q.z,y:0,f:Math.random()*TAU,tx:t0.x,tz:t0.z,wait:Math.random()*.8,cd:0,jt:-1,hop:Math.random()*5,cheer:0,squish:0,hearts:[],stuck:0});}
+ return W0.crit.length;}
+function critPop(k,txt){const l=label(txt,{h:.5,border:'#ffd76a'});LABELS.splice(LABELS.indexOf(l),1);l.position.set(k.x,2.2,k.z);W.scene.add(l);let t=0;
+ const f=dt=>{t+=dt;l.position.y=2.2+t*1.4;l.material.opacity=clamp(1.6-t,0,1);if(t>1.6){W.scene.remove(l);l.material.map.dispose();l.material.dispose();return true;}};CRITFX.push(f);}
+const CRITFX=[];
+function critStep(dt,t){const W0=W;for(let i=CRITFX.length-1;i>=0;i--)if(CRITFX[i](dt))CRITFX.splice(i,1);
+ for(const k of W0.crit){k.cd=Math.max(0,k.cd-dt);k.cheer=Math.max(0,k.cheer-dt);let jy=0;if(k.jt>=0){k.jt+=dt;jy=Math.sin(PI*Math.min(1,k.jt/.5))*1.1;if(k.jt>.5)k.jt=-1;}
+  const d=Math.hypot(k.x-P.x,k.z-P.z),vis=d<24;if(k.o.g.visible!==vis){k.o.g.visible=vis;k.o.shadow.visible=vis;}   /* far critters are not drawn (fewer draw calls on phones) */
+  if(d<1.35&&k.cd<=0&&!busy&&!LX){k.cd=8;k.jt=0;const a=Math.atan2(k.x-P.x,k.z-P.z);k.tx=k.x+Math.sin(a)*7;k.tz=k.z+Math.cos(a)*7;k.wait=0;
+   SAVE.dust+=4;$('#dust').textContent=SAVE.dust;persist();SFX.boing();buzz('good');critPop(k,'Boing! +4 ✦');}
+  const dx=k.tx-k.x,dz=k.tz-k.z,dd=Math.hypot(dx,dz);let mv=false;
+  if(k.wait>0)k.wait-=dt;else if(dd<.4){k.wait=2+Math.random()*4;const q=critSpot(W0);k.tx=q.x;k.tz=q.z;}
+  else{const sp=(k.jt>=0||k.cd>6?3.2:1.3)*dt,x0=k.x,z0=k.z;k.x+=dx/dd*sp;k.z+=dz/dd*sp;collide(W0,k,.45);k.f+=angDiff(k.f,Math.atan2(dx,dz))*Math.min(1,dt*6);mv=true;
+   if(Math.hypot(k.x-x0,k.z-z0)<sp*.3){if((k.stuck+=dt)>1.2){k.stuck=0;const q=critSpot(W0);k.tx=q.x;k.tz=q.z;}}else k.stuck=0;}
+  if(mv)k.hop+=dt*7;const hy=mv?Math.abs(Math.sin(k.hop))*.18:0,y=groundAt(W0,k.x,k.z,0)+jy+hy;
+  k.y=y;k.o.g.position.set(k.x,y,k.z);k.o.g.rotation.y=k.f;k.o.shadow.position.set(k.x,groundAt(W0,k.x,k.z,0)+.02,k.z);petScale(k,1+(mv?Math.sin(k.hop*2)*.05:0),dt);heartsStep(k,dt,y);}}
+function critNear(r){if(!W.crit)return null;let best=null,bd=r;for(const k of W.crit){const d=Math.hypot(k.x-P.x,k.z-P.z);if(d<bd){bd=d;best=k;}}return best;}
 /* ---------- BEST4: Daily Star, pet chat, backups, Home Screen tip, vibration ----------
    Daily Star (original rule): once a day, a free egg of the newest orbit you have opened. A brand-new player's first
    day counts the starting Solar Egg as that day's gift. Pet chat: the original game's lines; now and then Moon Mochi says
@@ -2337,11 +2364,11 @@ for(const [k,h] of [['crystal','good'],['fizzle','bad'],['hatch','reveal'],['squ
 const CHAT={on:null,cd:TEST?Infinity:50,tapAt:-99},chatV=new T.Vector3();
 const chatName=p=>(p&&p.o&&p.o.name)||(p&&p.id&&CRE[p.id]&&CRE[p.id].name)||'Your pet';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function chatStart(){const L=LEG.chat;if(!L||!L.fact.length||!pets.length)return false;const a=pets[0],b=(petFollower&&petFollower!==a)?petFollower:(pets[1]||a);
+function chatStart(){const L=LEG.chat;if(!L||!L.fact.length||!pets.length)return false;const a=critNear(8)||pets[0],b=(petFollower&&petFollower!==a)?petFollower:(pets[1]||a);
  CHAT.on={steps:[[a,pick(L.open),2.8],[b,pick(L.fact),7]],i:0,t:0,auto:1,key:''};CHAT.cd=55+Math.random()*35;return true;}
 function chatTap(p){const L=LEG.chat,now=performance.now()/1000;if(!L||now-CHAT.tapAt<3)return false;CHAT.tapAt=now;CHAT.on={steps:[[p,pick(L.fact),7]],i:0,t:0,key:''};return true;}
 function chatStep(dt){const el=$('#chat');
- if(!CHAT.on){if(!LX&&!busy&&!cardBench&&!arenaOn()&&!$('#toast').classList.contains('on')){CHAT.cd-=dt;if(CHAT.cd<=0)chatStart();}if(el.classList.contains('on'))el.classList.remove('on');return;}
+ if(!CHAT.on){if(!LX&&!busy&&!cardBench&&!arenaOn()&&!$('#toast').classList.contains('on')){CHAT.cd-=dt*(critNear(6)?4:1);if(CHAT.cd<=0)chatStart();}if(el.classList.contains('on'))el.classList.remove('on');return;}
  const C=CHAT.on;if(LX||busy||arenaOn()||cardBench){CHAT.on=null;el.classList.remove('on');return;}
  C.t+=dt;let st=C.steps[C.i];if(C.t>st[2]){C.i++;C.t=0;if(C.i>=C.steps.length){const was=C.auto;CHAT.on=null;el.classList.remove('on');if(was&&!SAVE.chatTip){SAVE.chatTip=1;persist();softToast('Tap a pet any time to hear a space fact.',4500);}return;}st=C.steps[C.i];}
  const p=st[0],g=p.o.g;if(!g.parent){CHAT.on=null;el.classList.remove('on');return;}
@@ -2350,8 +2377,8 @@ function chatStep(dt){const el=$('#chat');
  const k=C.i+'|'+C.steps.length;if(C.key!==k){C.key=k;el.innerHTML=`<b>${esc(chatName(p))}:</b> ${esc(st[1])}`;}
  const x=clamp((chatV.x+1)/2*innerWidth,130,innerWidth-130),y=clamp((1-chatV.y)/2*innerHeight,150,innerHeight-40);el.style.left=x+'px';el.style.top=y+'px';el.classList.add('on');}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!TEST)dailyCheck();});
-if(!TEST){dailyCheck();setTimeout(bkNudge,9000);setTimeout(a2hsTip,25000);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}}
-if(TEST)window.__w={cap,CHAT,chatStart,chatTap,dailyCheck,bestEgg,today,bkNudge,a2hsTip,buzz,isIOS,SFX,BDEF,benchNear,benchTest,get guidePin(){return GUIDE_PIN;},persist,get ride(){return RIDE;},rideToggle,squishPet,tapWorld,homeList,get rideY(){return RIDE_Y;},MAXSPD,RIDE_SPD,guideStep,guideWaypoint,get guide(){return GUIDE;},guideNow,qualityStep,deviceReport,camNext,get quality(){return quality;},get draws(){return DRAWS;},get labels(){return LABELS.length;},get ctxLost(){return ctxLost;},renderer,get camera(){return camera;},get hubNext(){return HUBNEXT.o;},ARCH,LUMC,nextOrbit,zoneRefresh,get ART(){return ART;},artLoad,speakParts,P,cam,pets,SAVE,WORLDS,ZONE_NAMES,get zonesBuilt(){return zonesBuilt;},ensureWorld,buildAllZones(){for(const z of ZONE_NAMES)ensureWorld(z);return Object.keys(WORLDS).length;},get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
+if(!TEST){critSpawn();dailyCheck();setTimeout(bkNudge,9000);setTimeout(a2hsTip,25000);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}}
+if(TEST)window.__w={critSpawn,critNear,get crit(){return WORLDS.outdoor.crit;},cap,CHAT,chatStart,chatTap,dailyCheck,bestEgg,today,bkNudge,a2hsTip,buzz,isIOS,SFX,BDEF,benchNear,benchTest,get guidePin(){return GUIDE_PIN;},persist,get ride(){return RIDE;},rideToggle,squishPet,tapWorld,homeList,get rideY(){return RIDE_Y;},MAXSPD,RIDE_SPD,guideStep,guideWaypoint,get guide(){return GUIDE;},guideNow,qualityStep,deviceReport,camNext,get quality(){return quality;},get draws(){return DRAWS;},get labels(){return LABELS.length;},get ctxLost(){return ctxLost;},renderer,get camera(){return camera;},get hubNext(){return HUBNEXT.o;},ARCH,LUMC,nextOrbit,zoneRefresh,get ART(){return ART;},artLoad,speakParts,P,cam,pets,SAVE,WORLDS,ZONE_NAMES,get zonesBuilt(){return zonesBuilt;},ensureWorld,buildAllZones(){for(const z of ZONE_NAMES)ensureWorld(z);return Object.keys(WORLDS).length;},get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
  teleport(x,z,f){P.x=x;P.z=z;P.vx=P.vz=0;P.y=groundAt(W,x,z,99);if(f!=null)P.f=f;cam.yaw=P.f+PI;cam.tx=x;cam.tz=z;pets.forEach((p,i)=>{p.x=x+(i?-1:1);p.z=z+1;p.follow=false;});near=pickNear();},
  setMode,perf(){const i=renderer.info.render;return {fps:+PF.fps.toFixed(1),avgMs:+PF.avg.toFixed(2),calls:i.calls,triangles:i.triangles,ratio:renderer.getPixelRatio(),frames};},
  camDist(){return Math.hypot(camera.position.x-cam.tx,camera.position.y-cam.ty,camera.position.z-cam.tz);},camPos(){return camera.position.toArray();},

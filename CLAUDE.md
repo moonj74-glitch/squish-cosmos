@@ -474,7 +474,7 @@ The tests are Playwright scripts. Run them from `tools/`, for example `node test
 - **Sharing:** don't publish to Claude artifact links unless he asks. Netlify is the game's home.
 - **Explaining:** keep explanations plain. He isn't a programmer, so give click-by-click steps for anything he has to do himself.
 
-## Current 3D world build: WORLDv11 BEST3 (Nov 13, 2026)
+## Current 3D world build: WORLDv12 BEST4 (Nov 15, 2026; BEST3 was Nov 13)
 
 **Where it is.** Branch `claude/world-prototype`, draft PR #17. This is the build line now. GPT's ring main map (draft PR #20, `codex/world-visual-polish`, commits `d103ee1` and `ebe851a`) was fast-forwarded into it, and the three BEST steps are on top (`a23d950`, `7c84d01`, `ea3aa74`, `665470a`, fixes `b06f850`). Do not continue on `codex/world-visual-polish`. Not merged into `main`, not deployed. GPT's private playtest site (https://squish-cosmos-navv2-playtest.leanclover2.chatgpt.site/) still shows GPT's earlier build (its tested HTML was `12ff762f…`, checked with source adapters only); GPT publishes playtests.
 
@@ -520,6 +520,17 @@ The first full run, on `665470a`, found three things, all fixed in `b06f850`: th
 
 **Playtest package:** `SC WORLDv11 PLAYTEST - 3D World.zip` (folder `squish-cosmos-world`, the nine game files), built from the tested files and given to Jason on Nov 13. It is not in the repository and not published.
 
+**WORLDv12 BEST4 (Nov 15, 2026, commit `3bba612`).** Jason: "Chat GPT is down right now. i want to use up the usage before the Sunday 2pm reset. if you can improve this in any way, please do now."
+- **Daily Star:** `today()`, `bestEgg()`, `dailyCheck()` (start and on return to the tab; a new player's first day counts the starting egg). Free eggs are now validated 0–99 (was 0–5, which dropped larger counts on reload).
+- **Pet chat:** `LEG.chat.open/fact` (original lines, copied by `build-world-legacy.js`). `CHAT`, `chatStart()` (Mochi's opener, then the follower's fact), `chatTap(p)` (from `tapWorld`), `chatStep(dt)` in `frame()`; bubble `#chat` projected over the pet; ends when a panel, the bench card, travel or the arena opens. `SAVE.chatTip` (one-time "tap a pet" hint).
+- **Home Screen app:** `manifest.webmanifest`, `icon-180/192/512.png` (copied from the game), apple meta tags; `a2hsTip()` (iPhone Safari, once, `SAVE.a2hsTip`); `isIOS()`, `isStandalone()`; Settings section "Play full screen on iPhone"; `navigator.storage.persist()`.
+- **Backups:** `SAVE.bk` (set when the Save Code is copied), `SAVE.bkNag`, `bkNudge()`, `bkAgo()`; Settings shows "Last backup".
+- **Vibration:** `buzz(k)` with `LEG.hap` (original patterns; iPhone switch trick), wrapped onto `SFX.crystal/fizzle/hatch/squish/crack/mount` and the first boss win; `SAVE.hapOff`, Settings switch (`data-lx="hap"`).
+- **Wild critters:** `CRIT_IDS` (original `CRITTERS` minus `moon`), `critSpawn()` (6 in `outdoor`, `W.crit`), `critStep(dt,t)` (wander with `collide`, bump within 1.35 m → +4 ✦, `SFX.boing`, `critPop` floating label, 8 s `cd`; not drawn beyond 24 m), `critNear(r)`; a near critter opens the chat (`chatStart`) and makes it come sooner; `tapWorld` includes critters.
+- **Test mode:** critters (`critSpawn`), Daily Star, backup reminder, iPhone tip and automatic chat (`CHAT.cd=Infinity`) do not run by themselves under `#wtest`; `test-world-best.js step4` (27 checks) and `step5` (17) call them. `test-world-pets.js` D1 now uses 1,000 as the impossible egg count. `BUILD='WORLDv12 BEST4'`; `sw.js` cache `sqc-world-v12-1`.
+
+RESULTS4_PLACEHOLDER
+
 **Holds (unchanged).** No merge into `main`, no deploy, no migration of real saves, `BOSS_CAST` empty, no family likeness or child's name in `prototype/world/`. Multiplayer and Roblox are discussion and planning only.
 
-**Next.** Jason's real-iPhone playtest of this build (GPT publishes the playtest when Jason says so). Then: his choice on the boss cast and his music; whether the 3D world becomes the game (needs a save plan). Ideas not built: haptics, creature chat, Daily Star, splitting the large single file.
+**Next.** Jason's real-iPhone playtest of this build (GPT publishes the playtest when Jason says so). Then: his choice on the boss cast and his music; whether the 3D world becomes the game (needs a save plan). Ideas not built: splitting the large single file; the guide does not point to Daily Star eggs (on purpose: learning stays the main path).

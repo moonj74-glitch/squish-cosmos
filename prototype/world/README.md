@@ -1,4 +1,4 @@
-# Squish Cosmos world prototype (WORLDv1 to WORLDv11 BEST3)
+# Squish Cosmos world prototype (WORLDv1 to WORLDv12 BEST4)
 
 This file is a history: the newest build is described in the last section, and `FEATURES.md` lists everything in it.
 
@@ -312,7 +312,7 @@ Checkpoint C1 passed static integrity and syntax checks but has NOT passed a bro
 
 This folder has to be on the web for an iPhone to open it. GPT publishes the approved GitHub commit to the temporary playtest address. Claude Code does not deploy it. squishcosmos.netlify.app does not change. On a Windows computer the folder also runs straight from disk: open `index.html` in Chrome or Edge.
 
-Steps for the WORLDv11 BEST build (the ring map):
+Steps for the WORLDv12 BEST4 build (the ring map):
 
 1. Open the playtest address on the iPhone in Safari.
 2. Make sure the page is the new version: the top bar shows 🐾, 📘 and ☰, and a purple chip with a gold arrow sits under the place name.
@@ -329,7 +329,10 @@ Steps for the WORLDv11 BEST build (the ring map):
    10. Tap ☰, then 🎵 for music. Tap ☰, then ⚙: make a Save Code and copy it somewhere safe.
    11. Make a star in the Star Nursery, and fly the rocket to the Moon Base.
    12. Turn on Airplane Mode and reopen the page: does the world still open?
-   13. If anything goes wrong: ☰, ⚙, **📋 Make a device report**, **Copy**, and send the text.
+   13. Tap a pet: it should squish and say a space fact. Walk around for a minute: Moon Mochi and your pet chat now and then.
+   14. Come back the next day: a 🌟 Daily Star message should give a free egg.
+   15. In Safari: Share → Add to Home Screen. Open Squish World from the icon. It starts fresh: restore your Save Code there (☰ ⚙).
+   16. If anything goes wrong: ☰, ⚙, **📋 Make a device report**, **Copy**, and send the text.
 4. Report back:
    - Did anything feel slow or jerky, or freeze?
    - Was anything hard to tap or hidden behind something else?
@@ -428,4 +431,25 @@ Follow camera.
 - The phone prompt sits clear of the Ride button.
 
 **Results (Nov 13, 2026), full run on the unchanged commit `b06f850`, each suite alone, on a frozen copy:** bridges `--check` OK (curriculum 55/244/165/55, legacy 99 creatures, arena, lessons), 0 files with the child's name. best 93/93 · nav 42/42 · solar-static 9/9 · zones 26/26 · benches 18/18 · bosses 14/14 · missions 29/29 · settings 14/14 · arena 14/14 · outfits 13/13 · pets 16/16 · curriculum 44/44 · iPhone journey 12/12 (start 450 ms) · lessons 539/539 · proto 130/130 = 1,013 checks, 0 failed. index.html sha256 `5e1c1672c249…`, benches.js `93e6d87dc72c…`, arena.js `45e4358ef881…`, lessons.js `d7ea04604231…`. Chromium with software WebGL, desktop window and emulated iPhones; not Safari, not a real phone or graphics chip.
+
+## WORLDv12 BEST4: Daily Star, pet chat, Home Screen app, backups, vibration
+
+Built on Nov 15 while GPT was down, to use the remaining usage. All from the original game's rules and lines.
+
+- **Daily Star.** Once a day, a free egg of the newest orbit you have opened, with a message. A brand-new player's first
+  day counts the starting Solar Egg. An egg shelf now holds up to 99 of each egg (before, more than 5 was lost on reload).
+- **Pet chat.** Now and then Moon Mochi says hi and your pet answers with a real space fact in a speech bubble. Tapping
+  a pet squishes it and makes it say a fact. The lines are the original game's.
+- **Wild critters.** Six of the original galaxy's critters (Asteroid Nugget, Photon Puff, Red Dwarf Dot and others) wander
+  the main map. Bump into one and it hops away with "Boing! +4 ✦" (the original reward). A critter near you starts a chat
+  with your pet. Tap one to squish it and hear a fact.
+- **Home Screen app.** The world has its own icon and full-screen launch. Settings → "Play full screen on iPhone" gives the
+  steps. The Home Screen app keeps its own progress, so make a Save Code first. A one-time tip appears on iPhone Safari.
+- **Backups.** Settings shows "Last backup". Copying a Save Code counts as a backup. With 3 or more pets or a boss beaten,
+  and no backup in 14 days, a reminder appears (at most every 5 days).
+- **Vibration.** A light tap for a solved goal, a miss, a hatch, a squish, riding and a boss win. Settings → Vibration turns
+  it off. Android phones vibrate; an iPhone gives one light tap on iOS 18 or newer.
+- **Tests:** `node tools/test-world-best.js step4` (27 checks) and `step5` (critters, 17 checks).
+
+RESULTS4_PLACEHOLDER
 
