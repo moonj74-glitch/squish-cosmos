@@ -225,10 +225,10 @@ const openSlide = (pg, id, n) => E(pg, ([id, n]) => { __w.lxOpen(id, 'read'); co
     const c = await b.newContext({ viewport: { width: 900, height: 700 } }), p = await c.newPage();
     await p.goto(URL + '#wtest-sw'); await ready(p); await E(p, () => navigator.serviceWorker.ready.then(() => true));
     await p.reload(); await ready(p); const ctl = await waitFor(p, () => !!navigator.serviceWorker.controller, undefined, 15000);
-    await waitFor(p, async () => { const k = await caches.keys(); if (!k.includes('sqc-world-v11-1')) return false; const c = await caches.open('sqc-world-v11-1'); return !!(await c.match('lessons.js')); }, undefined, 20000);
+    await waitFor(p, async () => { const k = await caches.keys(); if (!k.includes('sqc-world-v12-1')) return false; const c = await caches.open('sqc-world-v12-1'); return !!(await c.match('lessons.js')); }, undefined, 20000);
     await c.setOffline(true); await p.reload(); const off = await ready(p);
     const ok = off && await E(p, async () => { const A = await __w.artLoad(); if (!A) return false; __w.lxOpen('o2-color', 'read'); document.querySelector('#lxBox [data-lx=next]').click(); return !!document.querySelector('#lpStage svg'); });
-    check('offline: after one visit, the lesson pictures load with the network off (service worker cache sqc-world-v11-1)', ctl && ok, { ctl, off, ok }); await c.close();
+    check('offline: after one visit, the lesson pictures load with the network off (service worker cache sqc-world-v12-1)', ctl && ok, { ctl, off, ok }); await c.close();
   }
   { // the 3D stations are unchanged: 55 posts, 46 benches, a bench still solvable after reading its lesson
     const c = await b.newContext({ viewport: { width: 900, height: 700 } }), p = await c.newPage(); await p.goto(URL + '#wtest-fresh'); await ready(p);

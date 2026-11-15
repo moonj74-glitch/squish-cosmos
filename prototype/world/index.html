@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Squish World">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#140e38">
 <title>Squish Cosmos World Prototype</title>
 <style>
@@ -111,6 +117,7 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
 #perf{position:fixed;z-index:9;pointer-events:none;left:calc(10px + var(--sal));bottom:calc(10px + var(--sab));font:12px ui-monospace,monospace;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:8px;display:none}
 .proto{font-size:.72rem;color:var(--muted);font-weight:700}
 @media (max-width:420px){.chip{padding:5px 9px;font-size:.92rem}.proto{display:none}}
+#chat{position:fixed;z-index:4;left:0;top:0;max-width:min(64vw,250px);background:#fff;color:#1a1036;border:3px solid #ff8fc8;border-radius:16px;padding:7px 11px;font-size:14px;font-weight:700;line-height:1.3;pointer-events:none;opacity:0;transition:opacity .2s;transform:translate(-50%,-100%)}#chat.on{opacity:1}#chat::after{content:'';position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top-color:#ff8fc8;border-bottom:0}#chat b{color:#c2185b}
 #bMenu{display:none}#hudMore{display:contents}#hudR.open{z-index:8}   /* the open ☰ menu sits above the station card and messages */
 @media (max-width:540px){#bMenu{display:inline-flex}#hudMore{display:none;position:absolute;top:calc(100% + 6px);right:0;flex-direction:column;align-items:flex-end;gap:6px}#hudR.open #hudMore{display:flex}#hudMore .chip{background:rgba(27,18,64,.97)}#hudMore .chip::after{content:attr(data-n);margin-left:6px;font-size:.8rem}#loc{display:block;max-width:calc(100vw - 196px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.touch #benchCard,#benchCard{top:calc(102px + var(--sat));font-size:13px;padding:6px 8px}#benchCard .m{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}#benchCard .bc button{font-size:12.5px;padding:3px 8px}#benchCard .bc .l{flex:0 0 44px}}
 </style>
@@ -138,6 +145,7 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="prompt" aria-live="polite"></div>
 <div id="benchCard" role="status" aria-live="polite"></div>
+<div id="chat" aria-live="polite"></div>
 <div id="flash" aria-hidden="true"></div>
 <div id="ctxlost" role="alertdialog" aria-label="Graphics paused"><div><b>The graphics paused.</b><br>Your progress is saved.<br><button id="ctxReload">Tap to reload</button></div></div>
 <div id="card" role="dialog" aria-live="polite"></div>
@@ -182,7 +190,7 @@ const angDiff=(a,b)=>{let d=(b-a)%TAU;if(d>PI)d-=TAU;if(d<-PI)d+=TAU;return d;};
 const ease=(t)=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const TOUCH=matchMedia('(pointer: coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
 // BEST1: the last few page errors are kept for the device report (Settings); nothing is sent anywhere
-const BUILD='WORLDv11 BEST3',ERRS=[];let ctxLost=false,ctxLosses=0;
+const BUILD='WORLDv12 BEST4',ERRS=[];let ctxLost=false,ctxLosses=0;
 addEventListener('error',e=>{ERRS.push(String(e.message||e.type).slice(0,160)+(e.lineno?' @'+e.lineno:''));if(ERRS.length>5)ERRS.shift();});
 addEventListener('unhandledrejection',e=>{ERRS.push('promise: '+String(e.reason&&e.reason.message||e.reason).slice(0,160));if(ERRS.length>5)ERRS.shift();});
 if(TOUCH)document.body.classList.add('touch');
@@ -210,7 +218,7 @@ if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKE
  const NK=new Set(Object.keys(L0.needs||{}));if(Array.isArray(r.pets))for(const p of r.pets.slice(0,5000))if(p&&int(p.u,1,1e7)&&CIDS.has(p.id)&&!SAVE.pets.some(q=>q.u===p.u))SAVE.pets.push({u:p.u,id:p.id,sh:p.sh?1:0,at:+p.at||0,age:int(p.age,0,5)?p.age:0,xp:int(p.xp,0,1e5)?p.xp:0,nova:int(p.nova,0,2)?p.nova:0,needs:Array.isArray(p.needs)?[...new Set(p.needs.filter(n=>NK.has(n)))].slice(0,2):[],fit:(()=>{const f={},FK=Object.fromEntries((L0.fits||[]).map(x=>[x.id,x]));if(p.fit&&typeof p.fit==='object')for(const sl of ['head','face','neck'])if(FK[p.fit[sl]]&&FK[p.fit[sl]].slot===sl)f[sl]=p.fit[sl];return f;})()});
  if(r.cr&&typeof r.cr==='object')for(const [id,v] of Object.entries(r.cr))if(CIDS.has(id)&&v&&int(v.n,1,1e5))SAVE.cr[id]={n:v.n,s:int(v.s,0,v.n)?v.s:0};
  SAVE.nu=Math.max(1,...SAVE.pets.map(p=>p.u+1),int(r.nu,1,1e7)?r.nu:1);if(SAVE.pets.some(p=>p.u===r.active))SAVE.active=r.active;
- if(r.free&&typeof r.free==='object'){SAVE.free={};for(const [k,v] of Object.entries(r.free))if(EIDS.has(k)&&int(v,0,5))SAVE.free[k]=v;}
+ if(r.free&&typeof r.free==='object'){SAVE.free={};for(const [k,v] of Object.entries(r.free))if(EIDS.has(k)&&int(v,0,99))SAVE.free[k]=v;}
  if(r.pendEgg&&EIDS.has(r.pendEgg.egg))SAVE.pendEgg={egg:r.pendEgg.egg,free:!!r.pendEgg.free};if(r.eggTip)SAVE.eggTip=1;if(r.rideTip)SAVE.rideTip=1;if(r.hubSeen)SAVE.hubSeen=1;const MK=Object.keys((L0.music)||{});if(MK.includes(r.music))SAVE.music=r.music;
  // WORLDv7: question boxes (original spaced repetition), elements, recipes found, stats
  const QIDS=new Set(C0.bank?C0.bank.map(q=>q.id):[]);if(r.q&&typeof r.q==='object')for(const [id,v] of Object.entries(r.q))if(QIDS.has(id)&&v&&int(v.b,0,5))SAVE.q[id]={b:v.b,r:int(v.r,0,1e6)?v.r:0,w:int(v.w,0,1e6)?v.w:0};
@@ -220,7 +228,9 @@ if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKE
  {const FK=new Set((L0.fits||[]).map(x=>x.id));if(r.fits&&typeof r.fits==='object')for(const k of Object.keys(r.fits))if(FK.has(k)&&r.fits[k])SAVE.fits[k]=1;}
  if(r.arSet&&typeof r.arSet==='object'){const a=r.arSet;if(typeof a.sens==='number'&&a.sens>=1&&a.sens<=10)SAVE.arSet.sens=a.sens;if(typeof a.inv==='boolean')SAVE.arSet.inv=a.inv;if(typeof a.calm==='boolean')SAVE.arSet.calm=a.calm;}
  if(r.stats&&typeof r.stats==='object')for(const k of ['rounds','answered','correct','bestStreak','fusions','tasks'])if(int(r.stats[k],0,1e7))SAVE.stats[k]=r.stats[k];
- if(Array.isArray(r.beaten))SAVE.beaten=[...new Set(r.beaten.filter(o=>int(o,1,8)))].sort();const LMS=new Set((L0.lums||[]).map(l=>l.id));if(Array.isArray(r.lum))SAVE.lum=[...new Set(r.lum.filter(id=>LMS.has(id)))];if(int(r.grad,1,4e12)&&SAVE.beaten.length===8)SAVE.grad=r.grad;}}catch(e){}}
+ if(Array.isArray(r.beaten))SAVE.beaten=[...new Set(r.beaten.filter(o=>int(o,1,8)))].sort();const LMS=new Set((L0.lums||[]).map(l=>l.id));if(Array.isArray(r.lum))SAVE.lum=[...new Set(r.lum.filter(id=>LMS.has(id)))];if(int(r.grad,1,4e12)&&SAVE.beaten.length===8)SAVE.grad=r.grad;
+ /* BEST4: Daily Star date, backup times, tips seen, vibration off */
+ if(typeof r.lastDaily==='string'&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(r.lastDaily))SAVE.lastDaily=r.lastDaily;if(int(r.bk,1,4e12))SAVE.bk=r.bk;if(int(r.bkNag,1,4e12))SAVE.bkNag=r.bkNag;if(r.a2hsTip)SAVE.a2hsTip=1;if(r.hapOff)SAVE.hapOff=1;if(r.chatTip)SAVE.chatTip=1;}}catch(e){}}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
 
 /* ---------- sound (tiny synth; starts on the first tap or key) ---------- */
@@ -1481,7 +1491,7 @@ function startBossBattle(o){const qs=shuf(CUR.bank.filter(q=>q.id.split('-')[0]=
  LX.q={mode:'boss',qs,i:0,res:[],pick:null,opts:shuf([qs[0].a,...qs[0].w]),shownAt:performance.now()};lxRender();}
 function bossAnswer(ok){const Bt=LX.boss;if(ok){Bt.hp--;const st=BOSS3D[LX.o];if(st)st.hit=1;}else Bt.sh--;}
 function finishBossBattle(){const o=LX.o,Bt=LX.boss,Bd=LEG.bosses[o],win=Bt.hp<=0,first=win&&!SAVE.beaten.includes(o),res={win,first,rewards:[]};LX.m=Bt;const hb=bankMission();if(hb)res.rewards.push(`⚛ +${hb} Hydrogen`);if(win&&!first){SAVE.dust+=150;$('#dust').textContent=SAVE.dust;persist();res.rewards.push('+150 ✦ rematch bonus');}
- if(first){SAVE.beaten.push(o);SAVE.dust+=300;res.rewards.push('+300 ✦ victory bonus');const nx=EGG_KEYS.find(k=>LEG.eggs[k].orbit===o+1);
+ if(first){buzz('win');SAVE.beaten.push(o);SAVE.dust+=300;res.rewards.push('+300 ✦ victory bonus');const nx=EGG_KEYS.find(k=>LEG.eggs[k].orbit===o+1);
   if(nx){SAVE.free[nx]=(SAVE.free[nx]||0)+1;res.rewards.push(`Orbit ${o+1} is open, and you got a free ${LEG.eggs[nx].name}!`);}
   else{SAVE.free.phd=(SAVE.free.phd||0)+2;res.rewards.push('2 free PhD Eggs!');}
   if(Bd.prize&&CRE[Bd.prize]){const r=SAVE.cr[Bd.prize]||{n:0,s:0};r.n++;SAVE.cr[Bd.prize]=r;SAVE.pets.push({u:SAVE.nu++,id:Bd.prize,sh:0,at:Date.now(),age:0,xp:0,nova:0,needs:[]});res.rewards.push(`The ${CRE[Bd.prize].name} joined your pets!`);}
@@ -1849,9 +1859,10 @@ $('#lx').addEventListener('click',e=>{if(!LX)return;const ab=e.target.closest('.
  else if(a==='card'||a==='viewcard'){LX.view='card';LX.card=b.dataset.id;LX.cardNew=a==='viewcard'?b.dataset.id:null;}
  else if(a==='music'){musicSet(b.dataset.k);}
  else if(a==='mkcode'){LX.set=Object.assign(LX.set||{},{code:makeSaveCode()});}
+ else if(a==='hap'){if(SAVE.hapOff)delete SAVE.hapOff;else SAVE.hapOff=1;persist();buzz('good');}
  else if(a==='devreport'){LX.set=Object.assign(LX.set||{},{rep:deviceReport()});}
  else if(a==='copyrep'){const c=(LX.set||{}).rep;if(c&&navigator.clipboard)navigator.clipboard.writeText(c).then(()=>toast('Report copied. Paste it into a message.',4000),()=>toast('Select the report and copy it by hand.',4000));return;}
- else if(a==='copycode'){const c=(LX.set||{}).code;if(c&&navigator.clipboard)navigator.clipboard.writeText(c).then(()=>toast('Save Code copied. Paste it somewhere safe.',4000),()=>toast('Select the code and copy it by hand.',4000));return;}
+ else if(a==='copycode'){const c=(LX.set||{}).code;if(c&&navigator.clipboard)navigator.clipboard.writeText(c).then(()=>{SAVE.bk=Date.now();persist();toast('Save Code copied. Paste it somewhere safe.',4000);if(LX&&LX.view==='settings')lxRender();},()=>toast('Select the code and copy it by hand.',4000));return;}
  else if(a==='chkcode'){const t=$('#pasteCode').value,r=readSaveCode(t);LX.set=Object.assign(LX.set||{},{paste:t,err:r.err||null,sum:r.sum||null,obj:r.o||null});}
  else if(a==='restore'){const o=(LX.set||{}).obj;if(o)restoreSave(o);return;}
  else if(a==='undorestore'){undoRestore();return;}
@@ -1951,11 +1962,13 @@ function undoRestore(){try{const b=localStorage.getItem(BAK);if(!b)return false;
 function settingsPanel(){const S2=LX.set||{};let bak=false;try{bak=!!localStorage.getItem(BAK);}catch(e){}
  return `<h2 id="lxT">⚙ Settings</h2><h3>Music</h3><p class="model">Public-domain classics from the original game, played by your device.${SAVE.sound?'':' Sound is off (🔇): turn it on to hear music.'}</p>
  <div class="lxbtns">${[['','Off']].concat(Object.entries(LEG.music||{}).map(([k,t])=>[k,`${t.name} · ${t.by}`])).map(([k,n])=>`<button class="act ${(SAVE.music||'')===k?'':'alt'}" data-lx="music" data-k="${k}" aria-pressed="${(SAVE.music||'')===k}">${esc(n)}</button>`).join('')}</div>
- <h3>Save Code</h3><p class="model">Your world progress lives in this browser. Make a Save Code to keep a copy or to move it to another browser (on iPhone, Safari and the Home Screen app keep separate progress).</p>
+ <h3>Vibration</h3><p class="model">A light tap when you squish a pet, solve a goal or hatch an egg (Android phones; on iPhone, iOS 18 or newer gives one light tap).</p><div class="lxbtns"><button class="act ${SAVE.hapOff?'alt':''}" data-lx="hap" aria-pressed="${!SAVE.hapOff}">📳 Vibration: ${SAVE.hapOff?'off':'on'}</button></div>
+ <h3>Save Code</h3><p class="model"><b>Last backup:</b> ${SAVE.bk?bkAgo(SAVE.bk):'never'}. Your world progress lives in this browser. Make a Save Code to keep a copy or to move it to another browser (on iPhone, Safari and the Home Screen app keep separate progress).</p>
  <div class="lxbtns"><button class="act" data-lx="mkcode">Make a Save Code</button></div>${S2.code?`<textarea class="code" readonly aria-label="Your Save Code">${esc(S2.code)}</textarea><div class="lxbtns"><button class="act" data-lx="copycode">Copy</button></div>`:''}
  <p class="model">To restore, paste a Save Code here:</p><textarea class="code" id="pasteCode" aria-label="Paste a Save Code">${esc(S2.paste||'')}</textarea><div class="lxbtns"><button class="act alt" data-lx="chkcode">Check the code</button></div>
  ${S2.err?`<p class="no">${esc(S2.err)}</p>`:''}${S2.sum?`<p>This code holds: <b>${esc(S2.sum)}</b>. Restoring replaces the progress in this browser; your current progress is kept as a backup.</p><div class="lxbtns"><button class="act" data-lx="restore">Yes, restore it</button></div>`:''}
  ${bak?'<div class="lxbtns"><button class="act alt" data-lx="undorestore">Undo the last restore</button></div>':''}
+ <h3>Play full screen on iPhone</h3><p class="model">In Safari tap Share (the square with the arrow), then <b>Add to Home Screen</b>. Open Squish World from its icon: no address bar, and it works offline. The Home Screen app keeps its own progress, so make a Save Code here first and restore it there.${isStandalone()?' <b>You are playing the Home Screen app now.</b>':''}</p>
  <h3>Having a problem?</h3><p class="model">Make a device report and send it to the person helping you. It lists this device, how smoothly the game runs and any errors. It has no name and none of your answers.</p>
  <div class="lxbtns"><button class="act alt" data-lx="devreport">📋 Make a device report</button></div>${S2.rep?`<textarea class="code" readonly aria-label="Device report">${esc(S2.rep)}</textarea><div class="lxbtns"><button class="act" data-lx="copyrep">Copy</button></div>`:''}`;}
 // BEST1: a plain-text report for a real phone or computer that misbehaves (no name, no answers; nothing is sent)
@@ -2054,7 +2067,7 @@ function heartsStep(p,dt,fy){for(const h of p.hearts.slice()){h.t+=dt;h.h.positi
 const tapRay=new T.Raycaster(),tapV=new T.Vector2();
 function tapWorld(x,y){if(LX||busy||arenaOn())return false;tapV.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);tapRay.setFromCamera(tapV,camera);
  const cands=pets.concat(W.homePets||[]),hit=tapRay.intersectObjects(cands.map(q=>q.o.g),true)[0];if(!hit)return false;
- const p=cands.find(q=>{let o=hit.object;while(o){if(o===q.o.g)return true;o=o.parent;}return false;});if(!p)return false;squishPet(p);SFX.squish();return true;}
+ const p=cands.find(q=>{let o=hit.object;while(o){if(o===q.o.g)return true;o=o.parent;}return false;});if(!p)return false;squishPet(p);SFX.squish();chatTap(p);return true;}
 function petItem(){return {id:'pet',dyn:true,get x(){return pets[0].x;},get z(){return pets[0].z;},size:.4,reach:.85,r:1.25,label:()=>`Pet ${mochi.name}`+(starling?' and Starling':''),ok:()=>true,act:()=>{for(const p of pets)squishPet(p);SFX.pet();}};}
 // BEST1: every heart used to make its own canvas texture and stay in the sign list for ever; now all hearts share one texture
 let HEART0=null;
@@ -2287,7 +2300,7 @@ let last=performance.now(),accum=0,frames=0,idleDraw=0,DRAWS=0;const STEP=1/60;
 function frame(now){requestAnimationFrame(frame);if(arenaOn()||ctxLost){last=now;accum=0;return;}let dt=(now-last)/1000;last=now;if(dt>.25)dt=.25;if(dt<=0)return;const idle=!!LX;if(!idle)perfTrack(dt*1000);frames++;
  accum+=dt;let n=0;while(accum>=STEP&&n<8){tick(STEP);accum-=STEP;n++;}if(n===8)accum=0;
  if(idle){if(now-idleDraw<250)return;idleDraw=now;}   // BEST1: behind a panel the world is only refreshed 4 times a second
- const t=now/1000;animate(dt,t);updateCamera(dt,now);gwPtrTick();updateFade(dt);fadeLabels();renderer.render(W.scene,camera);DRAWS++;
+ const t=now/1000;animate(dt,t);updateCamera(dt,now);gwPtrTick();chatStep(dt);updateFade(dt);fadeLabels();renderer.render(W.scene,camera);DRAWS++;
  if(PERF&&frames%20===0){const i=renderer.info.render;$('#perf').style.display='block';$('#perf').textContent=`${PF.fps.toFixed(0)} fps · ${PF.avg.toFixed(1)} ms · ${i.calls} draws · ${(i.triangles/1000).toFixed(1)}k tris · x${renderer.getPixelRatio().toFixed(2)}`;}}
 applySize();setLoc();$('#dust').textContent=SAVE.dust;$('#bSnd').textContent=SAVE.sound?'🔊':'🔇';updateShelf(WORLDS.nursery.forge);
 requestAnimationFrame(frame);
@@ -2295,7 +2308,50 @@ if(!TEST)setTimeout(()=>toast(TOUCH?'Drag on the left to walk, on the right to l
 canvas.focus({preventScroll:true});
 
 /* ---------- test hook (only with #wtest in the address) ---------- */
-if(TEST)window.__w={cap,SFX,BDEF,benchNear,benchTest,get guidePin(){return GUIDE_PIN;},persist,get ride(){return RIDE;},rideToggle,squishPet,tapWorld,homeList,get rideY(){return RIDE_Y;},MAXSPD,RIDE_SPD,guideStep,guideWaypoint,get guide(){return GUIDE;},guideNow,qualityStep,deviceReport,camNext,get quality(){return quality;},get draws(){return DRAWS;},get labels(){return LABELS.length;},get ctxLost(){return ctxLost;},renderer,get camera(){return camera;},get hubNext(){return HUBNEXT.o;},ARCH,LUMC,nextOrbit,zoneRefresh,get ART(){return ART;},artLoad,speakParts,P,cam,pets,SAVE,WORLDS,ZONE_NAMES,get zonesBuilt(){return zonesBuilt;},ensureWorld,buildAllZones(){for(const z of ZONE_NAMES)ensureWorld(z);return Object.keys(WORLDS).length;},get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
+/* ---------- BEST4: Daily Star, pet chat, backups, Home Screen tip, vibration ----------
+   Daily Star (original rule): once a day, a free egg of the newest orbit you have opened. A brand-new player's first
+   day counts the starting Solar Egg as that day's gift. Pet chat: the original game's lines; now and then Moon Mochi says
+   hi and your pet answers with a real space fact, and tapping a pet makes it say one. Backups (original rule): with 3+ pets
+   or a boss beaten and no Save Code copied in 14 days, a reminder at most every 5 days. */
+function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function bestEgg(){let e='solar';for(const k of EGG_KEYS)if(orbitOpen(LEG.eggs[k].orbit))e=k;return e;}
+function dailyCheck(){const d=today();if(SAVE.lastDaily===d)return null;SAVE.lastDaily=d;
+ if(!SAVE.pets.length&&!SAVE.beaten.length){persist();return null;}   /* first day: the starting egg is the gift */
+ const e=bestEgg();if((SAVE.free[e]||0)<99)SAVE.free[e]=(SAVE.free[e]||0)+1;persist();
+ softToast(`🌟 Daily Star! A free ${LEG.eggs[e].name} is waiting beside the Orbit ${LEG.eggs[e].orbit} entrance.`,6500);return e;}
+function bkAgo(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?'today':d===1?'yesterday':d+' days ago';}
+function bkNudge(){const worth=SAVE.pets.length>=3||SAVE.beaten.length>0;if(!worth)return false;const day=864e5,now=Date.now();
+ if(SAVE.bk&&now-SAVE.bk<14*day)return false;if(SAVE.bkNag&&now-SAVE.bkNag<5*day)return false;SAVE.bkNag=now;persist();
+ softToast(SAVE.bk?'It has been a while! Keep your pets safe: ☰ ⚙ Settings → Make a Save Code → Copy.':'Keep your pets safe: ☰ ⚙ Settings → Make a Save Code → Copy, and paste it somewhere safe.',7000);return true;}
+function isIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function isStandalone(){try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;}catch(e){return false;}}
+function a2hsTip(){if(SAVE.a2hsTip||!isIOS()||isStandalone())return false;SAVE.a2hsTip=1;persist();
+ softToast('📱 Tip: in Safari tap Share, then Add to Home Screen, to play full screen. The Home Screen app keeps its own progress: see ⚙ Settings.',8000);return true;}
+/* vibration: the original game's patterns; iPhone Safari has no vibrate(), so flipping a hidden native switch gives one
+   light tap (iOS 18 or newer, only during a tap) */
+function buzz(k){if(SAVE.hapOff)return;const p=(LEG.hap||{})[k];if(!p)return;if(TEST)(window.__bz=window.__bz||[]).push(k);
+ try{if(typeof navigator.vibrate==='function'){navigator.vibrate(p);return;}}catch(e){}
+ try{const l=document.createElement('label'),i=document.createElement('input');l.style.display='none';l.setAttribute('aria-hidden','true');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.head.appendChild(l);l.click();l.remove();}catch(e){}}
+for(const [k,h] of [['crystal','good'],['fizzle','bad'],['hatch','reveal'],['squish','good'],['crack','crack'],['mount','good']]){const f=SFX[k];if(f)SFX[k]=(...a)=>{f(...a);buzz(h);};}
+/* pet chat */
+const CHAT={on:null,cd:TEST?Infinity:50,tapAt:-99},chatV=new T.Vector3();
+const chatName=p=>(p&&p.o&&p.o.name)||(p&&p.id&&CRE[p.id]&&CRE[p.id].name)||'Your pet';
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function chatStart(){const L=LEG.chat;if(!L||!L.fact.length||!pets.length)return false;const a=pets[0],b=(petFollower&&petFollower!==a)?petFollower:(pets[1]||a);
+ CHAT.on={steps:[[a,pick(L.open),2.8],[b,pick(L.fact),7]],i:0,t:0,auto:1,key:''};CHAT.cd=55+Math.random()*35;return true;}
+function chatTap(p){const L=LEG.chat,now=performance.now()/1000;if(!L||now-CHAT.tapAt<3)return false;CHAT.tapAt=now;CHAT.on={steps:[[p,pick(L.fact),7]],i:0,t:0,key:''};return true;}
+function chatStep(dt){const el=$('#chat');
+ if(!CHAT.on){if(!LX&&!busy&&!cardBench&&!arenaOn()&&!$('#toast').classList.contains('on')){CHAT.cd-=dt;if(CHAT.cd<=0)chatStart();}if(el.classList.contains('on'))el.classList.remove('on');return;}
+ const C=CHAT.on;if(LX||busy||arenaOn()||cardBench){CHAT.on=null;el.classList.remove('on');return;}
+ C.t+=dt;let st=C.steps[C.i];if(C.t>st[2]){C.i++;C.t=0;if(C.i>=C.steps.length){const was=C.auto;CHAT.on=null;el.classList.remove('on');if(was&&!SAVE.chatTip){SAVE.chatTip=1;persist();softToast('Tap a pet any time to hear a space fact.',4500);}return;}st=C.steps[C.i];}
+ const p=st[0],g=p.o.g;if(!g.parent){CHAT.on=null;el.classList.remove('on');return;}
+ g.updateWorldMatrix(true,false);chatV.setFromMatrixPosition(g.matrixWorld);chatV.y+=1.25*g.scale.y;chatV.project(camera);
+ if(chatV.z>1){el.classList.remove('on');return;}
+ const k=C.i+'|'+C.steps.length;if(C.key!==k){C.key=k;el.innerHTML=`<b>${esc(chatName(p))}:</b> ${esc(st[1])}`;}
+ const x=clamp((chatV.x+1)/2*innerWidth,130,innerWidth-130),y=clamp((1-chatV.y)/2*innerHeight,150,innerHeight-40);el.style.left=x+'px';el.style.top=y+'px';el.classList.add('on');}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!TEST)dailyCheck();});
+if(!TEST){dailyCheck();setTimeout(bkNudge,9000);setTimeout(a2hsTip,25000);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}}
+if(TEST)window.__w={cap,CHAT,chatStart,chatTap,dailyCheck,bestEgg,today,bkNudge,a2hsTip,buzz,isIOS,SFX,BDEF,benchNear,benchTest,get guidePin(){return GUIDE_PIN;},persist,get ride(){return RIDE;},rideToggle,squishPet,tapWorld,homeList,get rideY(){return RIDE_Y;},MAXSPD,RIDE_SPD,guideStep,guideWaypoint,get guide(){return GUIDE;},guideNow,qualityStep,deviceReport,camNext,get quality(){return quality;},get draws(){return DRAWS;},get labels(){return LABELS.length;},get ctxLost(){return ctxLost;},renderer,get camera(){return camera;},get hubNext(){return HUBNEXT.o;},ARCH,LUMC,nextOrbit,zoneRefresh,get ART(){return ART;},artLoad,speakParts,P,cam,pets,SAVE,WORLDS,ZONE_NAMES,get zonesBuilt(){return zonesBuilt;},ensureWorld,buildAllZones(){for(const z of ZONE_NAMES)ensureWorld(z);return Object.keys(WORLDS).length;},get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
  teleport(x,z,f){P.x=x;P.z=z;P.vx=P.vz=0;P.y=groundAt(W,x,z,99);if(f!=null)P.f=f;cam.yaw=P.f+PI;cam.tx=x;cam.tz=z;pets.forEach((p,i)=>{p.x=x+(i?-1:1);p.z=z+1;p.follow=false;});near=pickNear();},
  setMode,perf(){const i=renderer.info.render;return {fps:+PF.fps.toFixed(1),avgMs:+PF.avg.toFixed(2),calls:i.calls,triangles:i.triangles,ratio:renderer.getPixelRatio(),frames};},
  camDist(){return Math.hypot(camera.position.x-cam.tx,camera.position.y-cam.ty,camera.position.z-cam.tz);},camPos(){return camera.position.toArray();},

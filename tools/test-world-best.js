@@ -228,6 +228,68 @@ async function step3(b, URL, label, opts) {
   await ctx.close();
 }
 
+// ---------- Step 4 (BEST4): Home Screen app, Daily Star, backups, pet chat, vibration ----------
+async function step4(b, URL, label, opts) {
+  const toastSays = async (re) => { await waitFor(pg, (src) => new RegExp(src).test(document.getElementById('toast').innerText) && document.getElementById('toast').classList.contains('on'), re.source, 30000); return E(pg, () => document.getElementById('toast').innerText); };
+  const ctx = await b.newContext(opts); await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
+  await pg.goto(URL + '#wtest-fresh-adv'); await ready(pg); await sleep(400);
+  // ----- Home Screen app -----
+  const hs = await E(pg, async () => { const m = document.querySelector('link[rel=manifest]'), ic = document.querySelector('link[rel=apple-touch-icon]'); const r = await fetch(m.href); const j = await r.json();
+    const icons = await Promise.all(j.icons.map((i) => fetch(new URL(i.src, m.href)).then((x) => x.ok && x.headers.get('content-length') !== '0'))); const t = await fetch(ic.href);
+    return { name: j.name, display: j.display, start: j.start_url, icons, touch: t.ok, title: (document.querySelector('meta[name=apple-mobile-web-app-title]') || {}).content }; });
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  check(`${label}: Home Screen app: manifest (standalone, its own start page), all icons and the iPhone icon load; offline cache includes them`, hs.display === 'standalone' && hs.start === './index.html' && hs.icons.length === 3 && hs.icons.every(Boolean) && hs.touch && hs.title === 'Squish World' && ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'].every((f) => sw.includes(`'${f}'`)), hs);
+  const tip = await E(pg, () => [__w.a2hsTip(), __w.a2hsTip(), __w.SAVE.a2hsTip]); const tipT = opts.isMobile ? await toastSays(/Add to Home Screen/) : '';
+  if (opts.isMobile) check(`${label}: on iPhone Safari the Add to Home Screen tip shows once (with the separate-progress warning)`, tip[0] === true && tip[1] === false && tip[2] === 1 && /Add to Home Screen/.test(tipT) && /own progress/.test(tipT), { tip, tipT });
+  else check(`${label}: on a computer the Add to Home Screen tip does not show`, tip[0] === false && !tip[2], tip);
+  // ----- Daily Star -----
+  const d1 = await E(pg, () => ({ r: __w.dailyCheck(), last: __w.SAVE.lastDaily, today: __w.today(), solar: __w.SAVE.free.solar }));
+  check(`${label}: Daily Star: a brand-new player's first day counts the starting Solar Egg (no second egg)`, d1.r === null && d1.last === d1.today && d1.solar === 1, d1);
+  await E(pg, () => { __w.SAVE.beaten = [1]; __w.SAVE.pets.push({ u: 900, id: 'moon', sh: 0, at: 1, age: 0, xp: 0, nova: 0, needs: [] }); __w.SAVE.lastDaily = '2020-1-1'; __w.SAVE.free = { solar: 0, star: 5 }; });
+  const d2 = await E(pg, () => ({ r: __w.dailyCheck(), again: __w.dailyCheck(), star: __w.SAVE.free.star, best: __w.bestEgg() })); const d2t = await toastSays(/Daily Star/);
+  check(`${label}: Daily Star: next day, a free egg of the newest open orbit (Star Egg after the Orbit 1 boss), once per day, with a message`, d2.r === 'star' && d2.again === null && d2.star === 6 && d2.best === 'star' && /Daily Star/.test(d2t) && /Orbit 2/.test(d2t), { d2, d2t });
+  // ----- backup reminder and Save Code copy -----
+  await E(pg, () => { for (let i = 0; i < 2; i++) __w.SAVE.pets.push({ u: 901 + i, id: 'moon', sh: 0, at: 1, age: 0, xp: 0, nova: 0, needs: [] }); delete __w.SAVE.bk; delete __w.SAVE.bkNag; });
+  const bk = await E(pg, () => [__w.bkNudge(), __w.bkNudge()]); const bkT = await toastSays(/Save Code/);
+  check(`${label}: backup reminder: with 3+ pets and no backup it shows once (not again within 5 days)`, bk[0] === true && bk[1] === false && /Save Code/.test(bkT), { bk, bkT });
+  if (opts.isMobile) await pg.tap('#bMenu'); await pg.click('#bSet'); await waitFor(pg, () => __w.lx && __w.lx.view === 'settings');
+  const s0 = await E(pg, () => document.getElementById('lxBox').innerText);
+  await pg.click('#lxBox [data-lx=mkcode]'); await pg.click('#lxBox [data-lx=copycode]'); const copied = await waitFor(pg, () => !!__w.SAVE.bk, undefined, 4000);
+  const s1 = await E(pg, () => document.getElementById('lxBox').innerText);
+  check(`${label}: Settings shows "Last backup: never", then "today" once the Save Code is copied; it explains full-screen play on iPhone`, /Last backup: never/.test(s0) && copied && /Last backup: today/.test(s1) && /Add to Home Screen/.test(s1), { copied, s0: s0.slice(0, 300) });
+  // ----- vibration -----
+  await E(pg, () => { window.__bz = []; }); await pg.click('#lxBox [data-lx=hap]'); const h1 = await E(pg, () => ({ off: __w.SAVE.hapOff, bz: window.__bz.slice(), txt: document.querySelector('#lxBox [data-lx=hap]').innerText }));
+  await pg.click('#lxBox [data-lx=hap]'); const h2 = await E(pg, () => ({ off: !!__w.SAVE.hapOff, bz: window.__bz.slice(), txt: document.querySelector('#lxBox [data-lx=hap]').innerText }));
+  check(`${label}: Settings → Vibration turns off (no tap) and on again (one test tap)`, h1.off === 1 && h1.bz.length === 0 && /off/.test(h1.txt) && !h2.off && h2.bz.join() === 'good' && /on/.test(h2.txt), { h1, h2 });
+  await E(pg, () => __w.lxClose());
+  await E(pg, () => { window.__bz = []; __w.SFX.crystal(); __w.SFX.fizzle(); __w.SFX.hatch(); __w.buzz('win'); });
+  const bz = await E(pg, () => window.__bz.join());
+  check(`${label}: a solved goal, a miss, a hatch and a boss win each give their original vibration pattern`, bz === 'good,bad,reveal,win', bz);
+  // ----- pet chat -----
+  await go(pg, 'outdoor'); await E(pg, () => { __w.teleport(0, 20, Math.PI); }); await sleep(1200);
+  const L = await E(pg, () => __w.LEG.chat); await E(pg, () => __w.chatStart()); await sleep(400);
+  const c1 = await E(pg, () => { const el = document.getElementById('chat'), r = el.getBoundingClientRect(); return { on: el.classList.contains('on'), t: el.innerText, r: [r.left, r.top, r.right, r.bottom], W: innerWidth, H: innerHeight }; });
+  await sleep(3000); const c2 = await E(pg, () => ({ on: document.getElementById('chat').classList.contains('on'), t: document.getElementById('chat').innerText }));
+  const onScr = (c) => c.r[0] >= 0 && c.r[1] >= 40 && c.r[2] <= c.W && c.r[3] <= c.H;
+  check(`${label}: pet chat: Moon Mochi says an original opener, then a pet answers with an original space fact, in a bubble on screen`, c1.on && /^Moon Mochi:/.test(c1.t) && L.open.some((o) => c1.t.endsWith(o)) && onScr(c1) && c2.on && L.fact.some((f) => c2.t.endsWith(f)), { c1, c2 });
+  await E(pg, () => __w.lxOpen(__w.CUR.lessons[0].id, 'home')); await sleep(300); const c3 = await E(pg, () => ({ on: document.getElementById('chat').classList.contains('on'), chat: !!__w.CHAT.on }));
+  await E(pg, () => __w.lxClose());
+  check(`${label}: opening a panel ends the chat bubble`, !c3.on && !c3.chat, c3);
+  await sleep(3200);
+  const spot = await E(pg, () => { const p = __w.pets[0], T = window.THREE, v = new T.Vector3(p.x, p.y + .4, p.z).project(__w.camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; });
+  if (opts.isMobile) await pg.touchscreen.tap(spot.x, spot.y); else await pg.mouse.click(spot.x, spot.y); await sleep(400);
+  const c4 = await E(pg, () => ({ on: document.getElementById('chat').classList.contains('on'), t: document.getElementById('chat').innerText, sq: __w.pets[0].squish }));
+  check(`${label}: ${opts.isMobile ? 'tapping' : 'clicking'} a pet squishes it and it says a space fact`, c4.on && c4.sq > 0 && L.fact.some((f) => c4.t.endsWith(f)), c4);
+  await pg.screenshot({ path: path.join(SHOTS, `best4-chat-${opts.isMobile ? 'iphone' : 'desktop'}.png`) });
+  // ----- saved across a reload -----
+  await E(pg, () => { __w.SAVE.hapOff = 1; __w.persist(); }); await pg.goto(URL + '#wtest-adv'); await pg.reload(); await ready(pg);
+  const rl = await E(pg, () => ({ last: __w.SAVE.lastDaily, today: __w.today(), bk: !!__w.SAVE.bk, nag: !!__w.SAVE.bkNag, tip: __w.SAVE.a2hsTip, hap: __w.SAVE.hapOff, star: __w.SAVE.free.star }));
+  check(`${label}: Daily Star date, backup times, tip seen, vibration off and a 6-egg shelf all survive a reload`, rl.last === rl.today && rl.bk && rl.nag && rl.tip === (opts.isMobile ? 1 : undefined) && rl.hap === 1 && rl.star === 6, rl);
+  check(`${label}: no page errors in step 4`, errs.length === 0, errs);
+  await ctx.close();
+}
+
 // Static check: this file keeps many statements on one line, so a `//` comment added in the middle of a line silently
 // switches off the code after it (this happened twice). No `//` comment may be followed by code on the same line.
 function hiddenCode() { const out = [];
@@ -245,6 +307,7 @@ function hiddenCode() { const out = [];
     if (!ONLY || ONLY === 'step1') await step1(b, URL, label, opts);
     if (!ONLY || ONLY === 'step2') await step2(b, URL, label, opts);
     if (!ONLY || ONLY === 'step3') await step3(b, URL, label, opts);
+    if (!ONLY || ONLY === 'step4') await step4(b, URL, label, opts);
   }
   await b.close(); srv.close();
   console.log(`\n${pass} passed, ${fail} failed (Chromium emulation; not Safari or a real phone)`); process.exit(fail ? 1 : 0);

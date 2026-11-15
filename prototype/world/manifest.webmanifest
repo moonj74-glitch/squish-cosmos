@@ -1,0 +1,16 @@
+{
+  "name": "Squish Cosmos World",
+  "short_name": "Squish World",
+  "description": "Walk a 3D space world with your squishy pets and learn real astrophysics.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#140e38",
+  "theme_color": "#140e38",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
