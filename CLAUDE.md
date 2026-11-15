@@ -518,9 +518,9 @@ The first full run, on `665470a`, found three things, all fixed in `b06f850`: th
 - `#hudR.open{z-index:8}`; `body.touch #prompt` bottom 178 px.
 - `test-world-best.js` begins with `hiddenCode()`: no `//` comment in `index.html` or `benches.js` may be followed by code on the same line. Use `/* */` for a comment inside a line.
 
-**Playtest package:** `SC WORLDv11 PLAYTEST - 3D World.zip` (folder `squish-cosmos-world`, the nine game files), built from the tested files and given to Jason on Nov 13. It is not in the repository and not published.
+**Playtest packages:** `SC WORLDv12 PLAYTEST - 3D World.zip` (Nov 15, 13 files: the nine game files plus the manifest and three icons) replaces `SC WORLDv11 PLAYTEST - 3D World.zip` (folder `squish-cosmos-world`, the nine game files), built from the tested files and given to Jason on Nov 13. It is not in the repository and not published.
 
-**WORLDv12 BEST4 (Nov 15, 2026, commit `3bba612`).** Jason: "Chat GPT is down right now. i want to use up the usage before the Sunday 2pm reset. if you can improve this in any way, please do now."
+**WORLDv12 BEST4 (Nov 15, 2026, commits `3bba612`, `1fbac9a` critters).** Jason: "Chat GPT is down right now. i want to use up the usage before the Sunday 2pm reset. if you can improve this in any way, please do now."
 - **Daily Star:** `today()`, `bestEgg()`, `dailyCheck()` (start and on return to the tab; a new player's first day counts the starting egg). Free eggs are now validated 0–99 (was 0–5, which dropped larger counts on reload).
 - **Pet chat:** `LEG.chat.open/fact` (original lines, copied by `build-world-legacy.js`). `CHAT`, `chatStart()` (Mochi's opener, then the follower's fact), `chatTap(p)` (from `tapWorld`), `chatStep(dt)` in `frame()`; bubble `#chat` projected over the pet; ends when a panel, the bench card, travel or the arena opens. `SAVE.chatTip` (one-time "tap a pet" hint).
 - **Home Screen app:** `manifest.webmanifest`, `icon-180/192/512.png` (copied from the game), apple meta tags; `a2hsTip()` (iPhone Safari, once, `SAVE.a2hsTip`); `isIOS()`, `isStandalone()`; Settings section "Play full screen on iPhone"; `navigator.storage.persist()`.
@@ -529,7 +529,7 @@ The first full run, on `665470a`, found three things, all fixed in `b06f850`: th
 - **Wild critters:** `CRIT_IDS` (original `CRITTERS` minus `moon`), `critSpawn()` (6 in `outdoor`, `W.crit`), `critStep(dt,t)` (wander with `collide`, bump within 1.35 m → +4 ✦, `SFX.boing`, `critPop` floating label, 8 s `cd`; not drawn beyond 24 m), `critNear(r)`; a near critter opens the chat (`chatStart`) and makes it come sooner; `tapWorld` includes critters.
 - **Test mode:** critters (`critSpawn`), Daily Star, backup reminder, iPhone tip and automatic chat (`CHAT.cd=Infinity`) do not run by themselves under `#wtest`; `test-world-best.js step4` (27 checks) and `step5` (17) call them. `test-world-pets.js` D1 now uses 1,000 as the impossible egg count. `BUILD='WORLDv12 BEST4'`; `sw.js` cache `sqc-world-v12-1`.
 
-RESULTS4_PLACEHOLDER
+**Results (Nov 15, 2026), full run on the unchanged commit `1fbac9a`, each suite alone, on a frozen copy:** bridges `--check` OK, 0 files with the child's name. best 134/135 · nav 42/42 · solar-static 9/9 · zones 26/26 · benches 18/18 · bosses 14/14 · missions 29/29 · settings 14/14 · arena 14/14 · outfits 13/13 · pets 16/16 · curriculum 44/44 · iPhone journey 12/12 · lessons 539/539 · proto 130/130 = 1,054 of 1,055. The one failure was a test reading the squish timer late (the pet did squish and speak); the check now reads the cheer timer, and `step4` then gave 27/27. Game files unchanged since that run (index.html sha256 `4161cf403fb0…`). The earlier run on `3bba612` (BEST4 without critters) passed every suite except one old pets check that used 99 as an impossible egg count. Chromium emulation only; not Safari or a real phone.
 
 **Holds (unchanged).** No merge into `main`, no deploy, no migration of real saves, `BOSS_CAST` empty, no family likeness or child's name in `prototype/world/`. Multiplayer and Roblox are discussion and planning only.
 

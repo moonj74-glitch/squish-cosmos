@@ -451,5 +451,5 @@ Built on Nov 15 while GPT was down, to use the remaining usage. All from the ori
   it off. Android phones vibrate; an iPhone gives one light tap on iOS 18 or newer.
 - **Tests:** `node tools/test-world-best.js step4` (27 checks) and `step5` (critters, 17 checks).
 
-RESULTS4_PLACEHOLDER
+**Results (Nov 15, 2026), full run on the unchanged commit `1fbac9a`, each suite alone, on a frozen copy:** bridges `--check` OK, 0 files with the child's name. best 134/135 · nav 42/42 · solar-static 9/9 · zones 26/26 · benches 18/18 · bosses 14/14 · missions 29/29 · settings 14/14 · arena 14/14 · outfits 13/13 · pets 16/16 · curriculum 44/44 · iPhone journey 12/12 · lessons 539/539 · proto 130/130 = 1,054 of 1,055. The one failure was a test reading the squish timer late (the pet did squish and speak); the check now reads the cheer timer, and `step4` then gave 27/27. Game files unchanged since that run (index.html sha256 `4161cf403fb0…`). The earlier run on `3bba612` (BEST4 without critters) passed every suite except one old pets check that used 99 as an impossible egg count. Chromium emulation only; not Safari or a real phone.
 

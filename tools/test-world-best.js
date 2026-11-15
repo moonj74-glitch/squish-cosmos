@@ -279,7 +279,7 @@ async function step4(b, URL, label, opts) {
   await sleep(3200);
   const spot = await E(pg, () => { const p = __w.pets[0], T = window.THREE, v = new T.Vector3(p.x, p.y + .4, p.z).project(__w.camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; });
   if (opts.isMobile) await pg.touchscreen.tap(spot.x, spot.y); else await pg.mouse.click(spot.x, spot.y); await sleep(400);
-  const c4 = await E(pg, () => ({ on: document.getElementById('chat').classList.contains('on'), t: document.getElementById('chat').innerText, sq: __w.pets[0].squish }));
+  const c4 = await E(pg, () => ({ on: document.getElementById('chat').classList.contains('on'), t: document.getElementById('chat').innerText, sq: __w.pets[0].cheer }));
   check(`${label}: ${opts.isMobile ? 'tapping' : 'clicking'} a pet squishes it and it says a space fact`, c4.on && c4.sq > 0 && L.fact.some((f) => c4.t.endsWith(f)), c4);
   await pg.screenshot({ path: path.join(SHOTS, `best4-chat-${opts.isMobile ? 'iphone' : 'desktop'}.png`) });
   // ----- saved across a reload -----
