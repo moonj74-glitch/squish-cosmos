@@ -1,0 +1,11 @@
+{
+  "name": "squish-cosmos",
+  "private": true,
+  "description": "Squish Cosmos: the game (squish-cosmos-site/) and the 3D world prototype (prototype/world/). No build step; Playwright is only for the tests.",
+  "scripts": {
+    "test:world": "node tools/run-world-tests.js"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1"
+  }
+}
