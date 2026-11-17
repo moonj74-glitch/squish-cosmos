@@ -94,7 +94,7 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
   - Layout: obstacles in `AR_OBS`. Difficulty `AR_DIFF` = chill/normal/challenge.
   - The fight: 3 phases (single shots → triple shots → shockwaves).
   - Pause and settings: pause menu, settings `set.ar={sens,inv,calm}`.
-- **Treasure chest:** answer 3 questions correctly to refill shields (`arInteract`, `arOpenPanel('chest'|'node')`, `arPanelAnswer`, `arPanelClose` → `arResume`). Knowledge nodes use the same panel.
+- **Treasure chest:** answer 3 questions correctly for +1 shield (`arInteract`, `arOpenPanel('chest'|'node')`, `arPanelAnswer`, `arPanelClose` → `arResume`). Knowledge nodes use the same panel.
 - **Family bosses:** `bossModel(T,kind)` and `familyModel(T,who)`. `BOSS_CAST = {}` maps orbit → 'dad'|'mom'|'bro'|'penny'. It's **empty** until Jason picks. `AR.name`/`AR.cast` make the boss text cast-aware.
 - **Pilot lesson O4-L3 "Falling Around a World"** (`PILOT`, id `o4-falling`): a probe simulator using Velocity Verlet with analytic crash/orbit/escape classification (`probeMount`, `probeClassify`, `PROBE={GM:1,R:1,r0:1.6}`). Checkpoint answers go in `S.xq` (ids `x-o4l3-a/b/c`), **not** `S.q`. Orbit 4 also has a launch pad (`arOpenGate`/`arGateLaunch`).
 - **Science repairs:** 54 question repairs and clarifications plus 29 matching edits elsewhere. Term 6-7 is now "CMB temperature".
@@ -233,6 +233,174 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
   - When adding picture text, leave about 10% spare width.
 - **`test-v62-saves.js` S5 updated for GitHub #15:** "New player" now writes the current player's queued save first (`switchPlayer` → `flushSaves`), so the welcome screen waits for the save lock. The test checks that the switch waits, then releases the lock before typing the new name. Before this update, the test timed out at line 143 and S6–S10 never ran.
 
+**World prototype (Nov 7, 2026, branch `claude/world-prototype`, draft PR; not merged, not deployed)**
+- `prototype/world/index.html` (+ a copy of `three.min.js`): an isolated 3D neighbourhood with a follow camera (High 13 m / Close 5 m), walking, jumping, collisions, a walk-in Star Nursery, and a Star Forge where gas mass decides the star (brown dwarf → blue giant). Its first real star hatches a Starling pet. It saves only under `sqcw1.proto` and is outside the deploy folder. See `prototype/world/README.md`.
+- Test: `node tools/test-world-proto.js` (46 checks: desktop plus emulated iPhone 13 multi-touch; screenshots in `prototype/world/screenshots/`). It is not in `run-all.sh`, because it is separate from the game.
+- **WORLDv2 Moon Base (Nov 7):** the launch-pad rockets travel both ways (`travel()` → `stepRockets` → `fadeSwitch`, each world has `entries[from]` spawn points). Gravity is per world (`W.grav`): the Moon is `GRAV_HOME/6`, and home is unchanged at 24. Three Moon crystals are in `SAVE.moon.got`. The Lunar Drop Tower (`W.drop`, `stepDrop`) has an optional "Why?" sign. The save is the same key, `sqcw1.proto`, plus a `moon` field; older prototype saves load. The test has 86 checks (3 added after Vibe's review: jumping through doorways, so the Nursery's empty outer shell is never reachable). A 0.45–0.6 Sun-mass star is called an orange dwarf (Star Log: "Red/orange dwarf").
+- **WORLDv3 Moon Base gameplay (Nov 7, after Jason's playtest: E was hard to find on the Moon, not much to do):**
+  - **Interaction:** `pickNear()` measures reach from each object's edge (`size`, `reach`). Facing breaks ties, and pets come last. Fixed items get faint rings (`cueRings`, one instanced mesh); the focused one gets a bright ring and a ▼ marker.
+  - **Carrying:** `HELD`, `addProp`, `stepProps` for apples, balls and rock samples.
+  - **Gravity Playground** (`W.gp`): a dial sets the field to Moon, Earth or 3× Earth (game only). `gravAt()` applies to the player and to props inside the field, and the real value goes into the apple's impact speed. It also has the stairs and platform, the scale and the Squeeze Press.
+  - **Rocks:** `ROCKS` and `ROCK_SPOTS` (basalt, anorthosite, breccia ×3 each) and the Sample Lab bench.
+  - **Apollo Evidence Trail:** prints, flag, camera, LRO diagram and Evidence board; clues are stored in `SAVE.moon.clues`.
+  - **Save:** `SAVE.moon.rocks` and `.clues` were added; older saves load. NASA sites are blocked from the container, so no NASA images are bundled and the LRO view is a labelled diagram.
+- **Cartoon visual pass (Nov 8):** in the style of the approved Little Doctors reference (read-only, `moonj74-glitch/little-doctors@ca03b80`, `cartoon-demo.html`):
+  - **Look:** toon shading everywhere (`TM()`, `TOON_GRAD`), rounded bevelled blocks (`rboxGeo` in `solid()`), soft painterly ground textures (`softTex`), and dark outlines on the captain and Mochi (`outline()`).
+  - **Draw calls:** fixed scenery is merged per material (`mergeStatic`, with `DYN()` marking moving meshes), and multi-part items are baked into vertex-coloured meshes (`bake()`). Draw calls dropped by about a third (neighbourhood 109 → 78, Moon 118 → 84, Apollo area 120 → 69).
+  - **Other changes:**
+    - signs never grow beyond their 6 m on-screen size (`fadeLabels`);
+    - adaptive resolution now recovers;
+    - retro-pixel mode was removed;
+    - pets settle near you instead of sliding away (`p.follow`);
+    - a buffered Use press is cleared on travel.
+  - Its 5 failing checks were repaired in WORLDv6 (below).
+- **WORLDv6 (Nov 9, after Vibe's review of adb39a4):**
+  - **Tests:** the 5 failing checks now wait on game state, not sleeps.
+    - Nursery entry: the captain's position is recorded by a 4 ms timer the moment the Nursery loads, and must equal `W.door`.
+    - Starling: the test waits for `starling() && pets.length===2 && SAVE.hatched`.
+    - Rocket lift: a frame watcher records the highest rocket y during launch.
+    - Moon pet: the test waits for `near==='pet'` and then for `cheer>0`.
+    - Rocket home: the test waits for the prompt text before reading it.
+  - **Real defects fixed:**
+    - A `//` comment in `fadeSwitch` hid the `#fade` line, so place changes had no fade. It is now a `/* */` comment.
+    - Pets: a resting pet sits about 1.9 m behind you, but petting reach is about 1.25 m. Turning to walk up to one moved its follow spot, so it ran behind you again.
+      - Now a resting pet starts following only once you are 2.6 m away (`dc`).
+      - New check: "walking up to a resting pet reaches it".
+  - **Added:**
+    - **Carry hint (`carryHint()`):** the put-down prompt adds "· or carry it into the gravity field" within 6 m of the field, and "· <Moon/Earth/3× Earth> gravity here" inside it. Apples and balls only.
+    - **Sample Lab compare:** with 2+ kinds found, the collection card offers each pair (`rockPairs`). `compareRocks` shows both magnified on the bench (`L.shown.userData.pair`) with the observations side by side. Single-rock inspection is unchanged.
+    - **Camera view saved:** `SAVE.cam` ('high'|'close') in `sqcw1.proto`, written by `setMode`. Older saves have none and start High.
+  - **Not done:**
+    - Haptics (deferred by the brief).
+    - WORLDv5 items: creatures and collections, outfits, the 55-lesson Learning Atlas, testing challenges, cosmetic rewards, separate exploration and mastery progression. The WORLDv5 brief itself was never received in this session.
+  - `test-world-proto.js` has 130 checks. Two full runs in a row on the final code (game `f6cb48a6…`, test `7f39f426…`) gave 130 passed, 0 failed both times, with 0 page errors.
+
+- **WORLDv5 checkpoints A+B (Nov 9, issue #18):** the original v7 curriculum inside the 3D world. Design: `prototype/world/INTEGRATION.md`; generated ledger: `prototype/world/CURRICULUM-LEDGER.md`.
+  - **Bridge:** `tools/build-world-curriculum.js` copies `tools/v7-content.json` lessons and question bank **unchanged** into `prototype/world/curriculum.js`.
+    - It enforces 55/244/165, the question ids and order against `fixtures/ids-7304ce7.json`, single ownership of each question, and the test-out groups.
+    - `--check` verifies the copy. Never edit `curriculum.js`; rebuild it.
+  - **Stations:** `tools/world-stations.json` (lesson, world, x, z, place, activity, try, why). There are 3 so far:
+    - `o1-gravity`: Moon Drop Tower, activity `drop`;
+    - `o2-birth`: Star Forge, activity `star`;
+    - `o4-gravity`: Gravity Playground scale, activity `weigh`.
+  - **Runtime** (block "WORLDv5 curriculum bridge" in the prototype):
+    - `buildPosts` (📘 posts, gem colour shows the state);
+    - `learnAct(kind)` (doing the activity marks the lesson "tried");
+    - `lxOpen(id,view)`, with views home, read, check, test, done, about and atlas. Text is word for word, with no auto-next;
+    - `learnAward` uses the same rules as `v7Award`; attempts are de-duplicated in `SAVE.att`.
+    - The Atlas (📘 button or L) opens all 55 lessons.
+    - The world waits while the panel is open (`tick` returns while `LX` is set).
+  - **Save:** `learn`, `xq` and `att` in `sqcw1.proto`, shaped like the original `S.learn`/`S.xq`/`S.att`, and validated against the curriculum ids on load. The world never touches `sqc2.*`.
+  - **Bug found during this work:** Orbits 1–3 and 5–8 store `refresher` as a string, Orbit 4 as `{title,text}`. `lxPages` handles both.
+  - **Not ported yet:** slide pictures and 2D labs, `speakClean`, luminary unlocks, missions/spaced repetition, eggs and creatures, outfits, bosses, music, graduation, offline. The playtest Site's source commit `5c038b55…` is not in the repo.
+  - **Tests:**
+    - `node tools/test-world-curriculum.js`: 35 checks (desktop plus emulated iPhone 13; an Atlas sweep of all 55 lessons against the fixture). 35/35.
+    - `node tools/test-world-proto.js`: 130/130 on this code.
+
+- **WORLDv6 BUILDv1 (Nov 9, the full remake in the 3D world; branch `claude/world-prototype`):**
+  - **GPT's PR #19 (Solar Walk, six Orbit 1 stations) is integrated** by fast-forward. One outdated assertion was fixed (posts read by the Atlas sweep are mint).
+  - **All 55 lessons now have a physical station** (`tools/world-stations.json`; the build script checks slots, and each bench activity must be `bench-<lesson>`).
+  - **Cosmic Gateway (`buildHub`)**, reached from the neighbourhood portal at (-11,-13): eight arches, one per orbit zone, with the eight original egg pedestals in front of them.
+  - **Orbit zones (`ZONES`, `buildZone`):**
+    - `stars` (Orbit 2), `light` (3), `orbital` (4), `galaxy` (5), `horizon` (6), `mathlab` (7), `research` (8).
+    - Benches sit at `SLOTS`, with the 📘 post at bench + (3.4, 0.4).
+    - Orbit 1 stays in GPT's Solar Walk. The original Drop Tower, Star Forge and scale stations stay where they are.
+  - **Experiment benches** (`prototype/world/benches.js`, `window.SQC_BENCHES(KIT)`): 46 apparatus, one per lesson in Orbits 2–8.
+    - Each has `ctrls` (dials with `v` values and an optional `start`, or custom `act`), `build(K,g)`, `view(st,R)` (two readout lines), optional `anim`, and `goals` (`ask`, `ok`, `hint`, `yes`).
+    - Helpers: `sortBench` (file cards into bins) and `orderBench` (put cards in order).
+    - Engine: `buildBench`, `benchCtrl`, `benchTest`, `benchView`. A wrong TEST gives a hint and costs nothing; each new goal pays +5 ✦ once (`SAVE.bench[id]` = goals solved).
+    - When you are near a bench, `#benchCard` mirrors its readout as page text, and the camera turns to the bench once (`camBench`).
+    - Test helper: `__w.benchSolve(id)` reaches the current goal through the bench's own dials (it searches dial settings, or uses `D.solve`).
+  - **Original collection data:** `tools/build-world-legacy.js` opens the real game (adding the data tables to `__sc` in its in-memory copy only) and writes `prototype/world/legacy.js`.
+    - It contains 99 creatures with their original `squish()` SVG art, 8 eggs with `eggSVG`, `TIERS`, `RAR`, `ODDS_BY_SCORE`, shiny odds, `ABOUT`, `BOSSES`, `ORBITS`, 22 `LUMS` and 4 `MUSIC_TRACKS` (events).
+    - Crew/family entries are left out, and the build fails if a family or child name appears. `--check` compares everything except the SVG ids.
+  - **Eggs and pets:**
+    - Gateway pedestals (`egg-<key>`) → egg panel (odds table) → Egg Exam (5 random original questions of that orbit) → `rollHatch` (original odds) → hatch panel.
+    - The 🐾 Pet Book (button or B) shows the original art and silhouettes. Equipping a pet builds a 3D follower from its data (`makeCreature3D`, `petsRefresh`).
+    - Save fields: `pets`, `cr`, `nu`, `active`, `free` (a new player gets one free Solar Egg), `pendEgg`. All are validated on load.
+    - An exam closed part-way, or a page closed during one, refunds the egg.
+  - **Tests (Chromium emulation, desktop and iPhone 13):** `test-world-benches.js`, `test-world-pets.js`, `test-world-curriculum.js` and `test-world-proto.js`. Results are in the commit messages and the PR.
+  - **Bosses and progression (D2, original rules):**
+    - A boss pod in every zone (`buildBossPod`; Orbit 1 is in the Solar Walk at (0,-16), the others at (0,-27)).
+    - `orbitOpen(o)`: Orbit o's egg and boss open when the Orbit o−1 boss is beaten.
+    - `bossOpen(o)` also needs `orbitProgress(o)` ≥ 60%. A lesson counts as done when its bench is fully solved, it is cleared, or (for stations without a bench) it has been tried.
+    - Battle (`startBossBattle`, LX view `boss`): the orbit's mission questions, HP = 7 + orbit, 4 shields. A loss costs nothing.
+    - First win (`finishBossBattle`): +300 ✦, a free egg for the next orbit, `LUM_BOSS` card (Orbits 4–8). Orbit 8 also gives 2 PhD Eggs and the Cuddle Fox (`prize`).
+    - Crew/family joining is left out (privacy).
+  - **Scientist cards:** `LUMC` (22 from legacy.js). A lesson clear unlocks `LES[id].lum`, as in the original. The 🃏 list is reached from the Pet Book.
+  - **Graduation:** all 8 bosses → `SAVE.grad`, and the 🎓 diploma (no player name).
+  - **Settings (⚙):**
+    - Original music: `MUS`, `musicPlay`; off unless chosen; stops when hidden or muted.
+    - Save Code: `SQW1:` + base64 JSON (`makeSaveCode`, `readSaveCode`). Restoring keeps the old save in `sqcw1.proto.bak` (Undo restore), then reloads; the normal loader validates it.
+  - **Offline:** `prototype/world/sw.js` (network first, cache `sqc-world-v6-1`), registered on https or localhost, and not in `#wtest` modes unless `#wtest-sw`. Bump `CACHE` when files are added.
+  - **Narrow phones:** the top-right buttons wrap into two rows of three, and a long place name gets an ellipsis.
+  - **Save fields added:** `bench`, `pets`, `cr`, `nu`, `active`, `free`, `pendEgg`, `eggTip`, `beaten`, `lum`, `grad`, `music`. All are validated in the loader; old saves load.
+  - **Tests:** `test-world-settings.js` and `test-world-bosses.js`.
+- **WORLDv7 BUILDv1 E1 (Nov 9):** missions, spaced repetition, Hydrogen, Fusion Core, Nova Lab, pet needs and ages, all with the original rules. Details are in `prototype/world/INTEGRATION.md` §8.
+  - `legacy.js` now also carries `elements` (with art), `recipes`, `needs`, `ages`, `ageAt`, `stk` and `stkAgain`.
+  - Review fixes:
+    - `test-world-solar-static.js` now expects 55 stations (7/8/8/6/6/6/7/7) and 46 benches.
+    - The docs and labels describe 55 stations and 8 zones.
+    - The four screen-only benches got real 3D models, and all 46 models are distinct builds.
+  - Tests: `test-world-missions.js`, and `test-world-iphone.js` (a full iPhone journey: Gateway → egg → Solar Walk → boss → a bench per zone → Save Code → offline → restore on a second phone).
+- **WORLDv7 BUILDv1 E2 (Nov 9):** outfits and the egg reveal, with the original rules.
+  - `legacy.js` adds `fits`: the 12 originals, each with art pre-rendered by `squish()` on a Moon Mochi. Eggs gain `svgs` (cracked-egg art, frames 0–2).
+  - **Boutique** (`buildBoutique`, neighbourhood at (-7,6)):
+    - Buy an outfit once (original prices); it goes on the active pet at once. Any pet can then wear it. Slots are head, face and neck. "Take off" removes one outfit.
+    - Save: `fits` and pet `fit`, validated on load.
+  - **3D outfits:** `fitAccessory(fit,sh)` dresses the follower.
+  - **Egg reveal** (LX view `reveal`):
+    - Taps 1–2 glow; the 2nd glows in the hidden pet's rarity colour.
+    - Tap 3 starts the charge (`chargeMs`: 900 / 1800 for ultra, legendary or shiny / 2600 for the Cuddle Fox). A skip within 500 ms is ignored.
+    - Then `hatchShow`, with a screen flash (`#flash`) for big pulls.
+  - Test: `test-world-outfits.js`.
+  - **Still missing from the original game (resumption point):**
+    - the family boss cast (`BOSS_CAST`, waiting on Jason);
+    - the original per-slide pictures (`V7SLIDES`/SCN SVG) and 2D labs (`V7LAB`);
+    - `speakClean` formula narration;
+    - a tested migration plan between `sqcw1.proto` and the game's `sqc2.*` saves (not started; needs Jason's approval).
+  - **Performance:** start-up builds every zone, about 2 s in this container's software renderer. Building zones only when first visited is a later performance step.
+- **WORLDv8 E3 (Nov 9): the original first-person 3D boss arena in the world.**
+  - **The copy:** `tools/build-world-arena.js` copies the game's arena block, the probe simulator (Orbit 4 launch pad), `ansSR`, `revealFb`, `shieldSVG` and the arena CSS, unchanged, into `prototype/world/arena.js`.
+    - Shared UI rules are scoped under `.arena`. The source sha256 is recorded, and `--check` verifies the copy.
+    - The build fails if `BOSS_CAST` is ever non-empty: family likenesses need Jason's approval.
+    - The wrapper `SQC_ARENA(host)` supplies only `REDUCE` and the host services.
+  - **The adapter (`arenaHost`, `arenaGo`):**
+    - Questions come from `CUR.bank` by orbit. `recordQ` goes through `questionAnswered` (boxes and stats).
+    - `finishBoss` goes through `finishBossBattle` (original rewards, Hydrogen, +150 rematch).
+    - `showQ` is the Classic battle (also the original's no-WebGL fallback).
+    - Arena settings are saved as `SAVE.arSet` (validated).
+  - **Rendering:** while `body.in-arena` is set, `frame()` neither ticks nor draws the world. `arenaTeardown` disposes the arena's renderer, geometry and textures.
+  - **Boss panel:** "⚔ Battle in 3D!" first, then "Classic battle". `sw.js` caches `arena.js` (cache `sqc-world-v8-1`).
+  - **Test:** `test-world-arena.js` (14 checks).
+    - A real win by aiming and firing, then first-win rewards; a rematch +150; the chest gives +1 shield for 3 right answers.
+    - A loss by hits (nothing taken); all 8 bosses open and close (heap flat).
+    - Save/reload; iPhone Fire, pause and leave.
+- **WORLDv9 E4 (Nov 9): orbit zones are built on the first visit.**
+  - Start-up builds only outdoor, nursery, moon, solar and hub. `ensureWorld(name)` (called by `goWorld`, behind the fade) runs `buildZone`, then `buildPosts(name)`, `petItem`, `cueRings`, `mergeStatic`, `zoneRefresh` (and `fcPaint` for Orbit 2). `ZONE_NAMES` lists the zones; `zonesBuilt` counts them. Never built twice.
+  - `stepNeeds` also offers needs whose place is an unbuilt zone. `fcPaint` waits for the Fusion Core to exist.
+  - Test-only `__w.buildAllZones()`; the benches, bosses, missions, curriculum, iPhone-signature and settings-offline suites call it after start (they check every zone's contents).
+  - Measured (`node tools/measure-world-startup.js`, 5 fresh loads, SwiftShader): first frame 1255 → 475 ms desktop, 1253 → 462 ms emulated iPhone 13; meshes at start 2011 → 484; heap 41 → 22–25 MB.
+  - Test: `tools/test-world-zones.js` (26 checks: two rounds through all eight orbits on desktop and iPhone 13, pets, bench save across reload, a need in an unbuilt zone, Fusion Core/Nova Lab, arena from a zone and back, the hook).
+- **WORLDv9 E5 (Nov 9): the original lesson pictures, diagrams and 2D labs in the Atlas reader.**
+  - `tools/build-world-lessons.js` copies the game's scene kit + Orbit 1–3 lessons, probe + pilot + lab engine + Orbit 4 scenes/lessons, and the whole v7.0 block (to `V7-O8:END`) unchanged into `prototype/world/lessons.js` (`SQC_LESSONART(host)`, CSS scoped under `.lessonart`), and the narration block + `speakChunks` into `speech.js`. Host: sfx, buzz, shuffle, save, learnClear1, renderLP, ALLQ, S={learn}. The game's own `esc` is copied. A `document` proxy maps `getElementById('overlay')` to `#lxBox` (the only redirect). `--check` verifies both files; the build fails on family/child names.
+  - World: `artLoad()` loads lessons.js on the first lesson read; `artHTML` shows the stage, Try-it slider, chart text, optional-math box, probe controls and lab panel; a picture is shown only when the original slide's words equal the world's. Clicks on `.lessonart [data-act]` go to `labAct`/`lpProbeAct`; inputs to `labInput`/Try-it/probe speed (the game's handlers). `speak()` uses `speakClean` + `speakChunks`. Loader keeps `learn[id].lab`. `sw.js` cache `sqc-world-v9-1` adds speech.js and lessons.js.
+  - Privacy (Nov 9): `build-world-arena.js` now renames the copied family-model identifiers (`pennySpec` → `captainSpec`, `'penny'` → `'captain'`) and fails if the child's name would appear in arena.js; no file in `prototype/world/` contains it. The code cannot run anyway (`BOSS_CAST` empty).
+  - Reduced motion: the game's reduced-motion CSS rule is copied (scoped); SVG (SMIL) scene animations run as in the original game.
+  - Test: `tools/test-world-lessons.js` (fidelity against the real game page: every slide SVG and lab opening view; all 55 lessons read; every lab task played with the original lab-test steps; probe; narration; iPhone SE/13; keyboard; reduced motion; offline; stations unchanged).
+- **WORLDv9 release candidate `73f9a62` (Nov 9), full regression on the unchanged commit:** bridges `--check` OK (curriculum 55/244/165/55, legacy 99 creatures, arena, lessons), 0 files with the child's name; solar-static 9/9 · zones 26/26 · benches 19/19 · bosses 14/14 · missions 29/29 · settings 13/13 · arena 14/14 · outfits 13/13 · pets 16/16 · curriculum 44/44 · iPhone journey 12/12 (start 479 ms) · lessons 539/539 · proto 130/130 = 878 checks, 0 failed. index.html sha256 `bc50921a…`, arena.js `45e4358e…`, lessons.js `d7ea0460…`. Feature inventory: `prototype/world/FEATURES.md`. Playtest zip (9 files, the world folder only) built from these files; not published (GPT publishes).
+  - **Next:** Vibe's review (requested on PR #17), then Jason's iPhone playtest. Save migration still needs Jason's approval. Not ported yet: station modules/galaxy places (`MODS`, `LOCS`), creature chat, family boss cast (`BOSS_CAST`, waiting on Jason), the original's player profiles/PIN.
+
+- **WORLDv10 NAVv2 (Nov 10), after Jason's WORLDv9 playtest:** (NAVv1 was never received in this session; NAVv2 was built directly.)
+  - **Neighbourhood:** the Gateway portal at (-11,-13) is a 2.5 m ring facing the path (`gry`), with a beacon cylinder, a 1.5 m overhead sign, chevrons along `W.gpath` (start → (0,-8) → portal; `W.gpath.n` counts them; merged at start) and 6 travelling lights, plus a signpost at (-3.4,20). Item `hub-gate` size 2.4; `entries.hub` in front of the portal.
+  - **Pointer chip `#gwPtr`** (`gwPtrTick`, every frame and on each place change): shown in the neighbourhood until `SAVE.hubSeen` (set on the first Gateway entry, validated in the loader). The arrow points 5 m along the glowing path (or back to it beyond 6 m); the distance is straight to the portal.
+  - **Gateway (`buildHub`):** arches at x = ∓9.5, z = 9, 3, −3, −9 (Orbits 1–4 left, 5–8 right, seen walking in toward −z), angled toward the entrance; plates `ORBIT n` (orbit colour) and zone name; floor strips; eggs at (∓5.8, z+2.5); `entries[zone]` at (∓6.8, z). Signposts at (∓3.4, 14.5) and banners above each side. Spawn z 16.5; `W.camPitch=-.3` (high camera only). `HUBNEXT` (★ label, glow, floor ring) is placed by `hubNextRefresh()` inside `zoneRefresh()`; `nextOrbit()` = lowest open orbit whose boss isn't beaten.
+  - **Scientist cards:** `legacy.js` lums now carry the original `lumArt` emblem (`svg`, `svgLocked`) and `init`. The world shows `cardsPanel()` (journal tab `cards`, 22 tiles) and `cardView()` (LX view `card`, `LX.card`, `LX.cardNew`). `viewCardBtn(id)` is on the lesson `done` screen and in `bossDonePanel` (`res.lumNew`). `lumHowW` words the unlock hint for the world. The save is unchanged (`lum`).
+  - `label()` keeps its text in `userData.text` (tests read the Gateway signs).
+  - Test: `tools/test-world-nav.js` (46 checks; desktop + iPhone 13).
+  - Locked tiles show where each card is earned (`lumWhere`: "Orbit n lesson" / "Orbit n boss").
+  - **Results (Nov 10):** full world regression on c107aae (index `9df7883b…`): bridges `--check` OK, 0 files with the child's name; nav 46/46 · solar-static 9/9 · zones 26/26 · benches 19/19 · missions 29/29 · settings 13/13 · arena 14/14 · outfits 13/13 · pets 16/16 · curriculum 44/44 · iPhone 12/12 · lessons 539/539; bosses 12/14 (its two card checks still expected the old card wording) and proto 129/130 (a fixed 0.4 s pause). After the fixes (index `8d97ed70…`, which adds only the locked-tile hint): bosses 14/14 · nav 46/46 · proto 130/130 (one rerun also caught a Moon crystal read with a fixed pause; that check now waits on the game too). The other 11 suites were not rerun after the tile-hint change.
+
 **Save Code:** base64 JSON of one player's state. It moves a save between devices or hosts (and between Safari and the iOS Home Screen app, which have separate storage). Any save-format change must stay backward compatible: old Save Codes must import cleanly (`decodeSave`, then `save('create')` as a new player).
 
 **Test hook:** add `#sctest` to the URL to expose `window.__sc`. It has S, Q, ALLQ, ALLC, squish, HUMANS, AR, BOSS_CAST, arenaTeardown, arResume, G, and (v6.2) flushSaves, reg, readRec, recList, PID, PAUSED, SAFE, probeMount, probeAdvance and more. Tests that read storage must `await __sc.flushSaves()` first: saves are asynchronous since v6.2.
@@ -305,3 +473,66 @@ The tests are Playwright scripts. Run them from `tools/`, for example `node test
 - **Zips:** a zip contains only what's needed, which is just the deploy folder. He shouldn't have to sort files.
 - **Sharing:** don't publish to Claude artifact links unless he asks. Netlify is the game's home.
 - **Explaining:** keep explanations plain. He isn't a programmer, so give click-by-click steps for anything he has to do himself.
+
+## Current 3D world build: WORLDv12 BEST4 (Nov 15, 2026; BEST3 was Nov 13)
+
+**Where it is.** Branch `claude/world-prototype`, draft PR #17. This is the build line now. GPT's ring main map (draft PR #20, `codex/world-visual-polish`, commits `d103ee1` and `ebe851a`) was fast-forwarded into it, and the three BEST steps are on top (`a23d950`, `7c84d01`, `ea3aa74`, `665470a`, fixes `b06f850`). Do not continue on `codex/world-visual-polish`. Not merged into `main`, not deployed. GPT's private playtest site (https://squish-cosmos-navv2-playtest.leanclover2.chatgpt.site/) still shows GPT's earlier build (its tested HTML was `12ff762f…`, checked with source adapters only); GPT publishes playtests.
+
+**Why.** Jason (Nov 2026): "You build now. GPT is paused. Go to town making this the best game we can make it." GPT's note said Jason had authorised the main-map change.
+
+**The ring map (GPT).** The main map has a 62 m walking radius and eight orbit entrances around a ring promenade (`buildOrbitEntrances`, `ARCH[{o,film,x,z,entry}]`, items `arch-1..8`). The Gateway room (`hub` world) is gone. Eggs stand beside their own entrances (`egg-<key>` in `outdoor`), and each orbit returns beside its entrance. Start-up builds outdoor, nursery, moon and solar; the seven zones and `home` are built on the first visit (`ensureWorld`).
+
+**BEST step 1: smooth and safe, camera, phone bar**
+- **Camera:** `MODES` adv (Follow, the player default), close, high. `CAM0` is `'high'` under `#wtest` unless the hash has `adv`, so old tests keep the High view; use `#wtest-adv` / `#wtest-fresh-adv` for the player's camera. `camNext()` (C / 🎥). Save: `cam`, `camV:2`; a save without `camV` keeps `close`, otherwise gets the default.
+- **Phone bar:** `#bMenu` (☰) and `#hudMore` (camera, sound, music, settings, help) at 540 px and under; Pet Book and Atlas stay out. Tests on a phone must open ☰ before `#bCam` or `#bSet`.
+- **Freeze protection:**
+  - `frame()` draws at most every 250 ms while a panel (`LX`) is open, and not at all in the arena or after a lost context.
+  - `qualityStep`: 1.5 s windows; over 34 ms → ×0.8, over 80 ms → ×0.6, floor `QMIN` 0.5; up ×1.12 only after 4 good windows. It is off under `#wtest` (tests call it directly).
+  - Hearts share `HEART0` and are freed (`heartGone`). `freeObj` frees removed props; `mat()` marks shared materials so they are never disposed.
+  - `webglcontextlost` shows `#ctxlost` with a reload button.
+- **Device report:** `deviceReport()` (Settings). No name, no answers.
+- **Correction:** REVIEWv25 said apples were unlimited. They were already capped at 7 (balls 4) by `trimProps`; the real defect was that removed ones never freed their shapes.
+
+**BEST step 2: guide, ride, squish, Home**
+- **Guide:** `guideStep()` (a pinned lesson first → the free egg → for the current orbit, `nextOrbit()`: its boss as soon as `bossOpen`, otherwise its next station → done), `guideWaypoint()` (the way there through exits, rockets, doors and `ARCH` entrances), `gwPtrTick()` (chip `#gwPtr`), `GUIDE_PIN`.
+- **Ride:** `rideToggle()` (R, `#bRide`), `RIDE_SPD` 1.75, `RIDE_SCALE` 1.9; `rideOff()` on travel, arena and pet changes. Save: `rideTip`.
+- **Squish:** `tapWorld(x,y)` raycasts short taps and clicks onto pets → `squishPet`.
+- **Home:** `buildHome()` (world `home`, door item `home-door` at (-6.75,22)), `homeList()` (rarest first, `HOME_MAX` 16), `homeRefresh` rebuilds only when the collection changes.
+
+**BEST step 3: stations, orbit looks, do first, sound**
+- **Station card:** `benchCardShow(B)` renders the goal, readout and buttons (`data-bc` = dial index, `test`, `lesson`); `benchNear()` (within 4.6 m of the front) shows it. `BENCH_SCALE` 1.3. The 3D knobs still work with USE.
+- **Do first:** the lesson `home` view offers `goexp` (sets `GUIDE_PIN`) until the station is done; then it shows `.found` (the station's `goals[].yes`) and the quick check first. `benchTest(B,true)` opens the lesson 3.4 s after the last goal is first solved by hand. Clearing and rewards are unchanged.
+- **Orbit looks:** `skyDome`, `zoneDress(W,name,Z)` (floor tint, accent rings, edge crystals, a far landmark per zone).
+- **Sound:** `SFX.step/hop/squish/mount`; `#bMus` one-tap music (`musUI`).
+- `sw.js` cache: `sqc-world-v11-1`.
+
+**Tests.** `tools/test-world-best.js [step1|step2|step3]` (89 checks). `test-world-nav.js` was rewritten for the ring map and the guide (42). The other world suites were adapted to the ring map and the ☰ menu. To run suites without touching the working tree, copy the repo to a scratch folder and run them there (screenshots would otherwise change files in the repo). Run one browser suite at a time.
+
+**Results (Nov 13, 2026), full run on the unchanged commit `b06f850`, each suite alone, on a frozen copy:** bridges `--check` OK (curriculum 55/244/165/55, legacy 99 creatures, arena, lessons), 0 files with the child's name. best 93/93 · nav 42/42 · solar-static 9/9 · zones 26/26 · benches 18/18 · bosses 14/14 · missions 29/29 · settings 14/14 · arena 14/14 · outfits 13/13 · pets 16/16 · curriculum 44/44 · iPhone journey 12/12 (start 450 ms) · lessons 539/539 · proto 130/130 = 1,013 checks, 0 failed. index.html sha256 `5e1c1672c249…`, benches.js `93e6d87dc72c…`, arena.js `45e4358ef881…`, lessons.js `d7ea04604231…`. Chromium with software WebGL, desktop window and emulated iPhones; not Safari, not a real phone or graphics chip.
+
+The first full run, on `665470a`, found three things, all fixed in `b06f850`: the iPhone journey stopped because the station card covered the open ☰ menu; one bench check still expected the old card wording; and a read-through found that a `//` comment had switched off the captain's walking feet (now checked by a test and by a static check for comments that hide code).
+
+**After-run fixes in `b06f850` (details):**
+- `toastPlace()` puts `#toast` under `#benchCard` when the card is on; `#toast` is centred with `left:0;right:0;margin:auto;width:max-content` (it was limited to half the screen on phones).
+- `benchTest` shows no toast when the station card is up; the card shows `B.msg` and `+5 ✦` (`B.plus`).
+- `#hudR.open{z-index:8}`; `body.touch #prompt` bottom 178 px.
+- `test-world-best.js` begins with `hiddenCode()`: no `//` comment in `index.html` or `benches.js` may be followed by code on the same line. Use `/* */` for a comment inside a line.
+
+**Playtest packages:** `SC WORLDv12 PLAYTEST - 3D World.zip` (Nov 15, 13 files: the nine game files plus the manifest and three icons) replaces `SC WORLDv11 PLAYTEST - 3D World.zip` (folder `squish-cosmos-world`, the nine game files), built from the tested files and given to Jason on Nov 13. It is not in the repository and not published.
+
+**WORLDv12 BEST4 (Nov 15, 2026, commits `3bba612`, `1fbac9a` critters).** Jason: "Chat GPT is down right now. i want to use up the usage before the Sunday 2pm reset. if you can improve this in any way, please do now."
+- **Daily Star:** `today()`, `bestEgg()`, `dailyCheck()` (start and on return to the tab; a new player's first day counts the starting egg). Free eggs are now validated 0–99 (was 0–5, which dropped larger counts on reload).
+- **Pet chat:** `LEG.chat.open/fact` (original lines, copied by `build-world-legacy.js`). `CHAT`, `chatStart()` (Mochi's opener, then the follower's fact), `chatTap(p)` (from `tapWorld`), `chatStep(dt)` in `frame()`; bubble `#chat` projected over the pet; ends when a panel, the bench card, travel or the arena opens. `SAVE.chatTip` (one-time "tap a pet" hint).
+- **Home Screen app:** `manifest.webmanifest`, `icon-180/192/512.png` (copied from the game), apple meta tags; `a2hsTip()` (iPhone Safari, once, `SAVE.a2hsTip`); `isIOS()`, `isStandalone()`; Settings section "Play full screen on iPhone"; `navigator.storage.persist()`.
+- **Backups:** `SAVE.bk` (set when the Save Code is copied), `SAVE.bkNag`, `bkNudge()`, `bkAgo()`; Settings shows "Last backup".
+- **Vibration:** `buzz(k)` with `LEG.hap` (original patterns; iPhone switch trick), wrapped onto `SFX.crystal/fizzle/hatch/squish/crack/mount` and the first boss win; `SAVE.hapOff`, Settings switch (`data-lx="hap"`).
+- **Wild critters:** `CRIT_IDS` (original `CRITTERS` minus `moon`), `critSpawn()` (6 in `outdoor`, `W.crit`), `critStep(dt,t)` (wander with `collide`, bump within 1.35 m → +4 ✦, `SFX.boing`, `critPop` floating label, 8 s `cd`; not drawn beyond 24 m), `critNear(r)`; a near critter opens the chat (`chatStart`) and makes it come sooner; `tapWorld` includes critters.
+- **Test mode:** critters (`critSpawn`), Daily Star, backup reminder, iPhone tip and automatic chat (`CHAT.cd=Infinity`) do not run by themselves under `#wtest`; `test-world-best.js step4` (27 checks) and `step5` (17) call them. `test-world-pets.js` D1 now uses 1,000 as the impossible egg count. `BUILD='WORLDv12 BEST4'`; `sw.js` cache `sqc-world-v12-1`.
+
+**Results (Nov 15, 2026), full run on the unchanged commit `1fbac9a`, each suite alone, on a frozen copy:** bridges `--check` OK, 0 files with the child's name. best 134/135 · nav 42/42 · solar-static 9/9 · zones 26/26 · benches 18/18 · bosses 14/14 · missions 29/29 · settings 14/14 · arena 14/14 · outfits 13/13 · pets 16/16 · curriculum 44/44 · iPhone journey 12/12 · lessons 539/539 · proto 130/130 = 1,054 of 1,055. The one failure was a test reading the squish timer late (the pet did squish and speak); the check now reads the cheer timer, and `step4` then gave 27/27. Game files unchanged since that run (index.html sha256 `4161cf403fb0…`). The earlier run on `3bba612` (BEST4 without critters) passed every suite except one old pets check that used 99 as an impossible egg count. Chromium emulation only; not Safari or a real phone.
+
+**Moving to a local computer (Nov 16, 2026).** Jason is moving this work from the cloud to a Claude Code chat on his Windows computer. Start there with `HANDOFF.md` (repo root, `SQUISH-COSMOS HANDOFFv30`): what is built, where, setup on Windows, rules and next steps. Run the world tests with `npm install`, `npx playwright install chromium`, then `npm run test:world` (`tools/run-world-tests.js`: the four bridge `--check`s, then each suite one at a time with a summary; or name suites, e.g. `node tools/run-world-tests.js best nav`). The cloud scratch runner (`snaprun.sh`) no longer exists.
+
+**Holds (unchanged).** No merge into `main`, no deploy, no migration of real saves, `BOSS_CAST` empty, no family likeness or child's name in `prototype/world/`. Multiplayer and Roblox are discussion and planning only.
+
+**Next.** Jason's real-iPhone playtest of this build (GPT publishes the playtest when Jason says so). Then: his choice on the boss cast and his music; whether the 3D world becomes the game (needs a save plan). Ideas not built: splitting the large single file; the guide does not point to Daily Star eggs (on purpose: learning stays the main path).
