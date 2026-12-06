@@ -190,15 +190,18 @@ const angDiff=(a,b)=>{let d=(b-a)%TAU;if(d>PI)d-=TAU;if(d<-PI)d+=TAU;return d;};
 const ease=(t)=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const TOUCH=matchMedia('(pointer: coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
 // BEST1: the last few page errors are kept for the device report (Settings); nothing is sent anywhere
-const BUILD='WORLDv12 BEST4',ERRS=[];let ctxLost=false,ctxLosses=0;
+const BUILD='WORLDv12 BEST4 + Dec 6 repairs',ERRS=[];let ctxLost=false,ctxLosses=0;
 addEventListener('error',e=>{ERRS.push(String(e.message||e.type).slice(0,160)+(e.lineno?' @'+e.lineno:''));if(ERRS.length>5)ERRS.shift();});
 addEventListener('unhandledrejection',e=>{ERRS.push('promise: '+String(e.reason&&e.reason.message||e.reason).slice(0,160));if(ERRS.length>5)ERRS.shift();});
 if(TOUCH)document.body.classList.add('touch');
 
 /* ---------- prototype-only save (its own key; never reads or writes the game's sqc2.* or squishCosmos.* keys) ---------- */
 const SKEY='sqcw1.proto';
-let SAVE={dust:0,stars:{},hatched:false,starlingColor:null,sound:true,cam:CAM0,camV:2,moon:{got:[],drops:0,rocks:[],clues:[]},learn:{},xq:{},att:[],bench:{},pets:[],cr:{},nu:1,active:null,free:{solar:1},beaten:[],lum:[],grad:null,music:null,q:{},el:{H:0},elSeen:{},recipes:[],stats:{},fits:{},arSet:{}};
-if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKEY)||'null');if(r&&typeof r==='object'){
+/* REPAIR1 (Dec 6): the same cleaning rules for a stored save and for a pasted Save Code: cleanSave(r) keeps only known, in-range values */
+const freshSave=()=>({dust:0,stars:{},hatched:false,starlingColor:null,sound:true,cam:CAM0,camV:2,moon:{got:[],drops:0,rocks:[],clues:[]},learn:{},xq:{},att:[],bench:{},pets:[],cr:{},nu:1,active:null,free:{solar:1},beaten:[],lum:[],grad:null,music:null,q:{},el:{H:0},elSeen:{},recipes:[],stats:{},fits:{},arSet:{}});
+let SAVE=freshSave();
+let cleanErr=null;
+function cleanSave(r){const SAVE=freshSave();cleanErr=null;if(!r||typeof r!=='object'||Array.isArray(r))return SAVE;try{
  SAVE.dust=Math.max(0,Math.min(1e6,+r.dust||0));SAVE.hatched=!!r.hatched;SAVE.sound=r.sound!==false;SAVE.cam=r.cam==='close'?'close':r.camV===2&&(r.cam==='high'||r.cam==='adv')?r.cam:CAM0; // camera view: Close is kept; a save from before the Follow view (no camV) gets the default
  if(typeof r.starlingColor==='string'&&/^#[0-9a-f]{6}$/i.test(r.starlingColor))SAVE.starlingColor=r.starlingColor;
  if(r.stars&&typeof r.stars==='object')for(const k of ['bd','rd','sun','white','blue'])if(r.stars[k])SAVE.stars[k]=Math.min(9999,+r.stars[k]||0);
@@ -230,8 +233,16 @@ if(!/fresh/.test(location.hash)){try{const r=JSON.parse(localStorage.getItem(SKE
  if(r.stats&&typeof r.stats==='object')for(const k of ['rounds','answered','correct','bestStreak','fusions','tasks'])if(int(r.stats[k],0,1e7))SAVE.stats[k]=r.stats[k];
  if(Array.isArray(r.beaten))SAVE.beaten=[...new Set(r.beaten.filter(o=>int(o,1,8)))].sort();const LMS=new Set((L0.lums||[]).map(l=>l.id));if(Array.isArray(r.lum))SAVE.lum=[...new Set(r.lum.filter(id=>LMS.has(id)))];if(int(r.grad,1,4e12)&&SAVE.beaten.length===8)SAVE.grad=r.grad;
  /* BEST4: Daily Star date, backup times, tips seen, vibration off */
- if(typeof r.lastDaily==='string'&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(r.lastDaily))SAVE.lastDaily=r.lastDaily;if(int(r.bk,1,4e12))SAVE.bk=r.bk;if(int(r.bkNag,1,4e12))SAVE.bkNag=r.bkNag;if(r.a2hsTip)SAVE.a2hsTip=1;if(r.hapOff)SAVE.hapOff=1;if(r.chatTip)SAVE.chatTip=1;}}catch(e){}}
-function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
+ if(typeof r.lastDaily==='string'&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(r.lastDaily))SAVE.lastDaily=r.lastDaily;if(int(r.bk,1,4e12))SAVE.bk=r.bk;if(int(r.bkNag,1,4e12))SAVE.bkNag=r.bkNag;if(r.a2hsTip)SAVE.a2hsTip=1;if(r.hapOff)SAVE.hapOff=1;if(r.chatTip)SAVE.chatTip=1;}catch(e){cleanErr=e;}return SAVE;}   /* a value that breaks the rules mid-way keeps what was read so far (as before) and sets cleanErr */
+/* REPAIR1: a stored save that can't be read or cleaned is never overwritten: its text is first copied to sqcw1.proto.damaged.
+   If even that copy can't be written, saving stays off for this visit so the stored save is left exactly as it was. */
+const DMG=SKEY+'.damaged';let saveOff=false,saveFailN=0,saveWarned=false,loadNote='';
+if(!/fresh/.test(location.hash)){let raw=null;try{raw=localStorage.getItem(SKEY);}catch(e){saveOff=true;loadNote='blocked';}
+ if(raw){try{const r=JSON.parse(raw);if(!r||typeof r!=='object'||Array.isArray(r))throw new Error('not a save');SAVE=cleanSave(r);if(cleanErr)throw cleanErr;}
+  catch(e){try{localStorage.setItem(DMG,raw);loadNote='damaged';}catch(e2){saveOff=true;loadNote='damaged-kept';}}}}
+/* REPAIR1: a failed write is no longer silent: the player is told once and Settings says saving isn't working */
+function saveWarn(){if(saveWarned)return;saveWarned=true;setTimeout(()=>{try{toast("Your progress isn't saving in this browser (storage is full or blocked). Make a Save Code in ⚙ Settings to keep a copy.",7000);}catch(e){}},400);}
+function persist(){if(saveOff){saveWarn();return false;}try{localStorage.setItem(SKEY,JSON.stringify(SAVE));saveFailN=0;return true;}catch(e){saveFailN++;saveWarn();return false;}}
 
 /* ---------- sound (tiny synth; starts on the first tap or key) ---------- */
 let AC=null;
@@ -1737,7 +1748,11 @@ function postRefresh(){for(const p of POSTS){const r=SAVE.learn[p.s.lesson]||{};
 function stepPosts(t){for(const p of POSTS)if(p.W===W){p.gem.rotation.y=t*1.2;p.gem.position.y=1.78+Math.sin(t*2)*.05;}}
 /* the lesson panel: home, read (slides), check (3 transfer checks), test (2 mission questions), done, about, atlas */
 let LX=null;const lxOn=()=>!!LX;
-function lxOpen(id,view){if(!LES[id])return;if(cardBench)benchCardShow(null);hideCard();speakStop();LX={id,view:view||'home',i:0,atlasO:LES[id].o};$('#lx').classList.add('on');lxRender();}
+/* REPAIR4 (Dec 6): an Egg Exam in progress can't be replaced by another panel (🐾, 📘, ⚙ or the B/L keys); finish it or press ✕ (the egg is refunded).
+   Any other open panel is closed the normal way first, so a mission's Hydrogen is still banked. */
+function examBusy(){return !!(LX&&LX.view==='exam'&&SAVE.pendEgg);}
+function examBlock(){if(!examBusy())return false;toast('Finish your Egg Exam first, or press ✕ to stop it and get your egg back.',4600);return true;}
+function lxOpen(id,view){if(!LES[id])return;if(examBlock())return;if(LX)lxClose();if(cardBench)benchCardShow(null);hideCard();speakStop();LX={id,view:view||'home',i:0,atlasO:LES[id].o};$('#lx').classList.add('on');lxRender();}
 function lxClose(){speakStop();artStop();if(LX&&LX.view==='exam'&&SAVE.pendEgg)refundEgg();if(LX&&(LX.view==='mission'||LX.view==='boss')){if(LX.view==='boss')LX.m=LX.boss;const h=bankMission();if(h)toast(`+${h} Hydrogen from this round was saved.`,4000);}LX=null;$("#lx").classList.remove("on");usePressed=false;useBuf=0;P.jbuf=0;postRefresh();}
 function speakStop(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
 // E5: narration as in the original game: speakClean reads formulas, units and symbols as words; speakChunks keeps each piece short
@@ -1863,7 +1878,7 @@ $('#lx').addEventListener('click',e=>{if(!LX)return;const ab=e.target.closest('.
  else if(a==='devreport'){LX.set=Object.assign(LX.set||{},{rep:deviceReport()});}
  else if(a==='copyrep'){const c=(LX.set||{}).rep;if(c&&navigator.clipboard)navigator.clipboard.writeText(c).then(()=>toast('Report copied. Paste it into a message.',4000),()=>toast('Select the report and copy it by hand.',4000));return;}
  else if(a==='copycode'){const c=(LX.set||{}).code;if(c&&navigator.clipboard)navigator.clipboard.writeText(c).then(()=>{SAVE.bk=Date.now();persist();toast('Save Code copied. Paste it somewhere safe.',4000);if(LX&&LX.view==='settings')lxRender();},()=>toast('Select the code and copy it by hand.',4000));return;}
- else if(a==='chkcode'){const t=$('#pasteCode').value,r=readSaveCode(t);LX.set=Object.assign(LX.set||{},{paste:t,err:r.err||null,sum:r.sum||null,obj:r.o||null});}
+ else if(a==='chkcode'){const t=$('#pasteCode').value,r=readSaveCode(t);LX.set=Object.assign(LX.set||{},{paste:t,err:r.err||null,sum:r.sum||null,obj:r.clean||null,left:!!r.left});}
  else if(a==='restore'){const o=(LX.set||{}).obj;if(o)restoreSave(o);return;}
  else if(a==='undorestore'){undoRestore();return;}
  else if(a==='book'){LX.view='book';LX.sel=null;}
@@ -1954,8 +1969,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)musicStop()
 const SC_PREFIX='SQW1:';
 function makeSaveCode(){const j=JSON.stringify(SAVE);return SC_PREFIX+btoa(unescape(encodeURIComponent(j)));}
 function readSaveCode(t){t=String(t||'').replace(/\s+/g,'');if(!t.startsWith(SC_PREFIX))return {err:'That is not a Squish Cosmos world Save Code (it should start with SQW1:).'};if(t.length>3e6)return {err:'That code is too long.'};
- try{const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(SC_PREFIX.length)))));if(!o||typeof o!=='object'||Array.isArray(o)||!('dust' in o))return {err:'That code does not hold a world save.'};
-  return {o,sum:`${+o.dust||0} ✦, ${Array.isArray(o.pets)?o.pets.length:0} pets, ${o.learn?Object.keys(o.learn).length:0} lessons started, ${Array.isArray(o.beaten)?o.beaten.length:0} bosses beaten`};}catch(e){return {err:'That code is damaged or incomplete. Copy the whole code and try again.'};}}
+ let o;try{o=JSON.parse(decodeURIComponent(escape(atob(t.slice(SC_PREFIX.length)))));}catch(e){return {err:'That code is damaged or incomplete. Copy the whole code and try again.'};}
+ if(!o||typeof o!=='object'||Array.isArray(o)||!('dust' in o))return {err:'That code does not hold a world save.'};
+ /* REPAIR2 (Dec 6): a code is cleaned by the same rules as a stored save before anything is shown or restored; the summary counts only what will really be kept */
+ const c=cleanSave(o);if(cleanErr)return {err:'That code holds values this game can\'t use, so it can\'t be restored. Nothing was changed.'};
+ const n=(v)=>Array.isArray(v)?v.length:v&&typeof v==='object'?Object.keys(v).length:0,left=n(o.pets)>c.pets.length||n(o.learn)>n(c.learn)||n(o.beaten)>c.beaten.length||n(o.cr)>n(c.cr);
+ return {o,clean:c,left,sum:`${c.dust} ✦, ${c.pets.length} pets, ${n(c.learn)} lessons started, ${c.beaten.length} bosses beaten`};}
 const BAK=SKEY+'.bak';
 function restoreSave(o){try{const cur=localStorage.getItem(SKEY);if(cur)localStorage.setItem(BAK,cur);localStorage.setItem(SKEY,JSON.stringify(o));}catch(e){toast('This browser would not save. Nothing was changed.',5000);return false;}setTimeout(()=>location.reload(),150);return true;}
 function undoRestore(){try{const b=localStorage.getItem(BAK);if(!b)return false;const cur=localStorage.getItem(SKEY);localStorage.setItem(SKEY,b);if(cur)localStorage.setItem(BAK,cur);}catch(e){return false;}setTimeout(()=>location.reload(),150);return true;}
@@ -1963,10 +1982,10 @@ function settingsPanel(){const S2=LX.set||{};let bak=false;try{bak=!!localStorag
  return `<h2 id="lxT">⚙ Settings</h2><h3>Music</h3><p class="model">Public-domain classics from the original game, played by your device.${SAVE.sound?'':' Sound is off (🔇): turn it on to hear music.'}</p>
  <div class="lxbtns">${[['','Off']].concat(Object.entries(LEG.music||{}).map(([k,t])=>[k,`${t.name} · ${t.by}`])).map(([k,n])=>`<button class="act ${(SAVE.music||'')===k?'':'alt'}" data-lx="music" data-k="${k}" aria-pressed="${(SAVE.music||'')===k}">${esc(n)}</button>`).join('')}</div>
  <h3>Vibration</h3><p class="model">A light tap when you squish a pet, solve a goal or hatch an egg (Android phones; on iPhone, iOS 18 or newer gives one light tap).</p><div class="lxbtns"><button class="act ${SAVE.hapOff?'alt':''}" data-lx="hap" aria-pressed="${!SAVE.hapOff}">📳 Vibration: ${SAVE.hapOff?'off':'on'}</button></div>
- <h3>Save Code</h3><p class="model"><b>Last backup:</b> ${SAVE.bk?bkAgo(SAVE.bk):'never'}. Your world progress lives in this browser. Make a Save Code to keep a copy or to move it to another browser (on iPhone, Safari and the Home Screen app keep separate progress).</p>
+ <h3>Save Code</h3>${saveOff||saveFailN?`<p class="no">⚠ Saving isn't working in this browser right now${loadNote==='damaged-kept'?' (your earlier save is being kept exactly as it was)':''}. Make a Save Code below to keep a copy of your progress.</p>`:''}${loadNote==='damaged'?'<p class="model">Your earlier world save couldn\'t be read, so an untouched copy of it was kept on this device.</p>':''}<p class="model"><b>Last backup:</b> ${SAVE.bk?bkAgo(SAVE.bk):'never'}. Your world progress lives in this browser. Make a Save Code to keep a copy or to move it to another browser (on iPhone, Safari and the Home Screen app keep separate progress).</p>
  <div class="lxbtns"><button class="act" data-lx="mkcode">Make a Save Code</button></div>${S2.code?`<textarea class="code" readonly aria-label="Your Save Code">${esc(S2.code)}</textarea><div class="lxbtns"><button class="act" data-lx="copycode">Copy</button></div>`:''}
  <p class="model">To restore, paste a Save Code here:</p><textarea class="code" id="pasteCode" aria-label="Paste a Save Code">${esc(S2.paste||'')}</textarea><div class="lxbtns"><button class="act alt" data-lx="chkcode">Check the code</button></div>
- ${S2.err?`<p class="no">${esc(S2.err)}</p>`:''}${S2.sum?`<p>This code holds: <b>${esc(S2.sum)}</b>. Restoring replaces the progress in this browser; your current progress is kept as a backup.</p><div class="lxbtns"><button class="act" data-lx="restore">Yes, restore it</button></div>`:''}
+ ${S2.err?`<p class="no">${esc(S2.err)}</p>`:''}${S2.sum?`<p>This code holds: <b>${esc(S2.sum)}</b>.${S2.left?' A few parts this game doesn\'t recognise will be left out.':''} Restoring replaces the progress in this browser; your current progress is kept as a backup.</p><div class="lxbtns"><button class="act" data-lx="restore">Yes, restore it</button></div>`:''}
  ${bak?'<div class="lxbtns"><button class="act alt" data-lx="undorestore">Undo the last restore</button></div>':''}
  <h3>Play full screen on iPhone</h3><p class="model">In Safari tap Share (the square with the arrow), then <b>Add to Home Screen</b>. Open Squish World from its icon: no address bar, and it works offline. The Home Screen app keeps its own progress, so make a Save Code here first and restore it there.${isStandalone()?' <b>You are playing the Home Screen app now.</b>':''}</p>
  <h3>Having a problem?</h3><p class="model">Make a device report and send it to the person helping you. It lists this device, how smoothly the game runs and any errors. It has no name and none of your answers.</p>
@@ -1981,12 +2000,14 @@ function deviceReport(){let gpu='?',maxTex='?';try{const gl=renderer.getContext(
   `Scene: ${W.name} · ${r.calls} draw calls · ${Math.round(r.triangles/1000)}k triangles · ${m.geometries} shapes · ${m.textures} textures · worlds built ${Object.keys(WORLDS).length} · memory ${mem}`,
   `Camera: ${cam.mode} · sound ${SAVE.sound?'on':'off'} · music ${SAVE.music||'off'}`,
   `Progress: ${SAVE.dust} stardust · ${SAVE.pets.length} pets · ${CUR.lessons.filter(l=>learnClear(l.id)).length}/55 lessons · bosses ${SAVE.beaten.join(',')||'none'} · save ${sz} bytes`,
-  `Errors: ${ERRS.length?ERRS.join(' | '):'none'}`].join('\n');}
+  `Saving: ${saveOff?'off ('+(loadNote||'blocked')+')':saveFailN?'failing ('+saveFailN+' tries)':'working'}${loadNote==='damaged'?' · an unreadable earlier save was kept':''}`,`Errors: ${ERRS.length?ERRS.join(' | '):'none'}`].join('\n');}
 // offline: a service worker, on https or this computer only (never in the test modes unless asked)
 if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))&&(!/wtest/.test(location.hash)||/wtest-sw/.test(location.hash))){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 
+/* REPAIR2: whatever is typed or pasted in the Save Code box is kept when the panel redraws; changing it clears the old check */
+$('#lx').addEventListener('input',e=>{if(!LX||!e.target||e.target.id!=='pasteCode')return;const S2=LX.set=LX.set||{};S2.paste=e.target.value;if(S2.sum||S2.err||S2.obj){S2.sum=S2.err=S2.obj=null;S2.left=false;const st=$('#lxBox').scrollTop;lxRender();const ta=$('#pasteCode');if(ta){ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length);}catch(_){}}$('#lxBox').scrollTop=st;}});
 $('#bSet').addEventListener('click',()=>{audio();if(LX&&LX.view==='settings')return lxClose();lxOpen(CUR.lessons[0].id,'settings');});
-$('#needChip').addEventListener('click',()=>{audio();const p=activePet();if(p){LX={id:CUR.lessons[0].id,view:'book',i:0,sel:p.id};hideCard();$('#lx').classList.add('on');lxRender();}});
+$('#needChip').addEventListener('click',()=>{audio();const p=activePet();if(p){if(examBlock())return;if(LX)lxClose();LX={id:CUR.lessons[0].id,view:'book',i:0,sel:p.id};hideCard();$('#lx').classList.add('on');lxRender();}});
 $('#bPets').addEventListener('click',()=>{audio();if(LX&&LX.view==='book')return lxClose();lxOpen(CUR.lessons[0].id,'book');});
 $('#bAtlas').addEventListener('click',()=>{audio();if(LX&&LX.view==='atlas')return lxClose();lxOpen((STN['o1-gravity']?'o1-gravity':CUR.lessons[0].id),'atlas');});
 buildPosts();
@@ -2164,7 +2185,12 @@ function updateFade(dt){const tgt=new T.Vector3(P.x,P.y+.9,P.z);tmpV.copy(camera
 /* ---------- input ---------- */
 const keys=new Set();let jumpHeld=false,usePressed=false;
 const stick={id:null,x:0,y:0,ox:0,oy:0};const look=new Map();let pinch0=0,zoom0=1;
-addEventListener('keydown',e=>{audio();if(e.target&&e.target.tagName==='BUTTON'&&(e.key==='Enter'||e.key===' '))return;
+if(loadNote)setTimeout(()=>toast(loadNote==='blocked'?"This browser is blocking saves, so progress won't be kept. Make a Save Code in ⚙ Settings to keep a copy.":"Your earlier world save couldn't be read, so an untouched copy was kept. Ask for help in ⚙ Settings → Having a problem?",7000),1500);
+/* REPAIR3 (Dec 6): game keys never act while you type in a box (the Save Code box, a number box, a slider) or hold Ctrl/Cmd/Alt.
+   Escape in a box only leaves the box, so a half-typed Save Code is never thrown away. */
+const typingIn=t=>!!t&&(t.isContentEditable||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||(t.tagName==='INPUT'&&!/^(button|submit|reset|checkbox|radio|color|file|image)$/i.test(t.type||'')));
+addEventListener('keydown',e=>{audio();if(typingIn(e.target)){if(e.key==='Escape'){e.preventDefault();e.target.blur();}return;}if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.target&&e.target.tagName==='BUTTON'&&(e.key==='Enter'||e.key===' '))return;
  const k=e.code;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))e.preventDefault();
  if(e.repeat&&(k==='KeyE'||k==='Enter'||k==='KeyC'||k==='KeyP'||k==='KeyH'))return;
  keys.add(k);if(k==='Space'){if(!jumpHeld)P.jbuf=.13;jumpHeld=true;}
@@ -2382,12 +2408,12 @@ if(TEST)window.__w={critSpawn,critNear,get crit(){return WORLDS.outdoor.crit;},c
  teleport(x,z,f){P.x=x;P.z=z;P.vx=P.vz=0;P.y=groundAt(W,x,z,99);if(f!=null)P.f=f;cam.yaw=P.f+PI;cam.tx=x;cam.tz=z;pets.forEach((p,i)=>{p.x=x+(i?-1:1);p.z=z+1;p.follow=false;});near=pickNear();},
  setMode,perf(){const i=renderer.info.render;return {fps:+PF.fps.toFixed(1),avgMs:+PF.avg.toFixed(2),calls:i.calls,triangles:i.triangles,ratio:renderer.getPixelRatio(),frames};},
  camDist(){return Math.hypot(camera.position.x-cam.tx,camera.position.y-cam.ty,camera.position.z-cam.tz);},camPos(){return camera.position.toArray();},
- lightColor(){const l=WORLDS.nursery.forge.light;return {r:l.color.r,g:l.color.g,b:l.color.b,i:l.intensity};},starling:()=>!!starling,typeOf,travel,go:goWorld,get drop(){return WORLDS.moon.drop;},get grav(){return W.grav||GRAV;},GRAV_HOME,GRAV_MOON,get busy(){return busy;},get held(){return HELD;},get ticks(){return TICKS;},get nearItem(){return near;},setGravityMode,gravAt,ROCK_SPOTS,inField,CUR,lxOpen,lxClose,LEG,startExam,arenaGo,get ARX(){return ARX;},arenaOn,fitAct,chargeMs,startMission,pickQs,qWeight,FC,fcLoad,fcFuse,makeNova,needDone,NEED_PLACE,orbitMastery,QOWNER,makeSaveCode,readSaveCode,get MUS(){return MUS;},bossOpen,orbitProgress,orbitOpen,BOSS3D,rollHatchProbe:(e,sc)=>rollHatch(e,sc).c.rar,get petFollower(){return petFollower;},BENCH,BDEF,ZONES,benchCtrl,benchTest,
+ lightColor(){const l=WORLDS.nursery.forge.light;return {r:l.color.r,g:l.color.g,b:l.color.b,i:l.intensity};},starling:()=>!!starling,typeOf,travel,go:goWorld,get drop(){return WORLDS.moon.drop;},get grav(){return W.grav||GRAV;},GRAV_HOME,GRAV_MOON,get busy(){return busy;},get held(){return HELD;},get ticks(){return TICKS;},get nearItem(){return near;},setGravityMode,gravAt,ROCK_SPOTS,inField,CUR,lxOpen,lxClose,LEG,startExam,arenaGo,get ARX(){return ARX;},arenaOn,fitAct,chargeMs,startMission,pickQs,qWeight,FC,fcLoad,fcFuse,makeNova,needDone,NEED_PLACE,orbitMastery,QOWNER,makeSaveCode,readSaveCode,cleanSave,examBusy,get saveState(){return {saveOff,saveFailN,loadNote};},get MUS(){return MUS;},bossOpen,orbitProgress,orbitOpen,BOSS3D,rollHatchProbe:(e,sc)=>rollHatch(e,sc).c.rar,get petFollower(){return petFollower;},BENCH,BDEF,ZONES,benchCtrl,benchTest,
  // test helper: reach the current goal through the bench's own controls (a search over dial settings), then press TEST
  benchSolve(id){const B=BENCH[id];if(!B||B.goal>=B.D.goals.length)return null;const D=B.D,G=D.goals[B.goal],press=i=>benchCtrl(B,i);
   if(D.solve&&D.solve(B,press))return benchTest(B);const idx=D.ctrls.map((c,i)=>c.v?i:-1).filter(i=>i>=0);let found=null;
   const rec=(k,cand)=>{if(found)return;if(k===idx.length){if(G.ok(cand,B))found=cand.slice();return;}const i=idx[k];for(let v=0;v<D.ctrls[i].v.length;v++){cand[i]=v;rec(k+1,cand);}};rec(0,B.st.slice());
-  if(!found)return 'unsolvable';for(const i of idx){let n=0;while(B.st[i]!==found[i]&&n++<20)press(i);}return benchTest(B);},get lx(){return LX&&{id:LX.id,view:LX.view,i:LX.i,q:LX.q&&{i:LX.q.i,n:LX.q.qs.length,pick:LX.q.pick,ids:LX.q.qs.map(q=>q.id)},done:LX.done};},POSTS};
+  if(!found)return 'unsolvable';for(const i of idx){let n=0;while(B.st[i]!==found[i]&&n++<20)press(i);}return benchTest(B);},get lx(){return LX&&{id:LX.id,view:LX.view,i:LX.i,q:LX.q&&{i:LX.q.i,n:LX.q.qs.length,pick:LX.q.pick,ids:LX.q.qs.map(q=>q.id)},done:LX.done};},get mission(){return LX&&LX.m;},POSTS};
 })();
 </script>
 </body>
