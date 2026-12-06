@@ -6,7 +6,7 @@
 // Note: several suites save screenshots into prototype/world/screenshots/, so git will show those files as changed.
 const { spawnSync } = require('child_process'), path = require('path');
 const TOOLS = __dirname;
-const ALL = ['best', 'nav', 'solar-static', 'zones', 'benches', 'bosses', 'missions', 'settings', 'arena', 'outfits', 'pets', 'curriculum', 'iphone', 'lessons', 'proto'];
+const ALL = ['best', 'nav', 'solar-static', 'zones', 'benches', 'bosses', 'missions', 'settings', 'repairs', 'arena', 'outfits', 'pets', 'curriculum', 'iphone', 'lessons', 'proto'];
 const want = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 const run = (file, args = []) => { const r = spawnSync(process.execPath, [path.join(TOOLS, file), ...args], { cwd: TOOLS, encoding: 'utf8', maxBuffer: 1 << 28 });
   const out = ((r.stdout || '') + (r.stderr || '')).trim().split(/\r?\n/); return { code: r.status, out }; };

@@ -6,6 +6,8 @@ Read on 2026-12-05 by Claude Code (cloud session) from "Rebuilt Work Conversatio
 
 **Compared against:** branch `claude/world-prototype` at `816e230` (the newest branch in this repo on 2026-12-05). This file and the log pointer are the only changes.
 
+**Update, Dec 6, 2026:** item 1 is built on `claude/squish-cosmos-dec6` as five repairs rebuilt from these findings (the original list was not recovered); see the Dec 6 entry in `GPT-CLAUDE-LOG.md`. Item 2 is still held for Jason.
+
 ## Planned but not in the code
 
 | # | Item (GPT source) | What the code shows | Left to do |
