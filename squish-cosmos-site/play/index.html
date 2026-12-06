@@ -1578,6 +1578,7 @@ function closeOv(){const o=$('#overlay'),app=document.querySelector('.app'),wasO
  HX=null;stopCharge();if(LP){clearTimeout(LP.timer);LP.tok++;LP=null;stopSpeech();}LQ=null;}
 document.addEventListener('keydown',e=>{const o=$('#overlay');if(o.hidden)return;
  if(e.key==='Tab'){const items=modalStops(),first=items[0]||o.firstElementChild,last=items[items.length-1]||first;if(!o.contains(document.activeElement)||(e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last)||!items.length){e.preventDefault();(e.shiftKey?last:first).focus();}}
+ if(e.key==='Escape'&&typingKey(e)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&o.contains(e.target)){e.preventDefault();e.target.blur();return;}  /* Dec 6: Escape in a code/name/PIN box only leaves the box; a second Escape closes */
  if(e.key==='Escape'){const cancel=o.querySelector('[data-act="pickerback"],[data-act="lpclose"],[data-act="cquit"],[data-act="close"]');if(cancel){e.preventDefault();cancel.click();}}
 },true);
 document.addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('[data-act=next],[data-act=exnext]'))e.preventDefault();},true);

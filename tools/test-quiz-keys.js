@@ -1,5 +1,5 @@
 // Dec 6, 2026: the 2D game's keyboard shortcuts leave Ctrl/Cmd/Alt combinations and typing in a text box alone.
-// Quiz: A-D answer and Enter/Space move on only as plain keys. Runs in jsdom (no browser needed; checks keys, not looks).
+// Quiz: A-D answer and Enter/Space move on only as plain keys; Escape in a dialog's text box only leaves the box. Runs in jsdom (no browser needed; checks keys, not looks).
 //   node tools/test-quiz-keys.js            (needs jsdom: npm install jsdom, or JSDOM_PATH=...)
 // The first part is a small jsdom harness for squish-cosmos-site/play/index.html.
 const JSDOM_LIB = (() => { for (const t of [process.env.JSDOM_PATH, 'jsdom', '/tmp/sctools/node_modules/jsdom'].filter(Boolean)) { try { return require(t); } catch (e) {} } throw new Error('jsdom is not installed (npm install jsdom)'); })();
@@ -50,6 +50,11 @@ const FILE=process.argv[2]||path.resolve(__dirname,'../squish-cosmos-site/play/i
  key('a');res.push(['plain A still answers',R().answered===true]);
  await new Promise(r=>setTimeout(r,50));const i0=R().i;key('Enter',{ctrlKey:true});res.push(['Ctrl+Enter after answering does not move on',R().i===i0&&R().answered]);
  key('Enter');await new Promise(r=>setTimeout(r,100));res.push(['plain Enter moves to the next question',R().i===i0+1]);
+ // a box inside a dialog: Escape leaves the box first; a second Escape closes the dialog as before
+ const ov=w.document.querySelector('#overlay');ov.innerHTML='<textarea class="t" id="kt-box"></textarea><button data-act="close">Close</button>';ov.hidden=false;
+ const box=w.document.querySelector('#kt-box');box.focus();box.value='SQC2:half';key('Escape',{},box);
+ res.push(['Escape in a dialog text box only leaves the box (dialog and text stay)',!ov.hidden&&w.document.activeElement!==box&&box.value==='SQC2:half']);
+ key('Escape');res.push(['a second Escape still closes the dialog',ov.hidden===true]);
  res.push(['no page errors',g.errors.length===0]);
  for(const [n,ok] of res)console.log((ok?'PASS ':'FAIL ')+n);if(g.errors.length)console.log(g.errors.slice(0,3));
  w.close();process.exit(res.every(r=>r[1])?0:1);})();
