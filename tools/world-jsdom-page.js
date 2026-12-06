@@ -11,14 +11,16 @@ const STUB = path.join(__dirname, 'fixtures', 'three-stub.js');
 const HOST = 'http://sqc.test';
 class Loader extends ResourceLoader { fetch(url, opts) { if (/three\.min\.js$/.test(url)) return Promise.resolve(fs.readFileSync(STUB));
   if (url.startsWith(HOST)) { const f = decodeURIComponent(url.slice(HOST.length).replace(/[?#].*$/, '')); return fs.existsSync(f) ? Promise.resolve(fs.readFileSync(f)) : Promise.reject(new Error('missing ' + f)); }
+  if (/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) return super.fetch(url, opts);  /* a suite's own local test server */
   return Promise.reject(new Error('blocked ' + url)); } }
 const KEYNAMES = { Space: ' ', Enter: 'Enter', Escape: 'Escape', Tab: 'Tab', ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight' };
 function stubWindow(w) {
   w.matchMedia = (q) => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
-  w.HTMLCanvasElement.prototype.getContext = function () { const self = this; return new Proxy({}, { get: (t, k) => k === 'measureText' ? () => ({ width: 10 }) : (k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern') ? () => ({ addColorStop() {} }) : k === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : k === 'canvas' ? self : (typeof k === 'string' ? (t[k] !== undefined ? t[k] : () => {}) : undefined), set: (t, k, v) => { t[k] = v; return true; } }); };
+  w.HTMLCanvasElement.prototype.getContext = function () { const self = this; return new Proxy({}, { get: (t, k) => k === 'measureText' ? () => ({ width: 10 }) : (k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern') ? () => ({ addColorStop() {} }) : (k === 'getImageData' || k === 'createImageData') ? (a, b, c, d) => { const W = Math.max(1, (k === 'createImageData' ? a : c) | 0), H = Math.max(1, (k === 'createImageData' ? b : d) | 0); return { width: W, height: H, data: new Uint8ClampedArray(W * H * 4) }; } : k === 'canvas' ? self : (typeof k === 'string' ? (t[k] !== undefined ? t[k] : () => {}) : undefined), set: (t, k, v) => { t[k] = v; return true; } }); };
   w.HTMLCanvasElement.prototype.toDataURL = () => 'data:,';
   w.speechSynthesis = { speak() {}, cancel() {}, getVoices: () => [], pause() {}, resume() {}, addEventListener() {} };
   w.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  if (!('innerText' in w.HTMLElement.prototype)) Object.defineProperty(w.HTMLElement.prototype, 'innerText', { configurable: true, get() { return this.textContent; }, set(v) { this.textContent = v; } });
   w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = function () {}; w.Element.prototype.setPointerCapture = function () {};
   w.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} }; w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 }
@@ -28,13 +30,15 @@ function newPage() {
     on(ev, fn) { if (ev === 'pageerror') errHandlers.push(fn); },
     addInitScript(fn, arg) { inits.push([fn, arg]); },
     async goto(u, keepStore) {
-      if (dom) { if (keepStore) store = page._snapshot(); try { dom.window.close(); } catch (e) {} }
-      url = u; const file = u.replace(/^file:\/\//, '').replace(/#.*$/, ''); const html = fs.readFileSync(file, 'utf8');
-      const vc = new VirtualConsole(); vc.on('jsdomError', (e) => { const m = String(e && e.message || e); if (/Not implemented: navigation/.test(m)) return; errHandlers.forEach((f) => f({ message: m })); });
+      if (dom) { store = page._snapshot(); try { dom.window.close(); } catch (e) {} dom = null; }  /* like a browser tab: storage stays with the page */
+      if (u === 'about:blank') return;
+      url = u; const local = /^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(u);
+      const html = local ? await (await fetch(u.replace(/#.*$/, ''))).text() : fs.readFileSync(u.replace(/^file:\/\//, '').replace(/#.*$/, ''), 'utf8');
+      const vc = new VirtualConsole(); vc.on('jsdomError', (e) => { const m = String(e && e.message || e); if (/Not implemented: navigation/.test(m)) { const here = dom && dom.window.location.href; if (here) setTimeout(() => page.goto(local ? here : 'file://' + here.slice(HOST.length)), 0); return; }  /* a reload (e.g. after a restore) reopens the page with its storage */ errHandlers.forEach((f) => f({ message: m })); });
       const preset = store;
-      dom = new JSDOM(html, { url: HOST + u.replace(/^file:\/\//, ''), runScripts: 'dangerously', resources: new Loader(), pretendToBeVisual: true, virtualConsole: vc,
+      dom = new JSDOM(html, { url: local ? u : HOST + u.replace(/^file:\/\//, ''), runScripts: 'dangerously', resources: new Loader(), pretendToBeVisual: true, virtualConsole: vc,
         beforeParse(win) { stubWindow(win); for (const [k, v] of Object.entries(preset)) win.localStorage.setItem(k, v); for (const [fn, arg] of inits) win.eval('(' + fn.toString() + ')')(arg); } });
-      w = dom.window; w.location.reload = () => {}; store = {};
+      w = dom.window; store = {};
       const t0 = Date.now(); while (!w.__w && Date.now() - t0 < 15000) await new Promise((r) => setTimeout(r, 50));
     },
     _snapshot() { const o = {}; try { const ls = dom.window.localStorage; for (let i = 0; i < ls.length; i++) { const k = ls.key(i); o[k] = ls.getItem(k); } } catch (e) {} return o; },

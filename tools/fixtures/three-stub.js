@@ -36,7 +36,7 @@
   updateMatrixWorld(){}updateMatrix(){}lookAt(){}clone(){const c=wrap(new this.constructor(this.geometry,this.material));return c;}
   getWorldPosition(v){return (v||wrap(new Vec())).copy(this.position);}}
  const O=(flag)=>class extends Obj{constructor(a,b,c){super(a,b);if(flag)this[flag]=true;if(flag==='isInstancedMesh')this.count=c||0;}};
- class Mat{constructor(p){Object.assign(this,{transparent:false,map:null,color:wrap(new Color()),emissive:wrap(new Color()),opacity:1,side:0},p||{});if(p&&p.color&&!(p.color instanceof Color))this.color=wrap(new Color());}clone(){return wrap(new this.constructor(this));}dispose(){}setValues(p){Object.assign(this,p);}}
+ class Mat{constructor(p){Object.assign(this,{transparent:false,map:null,color:wrap(new Color()),emissive:wrap(new Color()),opacity:1,side:0},p||{});for(const k of ['color','emissive','specular'])if(p&&p[k]!=null&&!(p[k] instanceof Color))this[k]=wrap(new Color());}clone(){return wrap(new this.constructor(this));}dispose(){}setValues(p){Object.assign(this,p);}}
  const T=mk('THREE');
  const real={Vector2:Vec,Vector3:Vec,Vector4:Vec,Euler:Vec,Quaternion:Vec,Color,Object3D:O(),Group:O('isGroup'),Scene:O('isScene'),Mesh:O('isMesh'),InstancedMesh:O('isInstancedMesh'),SkinnedMesh:O('isMesh'),
   Points:O('isPoints'),Line:O('isLine'),LineSegments:O('isLine'),LineLoop:O('isLine'),Sprite:O('isSprite'),Bone:O(),LOD:O(),
