@@ -49,7 +49,7 @@ Line numbers are in `squish-cosmos-site/play/index.html` at main 97b9fc7.
 | Music | `MUSIC_TRACKS` (2657) | Done: the 4 original tracks in ⚙. |
 | Graduation | `gradOpen` (3123) | Done: diploma after all 8 bosses (no player name). |
 | Family art | `humanSVG` (1242) | Not yet. Not to be changed without approval. |
-| Saves | `save` (1093), `commit` (1113), `importLegacy` (1157), `decodeSave` (2458): `sqc2.*` with Web Locks, plus legacy `squishCosmos.*` | **Never read or written by the world.** See section 5. |
+| Saves | `save` (1093), `commit` (1113), `importLegacy` (1157), `decodeSave` (2458): `sqc2.*` with Web Locks, plus legacy `squishCosmos.*` | **Never written by the world.** Read only when a player asks to bring their 2D progress over (Dec 11, `from2d.js`). See section 6. |
 | Offline | `sw.js` (cache `squish-cosmos-v7…`) | Done: `prototype/world/sw.js`. |
 
 ## 3. Missing or unavailable research assets (logged, not invented)
@@ -110,8 +110,17 @@ No lesson text is touched.
 **Loading:** only ids that exist in the generated curriculum, and only known values, are kept. Saves from before WORLDv5 load with empty lesson progress.
 
 **The original game's saves:**
-- The world never reads or writes `sqc2.*` or `squishCosmos.*`. The test checks that `sqcw1.proto` is the only key.
-- Merging world progress with the game's saves needs its own tested, non-destructive plan, with a backup and rollback first. That is checkpoint E work, and it is not started.
+- The world never writes or removes `sqc2.*` or `squishCosmos.*` keys. The tests check that `sqcw1.proto` (plus its `.bak` and `.damaged` copies) are the only keys it writes.
+
+**Bringing 2D progress into the world (checkpoint E, Dec 11, 2026).** Jason chose the 3D world as the main game, with players' progress copied over. `prototype/world/from2d.js` does it, from ⚙ Settings, "Bring your progress from the 2D game":
+- **Same browser:** a button for each player in `sqc2.reg` (deleted players skipped). A player with a PIN is asked for it first; the check is the 2D game's own `pinHash`; five wrong PINs wait a minute.
+- **Another browser or the Home Screen app:** paste the 2D game's Save Code into the Save Code box, or choose its backup file. Both are the 2D game's `encodeSaveFile` text (no `SQW1:` prefix).
+- **Non-destructive:** the 2D saves are only read. The copy goes through the world's own `cleanSave` (unknown values dropped, and the summary says so), then `restoreSave`, which keeps the old world save in `sqcw1.proto.bak` for "Undo the last restore". The save records the date in `from2d`.
+- **What comes over:** stardust, pets (shiny, age, XP, Nova, needs, outfits), creature counts, eggs, bosses beaten, Luminary cards, diploma date, question boxes, elements, outfits owned, stats, lessons (`new` becomes not started), transfer checks (right/wrong counts become right or not), the last 30 attempts, Daily Star date, backup date, sound/vibration/arena settings and the music track.
+- **What stays behind:** player name, PIN, family crew names and the three crew creatures, pet names, station modules, squad, map spot, style. The world has no place for them yet, and family names never enter the world.
+- **It replaces, it doesn't merge.** A player who already has world progress gets the 2D progress instead, with the world save kept for Undo. Merging two saves is not built.
+- Tests: `node tools/test-world-from2d.js` (32 checks; also `--jsdom`).
+- **Port note:** Jason's PC copy (WORLDv19, split into parts, with player profiles) is newer than this branch. When it reaches GitHub, `from2d.js` moves over as is; the Settings section and the `cleanSave` line need placing in the split files, and with player profiles the copy should go into the chosen world player.
 
 ## 7. Tests (actually run)
 

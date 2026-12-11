@@ -174,6 +174,7 @@ body.touch #benchCard{top:calc(96px + var(--sat))}
 <script src="curriculum.js"></script>
 <script src="speech.js"></script>
 <script src="legacy.js"></script>
+<script src="from2d.js"></script>
 <script src="benches.js"></script>
 <script src="arena.js"></script>
 <script>
@@ -190,7 +191,7 @@ const angDiff=(a,b)=>{let d=(b-a)%TAU;if(d>PI)d-=TAU;if(d<-PI)d+=TAU;return d;};
 const ease=(t)=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const TOUCH=matchMedia('(pointer: coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
 // BEST1: the last few page errors are kept for the device report (Settings); nothing is sent anywhere
-const BUILD='WORLDv12 BEST4 + Dec 6 repairs',ERRS=[];let ctxLost=false,ctxLosses=0;
+const BUILD='WORLDv12 BEST4 + Dec 6 repairs + FROM2D',ERRS=[];let ctxLost=false,ctxLosses=0;
 addEventListener('error',e=>{ERRS.push(String(e.message||e.type).slice(0,160)+(e.lineno?' @'+e.lineno:''));if(ERRS.length>5)ERRS.shift();});
 addEventListener('unhandledrejection',e=>{ERRS.push('promise: '+String(e.reason&&e.reason.message||e.reason).slice(0,160));if(ERRS.length>5)ERRS.shift();});
 if(TOUCH)document.body.classList.add('touch');
@@ -233,7 +234,9 @@ function cleanSave(r){const SAVE=freshSave();cleanErr=null;if(!r||typeof r!=='ob
  if(r.stats&&typeof r.stats==='object')for(const k of ['rounds','answered','correct','bestStreak','fusions','tasks'])if(int(r.stats[k],0,1e7))SAVE.stats[k]=r.stats[k];
  if(Array.isArray(r.beaten))SAVE.beaten=[...new Set(r.beaten.filter(o=>int(o,1,8)))].sort();const LMS=new Set((L0.lums||[]).map(l=>l.id));if(Array.isArray(r.lum))SAVE.lum=[...new Set(r.lum.filter(id=>LMS.has(id)))];if(int(r.grad,1,4e12)&&SAVE.beaten.length===8)SAVE.grad=r.grad;
  /* BEST4: Daily Star date, backup times, tips seen, vibration off */
- if(typeof r.lastDaily==='string'&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(r.lastDaily))SAVE.lastDaily=r.lastDaily;if(int(r.bk,1,4e12))SAVE.bk=r.bk;if(int(r.bkNag,1,4e12))SAVE.bkNag=r.bkNag;if(r.a2hsTip)SAVE.a2hsTip=1;if(r.hapOff)SAVE.hapOff=1;if(r.chatTip)SAVE.chatTip=1;}catch(e){cleanErr=e;}return SAVE;}   /* a value that breaks the rules mid-way keeps what was read so far (as before) and sets cleanErr */
+ if(typeof r.lastDaily==='string'&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(r.lastDaily))SAVE.lastDaily=r.lastDaily;if(int(r.bk,1,4e12))SAVE.bk=r.bk;if(int(r.bkNag,1,4e12))SAVE.bkNag=r.bkNag;if(r.a2hsTip)SAVE.a2hsTip=1;if(r.hapOff)SAVE.hapOff=1;if(r.chatTip)SAVE.chatTip=1;
+ /* FROM2D (Dec 11): the date a 2D game player's progress was brought into the world */
+ if(int(r.from2d,1,4e12))SAVE.from2d=r.from2d;}catch(e){cleanErr=e;}return SAVE;}   /* a value that breaks the rules mid-way keeps what was read so far (as before) and sets cleanErr */
 /* REPAIR1: a stored save that can't be read or cleaned is never overwritten: its text is first copied to sqcw1.proto.damaged.
    If even that copy can't be written, saving stays off for this visit so the stored save is left exactly as it was. */
 const DMG=SKEY+'.damaged';let saveOff=false,saveFailN=0,saveWarned=false,loadNote='';
@@ -1848,6 +1851,9 @@ function lxFinish(){const Q=LX.q;if(!Q||Q.finished)return;Q.finished=true;if(SAV
  const good=Q.res.filter(Boolean).length,pass=Q.mode==='test'?good===Q.qs.length:good>=Math.min(2,Q.qs.length);
  const dust=learnAward(LX.id,Q.mode,pass),lumNew=pass&&lumUnlock(LES[LX.id].lum)?LES[LX.id].lum:null;SAVE.att.push(Q.aid);SAVE.att=SAVE.att.slice(-30);SAVE.dust+=dust;$('#dust').textContent=SAVE.dust;persist();if(pass)SFX.crystal();
  LX.done={mode:Q.mode,pass,good,n:Q.qs.length,dust,lumNew,miss:Q.qs.filter((q,k)=>!Q.res[k]).map(q=>({q:q.q,ex:q.ex,n:(q.teaches||[])[0]}))};LX.view='done';lxRender();}
+/* FROM2D: a chosen 2D backup file is read as text and checked like a pasted code */
+$('#lx').addEventListener('change',e=>{if(!LX||e.target.id!=='f2dFile')return;const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>3e6){from2dShow({err:'That file is too large to be a Squish Cosmos backup.'});lxRender();return;}
+ f.text().then(t=>{const r=readSaveCode(t);LX.set=Object.assign(LX.set||{},{paste:'',f2dPin:null,err:r.err||null,sum:r.sum||null,obj:r.clean||null,left:!!r.left,f2dLeft:r.from2d||null});lxRender();},()=>{from2dShow({err:'That file could not be read.'});lxRender();});});
 $('#lx').addEventListener('click',e=>{if(!LX)return;const ab=e.target.closest('.lessonart [data-act]');if(ab&&ART&&!ab.disabled){const a=ab.dataset.act;
   if(ART.LABK.includes(a)){ART.labAct(a,ab.dataset);return;}if(['psetv','ppred','plaunch','preset'].includes(a)){ART.lpProbeAct(a,ab.dataset);return;}}
  const b=e.target.closest('[data-lx]');if(!b||b.disabled)return;const a=b.dataset.lx,L=LES[LX.id];
@@ -1878,7 +1884,9 @@ $('#lx').addEventListener('click',e=>{if(!LX)return;const ab=e.target.closest('.
  else if(a==='devreport'){LX.set=Object.assign(LX.set||{},{rep:deviceReport()});}
  else if(a==='copyrep'){const c=(LX.set||{}).rep;if(c&&navigator.clipboard)navigator.clipboard.writeText(c).then(()=>toast('Report copied. Paste it into a message.',4000),()=>toast('Select the report and copy it by hand.',4000));return;}
  else if(a==='copycode'){const c=(LX.set||{}).code;if(c&&navigator.clipboard)navigator.clipboard.writeText(c).then(()=>{SAVE.bk=Date.now();persist();toast('Save Code copied. Paste it somewhere safe.',4000);if(LX&&LX.view==='settings')lxRender();},()=>toast('Select the code and copy it by hand.',4000));return;}
- else if(a==='chkcode'){const t=$('#pasteCode').value,r=readSaveCode(t);LX.set=Object.assign(LX.set||{},{paste:t,err:r.err||null,sum:r.sum||null,obj:r.clean||null,left:!!r.left});}
+ else if(a==='chkcode'){const t=$('#pasteCode').value,r=readSaveCode(t);LX.set=Object.assign(LX.set||{},{paste:t,err:r.err||null,sum:r.sum||null,obj:r.clean||null,left:!!r.left,f2dLeft:r.from2d||null,f2dPin:null});}
+ else if(a==='f2d'){from2dShow(from2dPick(b.dataset.id));}
+ else if(a==='f2dpin'){from2dShow(from2dPick(b.dataset.id,($('#f2dPin')||{}).value||''));}
  else if(a==='restore'){const o=(LX.set||{}).obj;if(o)restoreSave(o);return;}
  else if(a==='undorestore'){undoRestore();return;}
  else if(a==='book'){LX.view='book';LX.sel=null;}
@@ -1968,13 +1976,34 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)musicStop()
 // Save Codes: the whole world save as text, to move between browsers (Safari and the Home Screen app keep separate storage)
 const SC_PREFIX='SQW1:';
 function makeSaveCode(){const j=JSON.stringify(SAVE);return SC_PREFIX+btoa(unescape(encodeURIComponent(j)));}
-function readSaveCode(t){t=String(t||'').replace(/\s+/g,'');if(!t.startsWith(SC_PREFIX))return {err:'That is not a Squish Cosmos world Save Code (it should start with SQW1:).'};if(t.length>3e6)return {err:'That code is too long.'};
+function readSaveCode(t){t=String(t||'').replace(/\s+/g,'');if(!t.startsWith(SC_PREFIX)){const s2=window.SQC_FROM2D&&SQC_FROM2D.decodeCode(t,atob);if(s2)return from2dCheck(s2);return {err:'That is not a Squish Cosmos world Save Code (it should start with SQW1:).'};}if(t.length>3e6)return {err:'That code is too long.'};
  let o;try{o=JSON.parse(decodeURIComponent(escape(atob(t.slice(SC_PREFIX.length)))));}catch(e){return {err:'That code is damaged or incomplete. Copy the whole code and try again.'};}
  if(!o||typeof o!=='object'||Array.isArray(o)||!('dust' in o))return {err:'That code does not hold a world save.'};
  /* REPAIR2 (Dec 6): a code is cleaned by the same rules as a stored save before anything is shown or restored; the summary counts only what will really be kept */
  const c=cleanSave(o);if(cleanErr)return {err:'That code holds values this game can\'t use, so it can\'t be restored. Nothing was changed.'};
  const n=(v)=>Array.isArray(v)?v.length:v&&typeof v==='object'?Object.keys(v).length:0,left=n(o.pets)>c.pets.length||n(o.learn)>n(c.learn)||n(o.beaten)>c.beaten.length||n(o.cr)>n(c.cr);
  return {o,clean:c,left,sum:`${c.dust} ✦, ${c.pets.length} pets, ${n(c.learn)} lessons started, ${c.beaten.length} bosses beaten`};}
+/* FROM2D (Dec 11, 2026; the 3D world becomes the main game): a player's progress from the 2D game, checked by the same cleaning
+   rules before anything is shown or restored. The 2D game's sqc2.* saves are only read, never written (from2d.js). */
+function from2dCheck(state){const F=window.SQC_FROM2D;if(!F)return {err:'The copy-over tool did not load. Reload the page and try again.'};
+ const w=F.toWorld(state,Date.now());if(!w)return {err:'That save has no 2D game progress in it.'};const c=cleanSave(w);if(cleanErr)return {err:'That 2D save holds values this world can\'t use, so it can\'t be brought over. Nothing was changed.'};
+ const n=(v)=>Array.isArray(v)?v.length:v&&typeof v==='object'?Object.keys(v).length:0,left=n(w.pets)>c.pets.length||n(w.learn)>n(c.learn)||n(w.cr)>n(c.cr);
+ return {o:w,clean:c,left,from2d:F.leftBehind(state),sum:`${c.dust} ✦, ${c.pets.length} pets, ${n(c.learn)} lessons started, ${c.beaten.length} bosses beaten (from the 2D game)`};}
+function from2dPlayers(){try{return window.SQC_FROM2D?SQC_FROM2D.listPlayers(localStorage):[];}catch(e){return [];}}
+const F2D_TRIES={n:0,until:0};
+function from2dPanel(S2){const ps=from2dPlayers();let h=`<h3>Bring your progress from the 2D game</h3>`;
+ if(SAVE.from2d)h+=`<p class="model">2D game progress was brought into this world on ${esc(new Date(SAVE.from2d).toLocaleDateString())}.</p>`;
+ h+=`<p class="model">The 3D world is becoming the main Squish Cosmos game. Your pets, stardust, lessons, bosses and cards from the 2D game can come with you. The 2D game keeps its own copy, untouched.</p>`;
+ if(ps.length)h+=`<div class="lxbtns">${ps.map(p=>`<button class="act alt" data-lx="f2d" data-id="${esc(p.id)}">Bring over ${esc(p.name)}${p.hasPin?' 🔒':''}</button>`).join('')}</div>`;
+ else h+=`<p class="model">There is no 2D game progress in this browser. In the 2D game, open Settings and download a backup or copy a Save Code, then paste it in the Save Code box below or choose the backup file here.</p>`;
+ if(S2.f2dPin){const p=ps.find(x=>x.id===S2.f2dPin);if(p)h+=`<p>Type ${esc(p.name)}'s 4-number PIN from the 2D game:</p><input id="f2dPin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN"><div class="lxbtns"><button class="act" data-lx="f2dpin" data-id="${esc(p.id)}">Check the PIN</button></div>`;}
+ h+=`<div class="lxbtns"><label class="act alt">Choose a 2D backup file<input type="file" id="f2dFile" accept=".txt,text/plain" hidden></label></div>`;
+ return h;}
+function from2dPick(id,pin){const p=from2dPlayers().find(x=>x.id===id);if(!p)return {err:'That player is no longer saved in this browser.'};
+ if(p.hasPin){const now=Date.now();if(now<F2D_TRIES.until)return {err:'Too many wrong PINs. Wait a minute and try again.',pin:id};if(pin==null)return {pin:id};
+  if(!SQC_FROM2D.pinOk(p,pin)){if(++F2D_TRIES.n>=5){F2D_TRIES.n=0;F2D_TRIES.until=now+60000;}return {err:'That PIN doesn\'t match.',pin:id};}F2D_TRIES.n=0;}
+ return from2dCheck(p.state);}
+function from2dShow(r){LX.set=Object.assign(LX.set||{},{f2dPin:r.pin||null,err:r.err||null,sum:r.sum||null,obj:r.clean||null,left:!!r.left,f2dLeft:r.from2d||null});}
 const BAK=SKEY+'.bak';
 function restoreSave(o){try{const cur=localStorage.getItem(SKEY);if(cur)localStorage.setItem(BAK,cur);localStorage.setItem(SKEY,JSON.stringify(o));}catch(e){toast('This browser would not save. Nothing was changed.',5000);return false;}setTimeout(()=>location.reload(),150);return true;}
 function undoRestore(){try{const b=localStorage.getItem(BAK);if(!b)return false;const cur=localStorage.getItem(SKEY);localStorage.setItem(SKEY,b);if(cur)localStorage.setItem(BAK,cur);}catch(e){return false;}setTimeout(()=>location.reload(),150);return true;}
@@ -1982,10 +2011,11 @@ function settingsPanel(){const S2=LX.set||{};let bak=false;try{bak=!!localStorag
  return `<h2 id="lxT">⚙ Settings</h2><h3>Music</h3><p class="model">Public-domain classics from the original game, played by your device.${SAVE.sound?'':' Sound is off (🔇): turn it on to hear music.'}</p>
  <div class="lxbtns">${[['','Off']].concat(Object.entries(LEG.music||{}).map(([k,t])=>[k,`${t.name} · ${t.by}`])).map(([k,n])=>`<button class="act ${(SAVE.music||'')===k?'':'alt'}" data-lx="music" data-k="${k}" aria-pressed="${(SAVE.music||'')===k}">${esc(n)}</button>`).join('')}</div>
  <h3>Vibration</h3><p class="model">A light tap when you squish a pet, solve a goal or hatch an egg (Android phones; on iPhone, iOS 18 or newer gives one light tap).</p><div class="lxbtns"><button class="act ${SAVE.hapOff?'alt':''}" data-lx="hap" aria-pressed="${!SAVE.hapOff}">📳 Vibration: ${SAVE.hapOff?'off':'on'}</button></div>
+ ${from2dPanel(S2)}
  <h3>Save Code</h3>${saveOff||saveFailN?`<p class="no">⚠ Saving isn't working in this browser right now${loadNote==='damaged-kept'?' (your earlier save is being kept exactly as it was)':''}. Make a Save Code below to keep a copy of your progress.</p>`:''}${loadNote==='damaged'?'<p class="model">Your earlier world save couldn\'t be read, so an untouched copy of it was kept on this device.</p>':''}<p class="model"><b>Last backup:</b> ${SAVE.bk?bkAgo(SAVE.bk):'never'}. Your world progress lives in this browser. Make a Save Code to keep a copy or to move it to another browser (on iPhone, Safari and the Home Screen app keep separate progress).</p>
  <div class="lxbtns"><button class="act" data-lx="mkcode">Make a Save Code</button></div>${S2.code?`<textarea class="code" readonly aria-label="Your Save Code">${esc(S2.code)}</textarea><div class="lxbtns"><button class="act" data-lx="copycode">Copy</button></div>`:''}
  <p class="model">To restore, paste a Save Code here:</p><textarea class="code" id="pasteCode" aria-label="Paste a Save Code">${esc(S2.paste||'')}</textarea><div class="lxbtns"><button class="act alt" data-lx="chkcode">Check the code</button></div>
- ${S2.err?`<p class="no">${esc(S2.err)}</p>`:''}${S2.sum?`<p>This code holds: <b>${esc(S2.sum)}</b>.${S2.left?' A few parts this game doesn\'t recognise will be left out.':''} Restoring replaces the progress in this browser; your current progress is kept as a backup.</p><div class="lxbtns"><button class="act" data-lx="restore">Yes, restore it</button></div>`:''}
+ ${S2.err?`<p class="no">${esc(S2.err)}</p>`:''}${S2.sum?`<p>This code holds: <b>${esc(S2.sum)}</b>.${S2.left?' A few parts this game doesn\'t recognise will be left out.':''}${S2.f2dLeft?' Staying behind in the 2D game: '+esc(S2.f2dLeft.join(', '))+'.':''} Restoring replaces the progress in this browser; your current progress is kept as a backup.</p><div class="lxbtns"><button class="act" data-lx="restore">Yes, restore it</button></div>`:''}
  ${bak?'<div class="lxbtns"><button class="act alt" data-lx="undorestore">Undo the last restore</button></div>':''}
  <h3>Play full screen on iPhone</h3><p class="model">In Safari tap Share (the square with the arrow), then <b>Add to Home Screen</b>. Open Squish World from its icon: no address bar, and it works offline. The Home Screen app keeps its own progress, so make a Save Code here first and restore it there.${isStandalone()?' <b>You are playing the Home Screen app now.</b>':''}</p>
  <h3>Having a problem?</h3><p class="model">Make a device report and send it to the person helping you. It lists this device, how smoothly the game runs and any errors. It has no name and none of your answers.</p>
@@ -2404,7 +2434,7 @@ function chatStep(dt){const el=$('#chat');
  const x=clamp((chatV.x+1)/2*innerWidth,130,innerWidth-130),y=clamp((1-chatV.y)/2*innerHeight,150,innerHeight-40);el.style.left=x+'px';el.style.top=y+'px';el.classList.add('on');}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!TEST)dailyCheck();});
 if(!TEST){critSpawn();dailyCheck();setTimeout(bkNudge,9000);setTimeout(a2hsTip,25000);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}}
-if(TEST)window.__w={critSpawn,critNear,get crit(){return WORLDS.outdoor.crit;},cap,CHAT,chatStart,chatTap,dailyCheck,bestEgg,today,bkNudge,a2hsTip,buzz,isIOS,SFX,BDEF,benchNear,benchTest,get guidePin(){return GUIDE_PIN;},persist,get ride(){return RIDE;},rideToggle,squishPet,tapWorld,homeList,get rideY(){return RIDE_Y;},MAXSPD,RIDE_SPD,guideStep,guideWaypoint,get guide(){return GUIDE;},guideNow,qualityStep,deviceReport,camNext,get quality(){return quality;},get draws(){return DRAWS;},get labels(){return LABELS.length;},get ctxLost(){return ctxLost;},renderer,get camera(){return camera;},get hubNext(){return HUBNEXT.o;},ARCH,LUMC,nextOrbit,zoneRefresh,get ART(){return ART;},artLoad,speakParts,P,cam,pets,SAVE,WORLDS,ZONE_NAMES,get zonesBuilt(){return zonesBuilt;},ensureWorld,buildAllZones(){for(const z of ZONE_NAMES)ensureWorld(z);return Object.keys(WORLDS).length;},get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
+if(TEST)window.__w={from2dCheck,from2dPlayers,critSpawn,critNear,get crit(){return WORLDS.outdoor.crit;},cap,CHAT,chatStart,chatTap,dailyCheck,bestEgg,today,bkNudge,a2hsTip,buzz,isIOS,SFX,BDEF,benchNear,benchTest,get guidePin(){return GUIDE_PIN;},persist,get ride(){return RIDE;},rideToggle,squishPet,tapWorld,homeList,get rideY(){return RIDE_Y;},MAXSPD,RIDE_SPD,guideStep,guideWaypoint,get guide(){return GUIDE;},guideNow,qualityStep,deviceReport,camNext,get quality(){return quality;},get draws(){return DRAWS;},get labels(){return LABELS.length;},get ctxLost(){return ctxLost;},renderer,get camera(){return camera;},get hubNext(){return HUBNEXT.o;},ARCH,LUMC,nextOrbit,zoneRefresh,get ART(){return ART;},artLoad,speakParts,P,cam,pets,SAVE,WORLDS,ZONE_NAMES,get zonesBuilt(){return zonesBuilt;},ensureWorld,buildAllZones(){for(const z of ZONE_NAMES)ensureWorld(z);return Object.keys(WORLDS).length;},get world(){return W.name;},get near(){return near&&near.id;},get forge(){return WORLDS.nursery.forge;},
  teleport(x,z,f){P.x=x;P.z=z;P.vx=P.vz=0;P.y=groundAt(W,x,z,99);if(f!=null)P.f=f;cam.yaw=P.f+PI;cam.tx=x;cam.tz=z;pets.forEach((p,i)=>{p.x=x+(i?-1:1);p.z=z+1;p.follow=false;});near=pickNear();},
  setMode,perf(){const i=renderer.info.render;return {fps:+PF.fps.toFixed(1),avgMs:+PF.avg.toFixed(2),calls:i.calls,triangles:i.triangles,ratio:renderer.getPixelRatio(),frames};},
  camDist(){return Math.hypot(camera.position.x-cam.tx,camera.position.y-cam.ty,camera.position.z-cam.tz);},camPos(){return camera.position.toArray();},

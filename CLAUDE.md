@@ -452,6 +452,8 @@ The tests are Playwright scripts. Run them from `tools/`, for example `node test
 
 **Rollback:** `squish-cosmos-v6.2-site.zip` is the first rollback for v7 (same save format; v7-only fields are kept and come back on rolling forward). `squish-cosmos-v6.1-site.zip` stay usable as rollbacks: drag the older `squish-cosmos-site` folder onto Netlify's Deploys page. **Warning:** v6.1 cannot see v6.2's saves (it reads only the old `squishCosmos.*` keys), so after a rollback a player sees their older progress. Nothing is overwritten: going forward to v6.2 again restores the newer progress, and anything played during the rollback is offered as a separate player. Make a Save Code first.
 
+**Decided Dec 11, 2026 (Jason):** the 3D world becomes the main game, with players' progress copied over. The copy-over is built on `claude/squish-cosmos-3d-main` (`prototype/world/from2d.js`, INTEGRATION.md section 6). Making the website's front door open the 3D world waits for the iPhone playtest and Jason's go-ahead to merge.
+
 **Waiting on Jason:**
 1. **Boss cast (B04):** who plays which boss. Fill `BOSS_CAST`. The likeness sheet is in `docs/`.
 2. **Music (M01):** his own music files and which scene each goes in (arena, menus, lessons).
