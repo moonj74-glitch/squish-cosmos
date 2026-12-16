@@ -2692,6 +2692,8 @@ function musicRestart(){musicStop();setTimeout(musicKick,60);}
 function musicDuck(on){MUS.duck=on;if(MUS.master&&AC){try{MUS.master.gain.setTargetAtTime(musVol(),AC.currentTime,.25);}catch(e){}}}
 function chipMusic(){const b=document.getElementById('musChip');if(b){b.classList.toggle('off',!S.set.music);b.setAttribute('aria-pressed',String(!!S.set.music));}}
 document.addEventListener('visibilitychange',()=>{if(!AC)return;try{if(document.hidden)AC.suspend();else AC.resume();}catch(e){}});
+// Fast close/reopen: flush unsaved progress on pagehide (best effort, same rules as a normal save).
+window.addEventListener('pagehide',()=>{try{if(PID&&PASSIVE!==PID&&isDirty(PID,S))save();}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(LP){stopSpeech();clearTimeout(LP.timer);LP.tok++;LP.paused=true;}return;}
  if(PASSIVE!==PID)staleCheck();if(LP&&LP.paused){LP.paused=false;lpPlay();}if(PID&&S.onboarded){dailyCheck();wallet();}});
 window.addEventListener('pageshow',()=>staleCheck());
