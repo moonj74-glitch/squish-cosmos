@@ -9,7 +9,7 @@
 // Usage: node test-v7-devices.js [orbit numbers or lesson ids]   (default: all 55; SHOTS=1 adds Part 3, SHOTS_ONLY=1 runs only Part 3)
 const { chromium, devices } = (()=>{try{return require('playwright')}catch(e){return require('/opt/npm-tools/node_modules/playwright')}})();
 const path = require('path'), fs = require('fs');
-const URL = 'file://' + path.resolve(__dirname, '../squish-cosmos-site/play/index.html') + '#sctest';
+const URL = require('node:url').pathToFileURL(path.resolve(__dirname, '../squish-cosmos-site/play/index.html')).href + '#sctest';
 const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'v7-content.json'), 'utf8'));
 const OUT = path.join(__dirname, 'out') + '/', SHOTS = OUT + 'v7shots/';
 fs.mkdirSync(OUT, { recursive: true });
@@ -27,10 +27,19 @@ const DEVICES = [
   ['Desktop 1280x800', { viewport: { width: 1280, height: 800 } }],
 ];
 async function boot(pg) {
-  await pg.goto(URL); await sleep(500);
-  await pg.fill('#ob-name', 'Device'); await pg.click('[data-act=onboardgo]'); await sleep(300);
+  await pg.goto(URL);
+  const welcome = pg.locator('#ob-name');
+  const newPlayer = pg.locator('#overlay:not([hidden]) [data-act=newp]');
+  await welcome.or(newPlayer).first().waitFor({state: 'visible'});
+  if (!(await welcome.isVisible())) {
+    await newPlayer.click();
+    await welcome.waitFor({state: 'visible'});
+  }
+  await welcome.fill('Device');
+  await pg.locator('#overlay:not([hidden]) [data-act=onboardgo]').click();
+  await pg.waitForFunction(() => __sc.PID && __sc.S.onboarded && __sc.S.name === 'Device');
   await pg.addStyleTag({ content: '#toasts{display:none!important}' });
-  await pg.evaluate(() => { __sc.S.set.voice = false; __sc.S.set.music = false; Object.defineProperty(__sc.G, 'orbs', { get: () => [], set: () => {} }); __sc.save(); });
+  await pg.evaluate(async () => { __sc.S.set.voice = false; __sc.S.set.music = false; Object.defineProperty(__sc.G, 'orbs', { get: () => [], set: () => {} }); __sc.save(); await __sc.flushSaves(); });
 }
 const closeAll = pg => pg.evaluate(() => { const x = document.querySelector('#overlay:not([hidden]) [data-act=lpclose], #overlay:not([hidden]) [data-act=ldone], #overlay:not([hidden]) [data-act=close]'); if (x) x.click(); document.querySelector('[data-tab=learn]').click(); });
 const layout = pg => pg.evaluate(() => {
@@ -103,7 +112,7 @@ const keyIO = pg => {
 };
 
 (async () => {
-  const b = await chromium.launch(); const errs = [];
+  const b = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE}); const errs = [];
   check(`browser: Chromium ${b.version()} with device emulation; WebKit not available in this container (Safari not tested)`, true);
   // ---------- Part 1: device matrix, every lesson ----------   (SHOTS_ONLY=1 skips Parts 1 and 2)
   for (const [name, opt] of process.env.SHOTS_ONLY ? [] : DEVICES) {
@@ -111,6 +120,7 @@ const keyIO = pg => {
     await boot(pg); const io = tapIO(pg);
     const bad = [], small = new Map(), clip = new Set(); let labs = 0; const labBad = [];
     for (const cid of IDS) {
+      console.log("DEVICE", name, cid);
       await closeAll(pg); await sleep(150);
       await pg.click(`[data-act=lesson][data-c="${cid}"]`); await sleep(200);
       const n = await pg.evaluate(() => __sc.LP.L.slides.length);
@@ -189,6 +199,7 @@ const keyIO = pg => {
     fs.rmSync(SHOTS, { recursive: true, force: true }); fs.mkdirSync(SHOTS, { recursive: true });
     const ctx = await b.newContext(DEVICES[0][1]); const pg = await ctx.newPage(); await boot(pg); const io = tapIO(pg); const files = [];
     for (const cid of IDS) {
+      console.log("DEVICE", name, cid);
       await closeAll(pg); await sleep(150); await pg.click(`[data-act=lesson][data-c="${cid}"]`); await sleep(200);
       const n = await pg.evaluate(() => __sc.LP.L.slides.length);
       for (let i = 0; i < n; i++) {
@@ -203,6 +214,7 @@ const keyIO = pg => {
     // contact sheets: 12 screenshots per sheet, named by lesson
     const sh = await b.newPage({ viewport: { width: 1540, height: 1200 } }); let k = 0;   // 4 per row at the phone's own width, so text stays legible
     for (const cid of IDS) {
+      console.log("DEVICE", name, cid);
       const mine = files.filter(f => path.basename(f).startsWith(cid + '-'));
       for (let j = 0; j < mine.length; j += 12) {
         const part = mine.slice(j, j + 12), html = `<body style="margin:0;background:#222;display:grid;grid-template-columns:repeat(4,375px);gap:6px;font:13px sans-serif;color:#fff">${part.map(f => `<div><img src="data:image/png;base64,${fs.readFileSync(f).toString('base64')}" style="width:375px;display:block"><div>${path.basename(f, '.png')}</div></div>`).join('')}</body>`;

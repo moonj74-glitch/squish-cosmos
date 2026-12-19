@@ -2,25 +2,52 @@
 // GAME=/path/to/play/index.html runs the same checks against another build (to show what they catch).
 const { chromium } = (()=>{try{return require('playwright')}catch(e){return require('/opt/npm-tools/node_modules/playwright')}})();
 const path = require('path');
-const URL = 'file://' + (process.env.GAME ? path.resolve(process.env.GAME) : path.resolve(__dirname, '../squish-cosmos-site/play/index.html')) + '#sctest';
+const URL = require('node:url').pathToFileURL(process.env.GAME ? path.resolve(process.env.GAME) : path.resolve(__dirname, '../squish-cosmos-site/play/index.html')).href + '#sctest';
 let fails = 0;
 const check = (name, ok, extra) => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (extra !== undefined ? ' ' + JSON.stringify(extra) : '')); if (!ok) fails++; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function boot(pg, name, pin = '') {
-  await pg.goto(URL); await sleep(500);
-  if (!(await pg.$('#ob-name'))) {
-    if (!(await pg.$('.modal [data-act=newp]'))) { await pg.evaluate(() => document.querySelector('[data-tab=settings]').click()); await sleep(200); }
-    await pg.click('[data-act=newp]'); await sleep(300);
+async function loadPage(pg) {
+  if (pg.url() === URL) await pg.reload(); else await pg.goto(URL);
+  await pg.waitForFunction(() => !!window.__sc);
+}
+async function showPlayerChooser(pg) {
+  const add = pg.locator('#overlay:not([hidden]) [data-act=newp]');
+  if (await add.isVisible()) return;
+  const passive = pg.locator('#passiveBar');
+  if (await passive.isVisible()) {
+    await pg.bringToFront();
+    await passive.click();
+    await pg.waitForFunction(() => !document.getElementById('passiveBar'));
   }
-  await pg.fill('#ob-name', name); await pg.fill('#ob-pin', pin); await pg.click('[data-act=onboardgo]'); await sleep(300);
+  await pg.locator('[data-tab=settings]').click();
+  await pg.locator('[data-act=switchp]').click();
+  await add.waitFor({state:'visible'});
+}
+async function boot(pg, name, pin = '') {
+  await loadPage(pg);
+  const welcome = pg.locator('#ob-name');
+  if (!(await welcome.isVisible())) {
+    await showPlayerChooser(pg);
+    await pg.locator('#overlay:not([hidden]) [data-act=newp]').click();
+    await welcome.waitFor({state:'visible'});
+  }
+  await welcome.fill(name); await pg.fill('#ob-pin', pin);
+  await pg.locator('#overlay:not([hidden]) [data-act=onboardgo]').click();
+  await pg.waitForFunction(n => __sc.PID && __sc.S.name === n && __sc.S.onboarded, name);
+  await pg.evaluate(() => __sc.flushSaves());
   await pg.addStyleTag({ content: '#toasts{display:none!important}' });
 }
 async function open(pg, name, pin = '') {
-  if (pg.url() === URL) await pg.reload(); else await pg.goto(URL);
-  await sleep(500);
-  await pg.evaluate(n => { const b = [...document.querySelectorAll('[data-act=pickp]')].find(x => x.querySelector('.nm').textContent.replace('🔒 ', '') === n); if (b) b.click(); }, name);
-  await sleep(150); if (await pg.$('#pin-in')) { await pg.fill('#pin-in', pin); await pg.click('#pin-go'); }
-  await sleep(300); await pg.addStyleTag({ content: '#toasts{display:none!important}' }).catch(() => {});
+  await loadPage(pg);
+  const active = await pg.evaluate(n => __sc.PID && __sc.S.name === n && __sc.S.onboarded, name);
+  if (!active) {
+    await showPlayerChooser(pg);
+    const pick = pg.locator('#overlay:not([hidden]) [data-act=pickp]').filter({has:pg.getByText(name,{exact:true})});
+    await pick.click();
+    if (await pg.locator('#pin-in').isVisible()) { await pg.fill('#pin-in', pin); await pg.click('#pin-go'); }
+    await pg.waitForFunction(n => __sc.PID && __sc.S.name === n && __sc.S.onboarded, name);
+  }
+  await pg.addStyleTag({ content: '#toasts{display:none!important}' });
 }
 const stored = async (pg, nm) => { await pg.evaluate(() => __sc.flushSaves()); return pg.evaluate(n => { const r = JSON.parse(localStorage.getItem('sqc2.reg') || '{"players":[]}'); const m = r.players.find(x => x.name === n); return m ? JSON.parse(localStorage.getItem('sqc2.p.' + m.id)) : null; }, nm); };
 // Barrier: page L holds the save lock until released, so saves from other windows queue up deterministically.
@@ -73,10 +100,10 @@ const has = (pg, k) => pg.evaluate(k => k in window.__sc, k);
     await A.evaluate(() => { __sc.S.dust = 42; __sc.save(); });
     check('A3 using one window pauses the other: it shows a bar and saves nothing', paused && (await stored(A, 'Nova')).dust === before3, { paused });
     await A.evaluate(v => { __sc.S.dust = v; }, before3);   // undo the unsaved test change (a real paused window does not change progress)
-    await B.evaluate(() => { __sc.S.dust = 7000; __sc.save(); });
+    await B.evaluate(async () => { __sc.S.dust = 7000; __sc.save(); await __sc.flushSaves(); });
     await A.bringToFront(); const t3 = Date.now(); if (await A.$('#passiveBar')) await A.click('#passiveBar');
     // A tab that was in the background may run its timers up to about 1 s late (browser throttling), so wait for the load.
-    const resumed = await A.waitForFunction(() => __sc.S.dust === 7000 && !document.getElementById('passiveBar'), null, { timeout: 3000 }).then(() => true, () => false);
+    const resumed = await A.waitForFunction(() => __sc.S.dust === 7000 && !document.getElementById('passiveBar'), null, { timeout: 8000 }).then(() => true, () => false);
     check('   tapping the bar resumes there with the newest progress', resumed, { ms: Date.now() - t3, dust: await A.evaluate(() => __sc.S.dust) });
 
     // A4: reset in one window while the other is open on the same player.
@@ -93,7 +120,8 @@ const has = (pg, k) => pg.evaluate(k => k in window.__sc, k);
     await boot(A, 'Keep'); await boot(B, 'Gone');
     await open(A, 'Gone');
     await A.evaluate(() => document.querySelector('[data-tab=settings]').click()); await sleep(150);
-    await A.click('[data-act=delp]'); await sleep(100); await A.click('[data-act=delyes]'); await sleep(300);
+    await A.click('[data-act=delp]'); await A.click('[data-act=delyes]');
+    await A.waitForFunction(() => !JSON.parse(localStorage.getItem('sqc2.reg') || '{"players":[]}').players.some(x => x.name === 'Gone'));
     await B.evaluate(() => { __sc.S.dust = 123; __sc.save(); }); await sleep(300);
     await B.evaluate(() => __sc.flushSaves()); await sleep(100);
     const names = await B.evaluate(() => JSON.parse(localStorage.getItem('sqc2.reg') || '{"players":[]}').players.map(x => x.name));
@@ -110,17 +138,19 @@ const has = (pg, k) => pg.evaluate(k => k in window.__sc, k);
     const P = await ctx.newPage(); P.on('pageerror', e => errs.push('P ' + e.message));
     await boot(P, 'Eggy');
     const total = () => P.evaluate(() => ({ free: __sc.S.free.solar || 0, dust: __sc.S.dust, pets: __sc.S.pets.length, pend: !!__sc.S.pendEgg }));
-    await P.evaluate(() => { __sc.S.free.solar = 2; __sc.S.dust = 500; __sc.save(); });
+    await P.evaluate(async () => { __sc.S.free.solar = 2; __sc.S.dust = 500; __sc.save(); await __sc.flushSaves(); });
     const start = await total();
     await P.evaluate(() => document.querySelector('[data-tab=eggs]').click()); await sleep(200);
     await P.click('[data-act=hatch][data-egg=solar][data-free="1"]'); await sleep(450);
-    await P.click('[data-act=exans][data-i="0"]'); await sleep(100);
+    await P.click('[data-act=exans][data-i="0"]'); await P.evaluate(() => __sc.flushSaves());
     for (let k = 0; k < 3; k++) await open(P, 'Eggy');
+    await P.evaluate(() => __sc.flushSaves());
     const b1 = await total();
     check('B1 Egg Exam left part-way, then 3 reloads: the free egg comes back exactly once', b1.free === start.free && b1.pets === start.pets && !b1.pend, { start, after: b1 });
     await P.evaluate(() => document.querySelector('[data-tab=eggs]').click()); await sleep(200);
     await P.click('[data-act=hatch][data-egg=solar]:not([data-free])'); await sleep(450);
     while (await P.evaluate(() => __sc.EX && __sc.EX.i < __sc.EX.qs.length)) { await sleep(420); await P.click('[data-act=exans][data-i="0"]'); await P.click('[data-act=exnext]'); }
+    await P.evaluate(() => __sc.flushSaves());
     for (let k = 0; k < 2; k++) await open(P, 'Eggy');
     const b2 = await total();
     check('B2 reloads on the score screen: hatched once with that score, paid once (100 stardust)', b2.pets === start.pets + 1 && b2.dust === start.dust - 100 && !b2.pend && b2.free === start.free, b2);
@@ -129,7 +159,7 @@ const has = (pg, k) => pg.evaluate(k => k in window.__sc, k);
     check('B3 another reload after hatching changes nothing', JSON.stringify(b3) === JSON.stringify(b2), b3);
     // B4: a Save Code made in the middle of an Egg Exam, restored in Settings, then reloaded 3 times:
     // the restored player gets that egg back exactly once (restoring always makes a separate player).
-    await P.evaluate(() => { __sc.S.free.solar = 2; __sc.S.dust = 500; __sc.save(); });
+    await P.evaluate(async () => { __sc.S.free.solar = 2; __sc.S.dust = 500; __sc.save(); await __sc.flushSaves(); });
     await P.evaluate(() => document.querySelector('[data-tab=eggs]').click()); await sleep(200);
     await P.click('[data-act=hatch][data-egg=solar][data-free="1"]'); await sleep(450);
     await P.click('[data-act=exans][data-i="0"]'); await sleep(100);

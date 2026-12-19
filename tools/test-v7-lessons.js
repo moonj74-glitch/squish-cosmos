@@ -9,7 +9,7 @@
 // Voice is off (headless Chromium has no voices); answer taps wait 420 ms (the double-tap guard).
 const { chromium } = (()=>{try{return require('playwright')}catch(e){return require('/opt/npm-tools/node_modules/playwright')}})();
 const path = require('path'), fs = require('fs');
-const URL = 'file://' + path.resolve(__dirname, '../squish-cosmos-site/play/index.html') + '#sctest';
+const URL = require('node:url').pathToFileURL(path.resolve(__dirname, '../squish-cosmos-site/play/index.html')).href + '#sctest';
 const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'v7-content.json'), 'utf8'));
 const OUT = path.join(__dirname, 'out') + '/'; fs.mkdirSync(OUT, { recursive: true });
 let fails = 0, passes = 0;
@@ -24,11 +24,30 @@ const OUTSIDE = `window.__outside = svg => { const sr = svg.getBoundingClientRec
   return [...svg.querySelectorAll('text')].filter(t => { const r = t.getBoundingClientRect(), x = (r.left - sr.left) * kx, y = (r.top - sr.top) * ky, w = r.width * kx, h = r.height * ky;
     return w && !moving(t) && (x < -1 || y < -1 || x + w > 321 || y + h > 201); }).map(t => t.textContent); };`;
 async function boot(pg, name) {
-  if (pg.url() === URL) await pg.reload(); else await pg.goto(URL); await sleep(400);   // goto to the same URL with a hash would not reload
-  if (!(await pg.$('#ob-name'))) { await pg.evaluate(() => { const b = document.querySelector('#overlay:not([hidden]) [data-act=newp]'); if (b) b.click(); else document.querySelector('[data-tab=settings]').click(); }); await sleep(200); if (!(await pg.$('#ob-name'))) { await pg.evaluate(() => document.querySelector('[data-act=newp]').click()); await sleep(250); } }
-  await pg.fill('#ob-name', name); await pg.click('[data-act=onboardgo]'); await sleep(250);
+  if (pg.url() === URL) {
+    await pg.evaluate(() => window.__sc && __sc.flushSaves());
+    await pg.reload();
+  } else {
+    await pg.goto(URL);
+  }
+  const welcome = pg.locator('#ob-name');
+  const newPlayer = pg.locator('#overlay:not([hidden]) [data-act=newp]');
+  const settings = pg.locator('[data-tab=settings]');
+  await welcome.or(newPlayer).or(settings).first().waitFor({state:'visible'});
+  if (!(await welcome.isVisible()) && !(await newPlayer.isVisible())) {
+    await settings.click();
+    await pg.locator('[data-act=switchp]').click();
+    await newPlayer.waitFor({state:'visible'});
+  }
+  if (!(await welcome.isVisible())) {
+    await newPlayer.click();
+    await welcome.waitFor({state:'visible'});
+  }
+  await welcome.fill(name);
+  await pg.locator('#overlay:not([hidden]) [data-act=onboardgo]').click();
+  await pg.waitForFunction(n => window.__sc && __sc.PID && __sc.S.onboarded && __sc.S.name === n, name);
   await pg.addStyleTag({ content: '#toasts{display:none!important}' });
-  await pg.evaluate(() => { __sc.S.set.voice = false; __sc.S.set.music = false; Object.defineProperty(__sc.G, 'orbs', { get: () => [], set: () => {} }); __sc.save(); });
+  await pg.evaluate(async () => { __sc.S.set.voice = false; __sc.S.set.music = false; Object.defineProperty(__sc.G, 'orbs', { get: () => [], set: () => {} }); __sc.save(); await __sc.flushSaves(); });
 }
 const click = async (pg, sel, wait = 120) => { await pg.click(sel); await sleep(wait); };
 const E = (pg, f, a) => pg.evaluate(f, a);
@@ -173,7 +192,7 @@ async function playLesson(pg, L, opts = {}) {
   await ctx.addInitScript(OUTSIDE);
   pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   await boot(pg, 'V7');
-  for (const L of pick) { try { await playLesson(pg, L, { errs }); } catch (e) { check(`${L.id}: played without a test crash`, false, e.message.split('\n')[0]); await boot(pg, 'V7' + L.n + L.o); } }
+  for (const L of (process.env.EXTRA_ONLY === '1' ? [] : pick)) { try { await playLesson(pg, L, { errs }); } catch (e) { check(`${L.id}: played without a test crash`, false, e.message.split('\n')[0]); await boot(pg, 'V7' + L.n + L.o); } }
 
   // ---------- extra paths, on the first selected lesson that isn't Orbit 4 ----------
   const X = pick.find(L => L.o !== 4) || pick[0];

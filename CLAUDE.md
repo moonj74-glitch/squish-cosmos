@@ -6,14 +6,14 @@ Claude Code reads this file automatically. It covers what the game is, where eve
 
 Squish Cosmos is an Adopt Me–style astrophysics learning game Jason Moon built for his daughter Penny (13). She wants a PhD in astrophysics and loves squishies and ultra-rare rewards. She walks a space world with her pet, rides pets, enters buildings, earns stardust, and hatches new pets by passing an **Egg Exam**. A better score gives better rarity odds. The rarest pet is the **Cuddle Fox**, the prize for beating the orbit 8 boss. The content starts at middle-school level (ages 12+) and climbs to PhD-level ideas across 8 orbits. There's no grade picker.
 
-- **Live site:** https://squishcosmos.netlify.app (promo page). The game is at `/play/`. Do not rename the site. (Atom Underground is a separate game with its own site; nothing in this project belongs to it.)
+- **Approved hosting:** GitHub Pages from `moonj74-glitch/squish-cosmos` only. Intended promo URL: https://moonj74-glitch.github.io/squish-cosmos/ and game URL: https://moonj74-glitch.github.io/squish-cosmos/play/. As of December 19, 2026, the release must still pass the complete verification and the live version must be confirmed. Atom Underground remains a separate game and repo.
 - **Devices:** Penny plays on iPhone first, iPad second. Jason uses Windows.
 - **Privacy:** Penny's name must never appear on public promo. The public credit line is "Made by Jason Moon for his favorite future astrophysicist."
 
 ## Repo layout
 
 ```
-squish-cosmos-site/          <- THE DEPLOY FOLDER (exactly what goes on Netlify)
+squish-cosmos-site/          <- THE DEPLOY FOLDER (contents go to the GitHub Pages release branch)
   index.html                 promo landing page (button links to play/)
   play/index.html            the whole game: one self-contained HTML/CSS/JS file (~530 KB)
   play/three.min.js          three.js r158 UMD build, lazy-loaded only for 3D boss battles
@@ -59,9 +59,9 @@ tools/
 
 ## Deploying
 
-Right now Jason deploys by hand. He opens the Netlify site's **Deploys** page and drags the whole `squish-cosmos-site` folder onto the drop area. Dragging only `index.html` gives a 404 at /play/.
+Jason's direct December 19, 2026 hosting order is GitHub Pages only, from this repository. Keep private playtests, source tests and saves separate. Before enabling Pages, verify the complete release candidate, then publish the entire `squish-cosmos-site` contents at the root of a dedicated `gh-pages` branch with `.nojekyll`; preserve `/play/` and all relative assets.
 
-Optional upgrade: link the Netlify site to this GitHub repo (Netlify → Site configuration → Build & deploy → Link repository) with **publish directory `squish-cosmos-site`** and no build command. Every push to `main` then deploys automatically.
+Set Pages to deploy from `gh-pages` root only after the required verification passes. Confirm the live landing page, game response, asset paths, worker scope, release version and hashes. Pages does not consume the former provider-specific `_headers` file; document the resulting header behavior. Preserve prior source, release history and local save origins. No automated public deployment from development branches.
 
 When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Nothing else goes in.
 
@@ -207,7 +207,7 @@ When a zip is needed, it contains **only** the `squish-cosmos-site` folder. Noth
 **GitHub reconciliation (Nov 5, 2026)**
 - GitHub `main` began as an import of the v7.0 game (`03b5c64`, same game file as local `84f3694`) for a private security review, then merged PRs #1–#15: local fonts, portable-save validation and downloadable backups, bounded migration and PIN retries, curriculum-identifier and build-delimiter validation, mobile touch controls (#7), narrow-screen lesson progress (#9), Nova Lab eligibility (#11), framing protection (#12), the promo entry page (#13), maintenance and player-session hardening (#14, #15). Its cache name is `squish-cosmos-v7-security-N`.
 - v7.1 (graduation, mission patches, lesson-art polish, widget layout, layout fixes) was built locally on top of v7.0 and is applied on top of GitHub `main` in branch `claude/v7.1-on-main` (three conflicts, each resolved by keeping both sides).
-- **Nov 7, 2026:** at Jason's request, GitHub `main` was fast-forwarded to `claude/v7.1-on-main` (71602d8), so `main` now holds v7.1 with all the passes below. Not deployed; Netlify still updates only when Jason drags the folder in.
+- **Nov 7, 2026:** at Jason's request, GitHub `main` was fast-forwarded to `claude/v7.1-on-main` (71602d8), so `main` now holds v7.1 with all the passes below. At that date the build had not been deployed. December 19 hosting instructions supersede the previous workflow.
 - The GitHub repository deliberately leaves out `docs/` (the design packet, receipts, family likeness images, promo material) and `claude/`; keep it that way. Those files are in the delivered repo ZIPs.
 
 **First-minutes and answer-feedback pass (Nov 2026, branch `claude/squish-cosmos-first-minutes-feedback`)**
@@ -274,15 +274,15 @@ The tests are Playwright scripts. Run them from `tools/`, for example `node test
 - v3: arena, chest, pilot lesson and science repairs.
 - v4: Q03 answer balance, save protection, chest stray-tap fix, audio, narration and 3D hardening.
 - v5: v4 merged with the engagement work (streak meter, egg reveal drama, sound/haptics), offline Home Screen app, and the fixes from a four-area review (saves, quiz/eggs, Galaxy/touch, lessons/music).
-- v6 (Completion Pass 1): all six Orbit 4 lessons with labs; visible auto-next; boss access kept for older saves; save-collision and offline-update fixes with evidence tests; address back to squishcosmos.netlify.app.
+- v6 (Completion Pass 1): all six Orbit 4 lessons with labs; visible auto-next; boss access kept for older saves; save-collision and offline-update fixes with evidence tests; the historical prior host address.
 - v6.1 (final polish): the lab and probe models stay pinned on phones (`.lp-stage.lab/.sim` sticky when the screen is at least 520 px tall), and `labReveal()` scrolls each next step into view; bigger lesson buttons; a passive window pauses its lesson; 20 science-wording fixes; all sources confirmed from search listings.
 - v6.2 (settled repairs, `docs/v7-design-packet.md` Part 5): auto-next off unless chosen; locked save transactions in the `sqc2.*` namespace with recovery copies, tombstones, a journal and a safe no-lock mode; probe on elapsed time; bounded Orbit 4 science corrections; 44 px popup buttons. See `docs/v6.2-changes.md` and `docs/v6.2-receipt.md`.
 
 - v7.0 (complete curriculum, `docs/v7-design-packet.md` with Part 13 binding): all 55 lessons (Orbit 1–3 upgrades, Orbit 4 as built, 26 new Orbit 5–8 lessons), scene kit, sort/order/match/keypad labs, formula narration, the 13.3 reward contract, retry and test-out, `S.gate7` boss-access migration, v7 offline cache. See `docs/v7-corrections.md` and the v7.1 notes above.
 
-**Deploy status:** v7.0 was built on Oct 21, 2026 and NOT deployed (the packet forbids deployment in this build). Confirm with Jason which version is live on Netlify.
+**Deploy status:** v7.0 was built on Oct 21, 2026 and was held by that packet. Jason authorized a verified v7.1 GitHub Pages release on December 19. Confirm the actual Pages version after the new release; no earlier live claim establishes it.
 
-**Rollback:** `squish-cosmos-v6.2-site.zip` is the first rollback for v7 (same save format; v7-only fields are kept and come back on rolling forward). `squish-cosmos-v6.1-site.zip` stay usable as rollbacks: drag the older `squish-cosmos-site` folder onto Netlify's Deploys page. **Warning:** v6.1 cannot see v6.2's saves (it reads only the old `squishCosmos.*` keys), so after a rollback a player sees their older progress. Nothing is overwritten: going forward to v6.2 again restores the newer progress, and anything played during the rollback is offered as a separate player. Make a Save Code first.
+**Rollback:** `squish-cosmos-v6.2-site.zip` is the first rollback for v7 (same save format; v7-only fields are kept and come back on rolling forward). `squish-cosmos-v6.1-site.zip` stay usable as rollbacks: restore the older verified site artifact via the authorized GitHub Pages release branch, preserving separate source and release history. **Warning:** v6.1 cannot see v6.2's saves (it reads only the old `squishCosmos.*` keys), so after a rollback a player sees their older progress. Nothing is overwritten: going forward to v6.2 again restores the newer progress, and anything played during the rollback is offered as a separate player. Make a Save Code first.
 
 **Waiting on Jason:**
 1. **Boss cast (B04):** who plays which boss. Fill `BOSS_CAST`. The likeness sheet is in `docs/`.
@@ -303,5 +303,5 @@ The tests are Playwright scripts. Run them from `tools/`, for example `node test
 - **"Why" questions:** if he asks *why* something was done, answer the question. Don't start building.
 - **Credits:** don't spend credits on unrequested extra work or long test re-runs. Ask before a big re-run.
 - **Zips:** a zip contains only what's needed, which is just the deploy folder. He shouldn't have to sort files.
-- **Sharing:** don't publish to Claude artifact links unless he asks. Netlify is the game's home.
+- **Sharing:** don't publish to Claude artifact links unless he asks. The game's approved public home is GitHub Pages from its own repository.
 - **Explaining:** keep explanations plain. He isn't a programmer, so give click-by-click steps for anything he has to do himself.
