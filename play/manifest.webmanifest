@@ -1,0 +1,15 @@
+{
+  "name": "Squish Cosmos",
+  "short_name": "Squish Cosmos",
+  "description": "Raise cosmic squishy pets, learn real astrophysics, and save the galaxy.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#130c30",
+  "theme_color": "#130c30",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
